@@ -1,0 +1,2 @@
+exp_id,timestamp,git_commit,track,status,seed,dtype,tf32_disabled,peak_vram_mb,duration_sec,notes
+exp01_tmaze_20261210_000943,2026-12-10T00:11:01+09:00,uncommitted,exp01_pymdp_tmaze_jax,ok,0-9(n=10),float32,true,256.01,77.94,cond=std+zero;init_cue_std_t1=1.000;init_cue_std_t1_5=0.400;init_cue_zero_t1=1.000;init_cue_zero_t1_5=0.940;vfe_t21=2.200;dvfe=2.076;belief_rec=2;reward_rec=3;fig=runs/exp01_tmaze_20261210_000943/figures/tmaze_diagnostics_exp01_tmaze_20261210_000943.png
