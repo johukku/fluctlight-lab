@@ -364,7 +364,7 @@ def get_git_commit(repo_root: Path) -> str:
             text=True,
         ).strip()
         dirty = subprocess.check_output(
-            ["git", "-C", str(repo_root), "status", "--porcelain"],
+            ["git", "-C", str(repo_root), "status", "--porcelain", "--", ".", ":(exclude)runs"],  # run outputs/registry are not code
             stderr=subprocess.DEVNULL,
             text=True,
         ).strip()
@@ -860,7 +860,7 @@ def main() -> int:
     smi_used = query_nvidia_smi_used_mb()
 
     def agg(key: str) -> dict[str, float]:
-        return {k: round(v, 6) for k, v in mean_sd([ss[key] for ss in seed_summaries]).items()}
+        return {k: float(f"{v:.4g}") for k, v in mean_sd([ss[key] for ss in seed_summaries]).items()}
 
     n_repaired = sum(1 for ss in seed_summaries if ss["flow_shape_repaired"])
     n_single = sum(1 for ss in seed_summaries if ss["flow_ncomp_t_end"] == 1)

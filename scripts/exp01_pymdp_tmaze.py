@@ -409,7 +409,7 @@ def get_git_commit(repo_root: Path) -> str:
             text=True,
         ).strip()
         dirty = subprocess.check_output(
-            ["git", "-C", str(repo_root), "status", "--porcelain"],
+            ["git", "-C", str(repo_root), "status", "--porcelain", "--", ".", ":(exclude)runs"],  # run outputs/registry are not code
             stderr=subprocess.DEVNULL,
             text=True,
         ).strip()
