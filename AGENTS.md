@@ -70,3 +70,9 @@ Stage 0 の初回では、次の行き過ぎがあった。同じことを繰り
 2. 根拠となる数値（run の exp_id、commit、シード数、平均 ± SD、n/N）
 3. 反証になりうる点・まだ弱いところ
 4. [確認済み] か [要検証] か
+
+7.7 研究の段階ごとにブランチと PR を作る
+- 研究の段階（Stage 1、Stage 1-2 など）や、ひとまとまりの見直しごとに、main から新しいブランチ（例：`stage1/mini-biosphere`）を切って作業する。main へ直接 commit しない。
+- 段階を終えたら GitHub に PR を出す。説明文は `.github/pull_request_template.md` の形に従う。PR はオーナーや別の AI が進捗を確かめ、意見を言う場になる。
+- PR のマージ、ブランチの削除、force push は、オーナーの明示の指示があるときだけ行う。
+- 本文の数字は、commit 済みの状態から実行した run（exp_id・commit）のものだけを使う。
