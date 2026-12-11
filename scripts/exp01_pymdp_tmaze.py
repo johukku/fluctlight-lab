@@ -239,8 +239,16 @@ def run_single_seed(
     lambda_pA: float = 0.05,
     eta_D: float = 0.35,
     omega: float = 0.05,
+    learn_a: bool = True,
+    condition: str = "",
 ) -> list[dict[str, Any]]:
-    """Run one seed for `num_trials` trials, returning per-trial metrics."""
+    """Run one seed for `num_trials` trials, returning per-trial metrics.
+
+    Two across-trial memories can carry the reversal:
+    - the context prior D (updated with rate `eta_D`; eta_D=0 resets it to [0.5, 0.5] every trial)
+    - the reward likelihood A[1] (Dirichlet learning when `learn_a`)
+    Turning each off isolates which one drives habit formation and reversal recovery.
+    """
     A, B, C, D, pA0 = build_generative_model(zero_reward=zero_reward)
     agent = Agent(
         A=A,
@@ -272,6 +280,7 @@ def run_single_seed(
         obs_tuple = (LOC_CENTER, OBS_NEUTRAL, CUE_NONE)
 
         prior = [d_loc_init, d_ctx]
+        prior_true_ctx = float(d_ctx[0, true_ctx])
         qs_list_0: list[jax.Array] = []
         qs_list_1: list[jax.Array] = []
         obs_hist: list[list[jax.Array]] = [[], [], []]
@@ -317,18 +326,30 @@ def run_single_seed(
                 elif obs_tuple[1] == OBS_PUNISH:
                     got_punish = 1
 
-        qs_seq = [jnp.concatenate(qs_list_0, axis=1), jnp.concatenate(qs_list_1, axis=1)]
-        obs_seq = [jnp.concatenate(obs_hist[m], axis=1) for m in range(3)]
-        agent_updated = _jit_infer_params(agent, qs_seq, obs_seq, lr_pA)
+        if learn_a:
+            qs_seq = [jnp.concatenate(qs_list_0, axis=1), jnp.concatenate(qs_list_1, axis=1)]
+            obs_seq = [jnp.concatenate(obs_hist[m], axis=1) for m in range(3)]
+            agent_updated = _jit_infer_params(agent, qs_seq, obs_seq, lr_pA)
 
-        new_pA = [
-            ((1.0 - lambda_pA) * agent_updated.pA[m] + lambda_pA * pA0[m]).astype(jnp.float32)
-            for m in range(3)
-        ]
-        new_A = [normalize_prob(new_pA[m], axis=1) for m in range(3)]
-        for m in range(3):
-            assert bool(jnp.all(jnp.isfinite(new_pA[m]))), f"Non-finite pA[{m}]"
-        agent = eqx.tree_at(lambda a: (a.pA, a.A), agent_updated, (new_pA, new_A))
+            new_pA = [
+                ((1.0 - lambda_pA) * agent_updated.pA[m] + lambda_pA * pA0[m]).astype(jnp.float32)
+                for m in range(3)
+            ]
+            new_A = [normalize_prob(new_pA[m], axis=1) for m in range(3)]
+            for m in range(3):
+                assert bool(jnp.all(jnp.isfinite(new_pA[m]))), f"Non-finite pA[{m}]"
+            agent = eqx.tree_at(lambda a: (a.pA, a.A), agent_updated, (new_pA, new_A))
+        else:
+            new_A = list(agent.A)
+
+        # How much the learned reward likelihood still depends on the context (0.6 at init with
+        # p_reward_init=0.8). If it collapses toward 0, the agent has learned a context-free habit
+        # ("this arm pays") and no longer needs the cue.
+        a1 = new_A[1][0]
+        a_ctx_contrast = 0.5 * (
+            float(a1[OBS_REWARD, LOC_LEFT, CTX_LEFT] - a1[OBS_REWARD, LOC_LEFT, CTX_RIGHT])
+            + float(a1[OBS_REWARD, LOC_RIGHT, CTX_RIGHT] - a1[OBS_REWARD, LOC_RIGHT, CTX_LEFT])
+        )
 
         q_ctx_end = qs_list_1[-1][0, -1]
         belief_true_ctx = float(q_ctx_end[true_ctx])
@@ -338,6 +359,7 @@ def run_single_seed(
 
         records.append(
             {
+                "condition": condition,
                 "seed": seed,
                 "trial": trial,
                 "true_ctx": true_ctx,
@@ -348,6 +370,8 @@ def run_single_seed(
                 "vfe_mean": float(np.mean(vfe_steps)),
                 "vfe_max": float(np.max(vfe_steps)),
                 "belief_true_ctx": belief_true_ctx,
+                "prior_true_ctx": prior_true_ctx,
+                "a_ctx_contrast": a_ctx_contrast,
                 "epistemic_val": epistemic_step0,
                 "pragmatic_val": pragmatic_step0,
                 "p_rew_learned": float(new_A[1][0, OBS_REWARD, LOC_LEFT, CTX_LEFT]),
@@ -399,7 +423,10 @@ def summarize_condition(rows: list[dict[str, Any]], num_trials: int, reversal_tr
     n_seeds = len(seeds)
     seed_to_idx = {s: i for i, s in enumerate(seeds)}
 
-    metrics = ["cue_visit", "reward", "vfe_mean", "vfe_max", "belief_true_ctx", "epistemic_val", "pragmatic_val"]
+    metrics = [
+        "cue_visit", "reward", "vfe_mean", "vfe_max", "belief_true_ctx", "epistemic_val", "pragmatic_val",
+        "prior_true_ctx", "a_ctx_contrast",
+    ]
     mat = {m: np.zeros((n_seeds, num_trials), dtype=np.float64) for m in metrics}
     for r in rows:
         si = seed_to_idx[r["seed"]]
@@ -426,15 +453,22 @@ def summarize_condition(rows: list[dict[str, Any]], num_trials: int, reversal_tr
 
         belief_rec_trials = None
         reward_rec_trials = None
+        prior_rec_trials = None
         for offset in range(0, num_trials - rev_idx):
             t_idx = rev_idx + offset
             if belief_rec_trials is None and mean["belief_true_ctx"][t_idx] >= 0.80:
                 belief_rec_trials = offset + 1
             if reward_rec_trials is None and mean["reward"][t_idx] >= 0.80:
                 reward_rec_trials = offset + 1
+            if prior_rec_trials is None and mean["prior_true_ctx"][t_idx] >= 0.80:
+                prior_rec_trials = offset + 1
     else:
         vfe_base_mean = vfe_base_sd = vfe_rev_mean = vfe_rev_sd = dvfe_spike = float("nan")
-        belief_rec_trials = reward_rec_trials = None
+        belief_rec_trials = reward_rec_trials = prior_rec_trials = None
+
+    def window_mean(key: str, start_trial: int, end_trial: int) -> float:
+        lo, hi = max(start_trial - 1, 0), min(end_trial, num_trials)
+        return float(mat[key][:, lo:hi].mean()) if hi > lo else float("nan")
 
     return {
         "n_seeds": n_seeds,
@@ -451,6 +485,14 @@ def summarize_condition(rows: list[dict[str, Any]], num_trials: int, reversal_tr
         "dvfe_spike": dvfe_spike,
         "belief_recovery_trials": belief_rec_trials,
         "reward_recovery_trials": reward_rec_trials,
+        "prior_recovery_trials": prior_rec_trials,
+        "cue_t1_5": window_mean("cue_visit", 1, 5),
+        "cue_pre_rev5": window_mean("cue_visit", reversal_trial - 5, reversal_trial - 1),
+        "reward_pre_rev5": window_mean("reward", reversal_trial - 5, reversal_trial - 1),
+        "reward_post_rev5": window_mean("reward", reversal_trial, reversal_trial + 4),
+        "reward_all": float(mat["reward"].mean()),
+        "a_contrast_pre_rev": float(mean["a_ctx_contrast"][rev_idx - 1]) if 0 < rev_idx <= num_trials else float("nan"),
+        "a_contrast_end": float(mean["a_ctx_contrast"][-1]),
     }
 
 
@@ -559,7 +601,8 @@ def save_diagnostics_figure(
         color=c_green,
         alpha=0.18,
     )
-    ax.plot(trials, std_sum["mean"]["belief_true_ctx"], color=c_blue, lw=1.8, ls="--", label="P(True Context | o)")
+    ax.plot(trials, std_sum["mean"]["prior_true_ctx"], color=c_purple, lw=1.4, ls=":", label="Prior P(True Context) at trial start")
+    ax.plot(trials, std_sum["mean"]["belief_true_ctx"], color=c_blue, lw=1.8, ls="--", label="P(True Context | o) at trial end")
     ax.fill_between(
         trials,
         np.clip(std_sum["mean"]["belief_true_ctx"] - std_sum["ci95"]["belief_true_ctx"], 0, 1),
@@ -625,6 +668,58 @@ def save_diagnostics_figure(
     plt.close(fig)
 
 
+ABLATION_STYLES = {
+    "full": ("#0072B2", "-", "Full (learn A + carry D)"),
+    "no_learn_A": ("#009E73", "--", "No A learning (carry D only)"),
+    "no_carry_D": ("#E69F00", "-.", "No D carry-over (learn A only)"),
+    "neither": ("#999999", ":", "Neither"),
+}
+
+
+def save_ablation_figure(
+    sums: dict[str, dict[str, Any]],
+    num_trials: int,
+    reversal_trial: int,
+    exp_id: str,
+    git_commit: str,
+    out_path: Path,
+) -> None:
+    """Which across-trial memory (A learning / D carry-over) drives habit and reversal recovery."""
+    trials = np.arange(1, num_trials + 1)
+    fig, axes = plt.subplots(2, 2, figsize=(10.0, 6.875), dpi=160)
+    fig.subplots_adjust(wspace=0.26, hspace=0.36, top=0.88, bottom=0.11, left=0.08, right=0.97)
+    n_seeds = next(iter(sums.values()))["n_seeds"]
+    fig.suptitle(f"T-Maze Recovery-Pathway Ablation - {exp_id} (Standard C, n={n_seeds} seeds)", fontsize=12, fontweight="bold")
+    panels = [
+        (axes[0, 0], "cue_visit", "A. Cue-Seeking Rate", "Cue visit rate", (-0.05, 1.08)),
+        (axes[0, 1], "reward", "B. Reward Rate", "Reward rate", (-0.05, 1.08)),
+        (axes[1, 0], "prior_true_ctx", "C. Prior P(True Context) at Trial Start", "Probability", (-0.05, 1.08)),
+        (axes[1, 1], "a_ctx_contrast", "D. Context-Dependence of Learned A[reward]", "Contrast (0.6 = init, 0 = habit)", None),
+    ]
+    for ax, key, title, ylabel, ylim in panels:
+        for cond, (color, ls, label) in ABLATION_STYLES.items():
+            if cond not in sums:
+                continue
+            mu = sums[cond]["mean"][key]
+            ci = sums[cond]["ci95"][key]
+            ax.plot(trials, mu, color=color, ls=ls, lw=1.7, label=label)
+            ax.fill_between(trials, mu - ci, mu + ci, color=color, alpha=0.12)
+        ax.axvline(reversal_trial, color="#D55E00", ls="--", lw=1.2, alpha=0.85)
+        ax.set_title(title, fontsize=10, fontweight="bold")
+        ax.set_xlabel("Trial")
+        ax.set_ylabel(ylabel)
+        if ylim:
+            ax.set_ylim(*ylim)
+    axes[0, 1].legend(loc="lower left", fontsize=7.5, frameon=True)
+    fig.text(
+        0.97, 0.02,
+        f"Shaded: Mean +/- 95% CI | commit:{git_commit} | dtype:float32 | tf32_disabled:true",
+        ha="right", fontsize=7.5, color="#555555",
+    )
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
 def write_csv_rows(path: Path, rows: list[dict[str, Any]]) -> None:
     if not rows:
         return
@@ -641,6 +736,7 @@ def main() -> int:
     parser.add_argument("--num-trials", type=int, default=40)
     parser.add_argument("--reversal-trial", type=int, default=21)
     parser.add_argument("--exp-id", type=str, default=None)
+    parser.add_argument("--no-ablation", action="store_true", help="Skip the A-learning / D-carry-over ablation.")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[1]
@@ -663,6 +759,10 @@ def main() -> int:
         t1 = time.perf_counter()
         _ = run_single_seed(seed=1, num_trials=2, reversal_trial=2, zero_reward=True)
         t_steady = time.perf_counter() - t1
+        abl = run_single_seed(seed=2, num_trials=2, reversal_trial=2, zero_reward=False, learn_a=False, eta_D=0.0)
+        assert abs(abl[-1]["a_ctx_contrast"] - abl[0]["a_ctx_contrast"]) < 1e-6, "A changed with learn_a=False"
+        assert abs(abl[-1]["prior_true_ctx"] - 0.5) < 1e-4, "D carried over with eta_D=0"
+        print(f"[DRY-RUN] ablation path OK (a_ctx_contrast={abl[0]['a_ctx_contrast']:.4f}, prior={abl[-1]['prior_true_ctx']:.4f})")
 
         vram = get_jax_vram_mb()
         smi = query_nvidia_smi_used_mb()
@@ -682,22 +782,39 @@ def main() -> int:
 
     t_total_start = time.perf_counter()
     t_warm_start = time.perf_counter()
-    std_seed0 = run_single_seed(0, args.num_trials, args.reversal_trial, zero_reward=False)
+    std_seed0 = run_single_seed(0, args.num_trials, args.reversal_trial, zero_reward=False, condition="full")
     t_seed0 = time.perf_counter() - t_warm_start
 
     t_steady_start = time.perf_counter()
     std_rows: list[dict[str, Any]] = list(std_seed0)
     for s in range(1, args.num_seeds):
-        std_rows.extend(run_single_seed(s, args.num_trials, args.reversal_trial, zero_reward=False))
+        std_rows.extend(run_single_seed(s, args.num_trials, args.reversal_trial, zero_reward=False, condition="full"))
 
     zero_rows: list[dict[str, Any]] = []
     for s in range(args.num_seeds):
-        zero_rows.extend(run_single_seed(s, args.num_trials, args.reversal_trial, zero_reward=True))
+        zero_rows.extend(run_single_seed(s, args.num_trials, args.reversal_trial, zero_reward=True, condition="zero_reward"))
+
+    ablation_cfg = {
+        "no_learn_A": {"learn_a": False},
+        "no_carry_D": {"eta_D": 0.0},
+        "neither": {"learn_a": False, "eta_D": 0.0},
+    }
+    abl_rows: dict[str, list[dict[str, Any]]] = {"full": std_rows}
+    if not args.no_ablation:
+        for cond, kw in ablation_cfg.items():
+            rows_c: list[dict[str, Any]] = []
+            for s in range(args.num_seeds):
+                rows_c.extend(
+                    run_single_seed(s, args.num_trials, args.reversal_trial, zero_reward=False, condition=cond, **kw)
+                )
+            abl_rows[cond] = rows_c
+            print(f"[ablation] {cond} done")
     t_steady = time.perf_counter() - t_steady_start
     t_total = time.perf_counter() - t_total_start
 
     std_sum = summarize_condition(std_rows, args.num_trials, args.reversal_trial)
     zero_sum = summarize_condition(zero_rows, args.num_trials, args.reversal_trial)
+    abl_sums = {c: summarize_condition(r, args.num_trials, args.reversal_trial) for c, r in abl_rows.items()}
 
     vram = get_jax_vram_mb()
     smi_used = query_nvidia_smi_used_mb()
@@ -705,6 +822,27 @@ def main() -> int:
     write_csv_rows(run_dir / "seeds_standard.csv", std_rows)
     write_csv_rows(run_dir / "seeds_zero_reward.csv", zero_rows)
     save_diagnostics_figure(std_sum, zero_sum, args.num_trials, args.reversal_trial, exp_id, git_commit, fig_path)
+    abl_fig_path = fig_dir / f"tmaze_ablation_{exp_id}.png"
+    if not args.no_ablation:
+        write_csv_rows(run_dir / "seeds_ablation.csv", [r for c in ablation_cfg for r in abl_rows[c]])
+        save_ablation_figure(abl_sums, args.num_trials, args.reversal_trial, exp_id, git_commit, abl_fig_path)
+
+    def cond_block(sm: dict[str, Any]) -> dict[str, Any]:
+        def r4(x):
+            return None if x is None else round(float(x), 4)
+        return {
+            "cue_t1_5": r4(sm["cue_t1_5"]),
+            "cue_pre_rev5": r4(sm["cue_pre_rev5"]),
+            "reward_pre_rev5": r4(sm["reward_pre_rev5"]),
+            "reward_post_rev5": r4(sm["reward_post_rev5"]),
+            "reward_all": r4(sm["reward_all"]),
+            "vfe_spike_delta": r4(sm["dvfe_spike"]),
+            "belief_end_recovery_trials": sm["belief_recovery_trials"],
+            "prior_recovery_trials": sm["prior_recovery_trials"],
+            "reward_recovery_trials": sm["reward_recovery_trials"],
+            "a_contrast_pre_rev": r4(sm["a_contrast_pre_rev"]),
+            "a_contrast_end": r4(sm["a_contrast_end"]),
+        }
 
     summary_payload = {
         "exp_id": exp_id,
@@ -743,7 +881,9 @@ def main() -> int:
             "init_cue_t1_5_sd": round(zero_sum["init_cue_t1_5_sd"], 4),
             "all_trials_cue_mean": round(float(zero_sum["mean"]["cue_visit"].mean()), 4),
         },
+        "ablation": {c: cond_block(sm) for c, sm in abl_sums.items()} if not args.no_ablation else None,
         "figure_path": str(fig_path),
+        "ablation_figure_path": str(abl_fig_path) if not args.no_ablation else None,
     }
     with (run_dir / "summary.json").open("w", encoding="utf-8") as f:
         json.dump(summary_payload, f, indent=2)
@@ -760,6 +900,12 @@ def main() -> int:
         f"belief_rec={std_sum['belief_recovery_trials']};"
         f"reward_rec={std_sum['reward_recovery_trials']};fig={rel_fig}"
     )
+    if not args.no_ablation:
+        notes += ";abl=" + "|".join(
+            f"{c}:rew_post5={abl_sums[c]['reward_post_rev5']:.2f},cue_pre5={abl_sums[c]['cue_pre_rev5']:.2f},"
+            f"aC_end={abl_sums[c]['a_contrast_end']:.2f}"
+            for c in abl_sums
+        )
     with registry_path.open("a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(
