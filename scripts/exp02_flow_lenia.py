@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Stage 0-2 / Experiment 2: Flow-Lenia (JAX) vs Standard Lenia.
 
-Demonstrates:
+Measures (over multiple seeds; seed controls the initial-state noise):
 1. Strict mass-conserving advection via square-kernel Reintegration Tracking (Plantec et al., 2023)
    in strict IEEE FP32 (TF32 disabled), with zero external reward.
-2. Autonomous pattern maintenance & locomotion (Steps 0-199), followed by a 30% local mass
-   lesion at Step 200 and 300-step self-repair / re-stabilization (Steps 200-499).
-3. Direct ablation against non-mass-conserving Standard Lenia on the identical grid, kernels,
-   growth functions, initial state, and Step-200 lesion.
+2. Pattern maintenance (Steps 0-199), a 30% mass lesion at Step 200, and 300 steps of
+   re-stabilization (Steps 200-499). Whether the pre-lesion *shape* returns (repair) or a
+   different localized shape forms (re-stabilization) is judged by the morphological similarity.
+3. Locomotion is reported as net COM displacement and straightness, not only per-step speed,
+   so that jitter is not mistaken for movement.
+4. Individuality is reported as the number of connected active components and the mass
+   fraction of the largest one (a localized individual = 1 component holding ~all mass).
+5. Comparison against non-mass-conserving Standard Lenia on the identical grid, kernels,
+   growth functions, initial state, and lesion rule. NOTE: with these parameters Standard Lenia
+   does not form an individual (it fills the grid), so its "lesion" removes a band of the grid.
+   It is a demonstration that the same growth rule without conservation loses its boundary,
+   not a matched individual-vs-individual comparison.
 """
 
 from __future__ import annotations
@@ -28,6 +36,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy.ndimage import label as nd_label
 from scipy.ndimage import rotate as nd_rotate
 
 if os.environ.get("XLA_PYTHON_CLIENT_PREALLOCATE") != "false":
@@ -106,15 +115,21 @@ def reintegration_tracking(
     return out.astype(jnp.float32)
 
 
-def make_initial_state(h: int, w: int, seed: int) -> jax.Array:
-    """Create asymmetric 2-channel initial organism (tail=ch0, head=ch1) in float32."""
+def make_initial_state(h: int, w: int, seed: int, init_noise: float = 0.05) -> jax.Array:
+    """Create asymmetric 2-channel initial organism (tail=ch0, head=ch1) in float32.
+
+    `init_noise` is the half-width of the multiplicative uniform noise (default 0.05 = the
+    original Stage 0-2 setting, i.e. U[0.95, 1.05]).
+    """
     key = jax.random.PRNGKey(seed)
     yy, xx = jnp.meshgrid(
         jnp.arange(h, dtype=jnp.float32) - h / 2.0,
         jnp.arange(w, dtype=jnp.float32) - w / 2.0,
         indexing="ij",
     )
-    noise = jax.random.uniform(key, (2, h, w), minval=0.95, maxval=1.05, dtype=jnp.float32)
+    noise = jax.random.uniform(
+        key, (2, h, w), minval=1.0 - init_noise, maxval=1.0 + init_noise, dtype=jnp.float32
+    )
     b0 = jnp.exp(-((xx + 4.0) ** 2 + yy**2) / (2.0 * 5.0**2)) * 0.9 * noise[0]
     b1 = jnp.exp(-((xx - 4.0) ** 2 + yy**2) / (2.0 * 5.0**2)) * 0.9 * noise[1]
     state = jnp.stack([b0, b1], axis=0).astype(jnp.float32)
@@ -191,6 +206,40 @@ def periodic_dist(c1: tuple[float, float], c2: tuple[float, float], h: int, w: i
     dy = (c2[0] - c1[0] + h / 2.0) % h - h / 2.0
     dx = (c2[1] - c1[1] + w / 2.0) % w - w / 2.0
     return float(np.hypot(dy, dx))
+
+
+def periodic_step(c1: tuple[float, float], c2: tuple[float, float], h: int, w: int) -> tuple[float, float]:
+    """Minimal-image COM displacement vector (dy, dx) on the torus."""
+    dy = (c2[0] - c1[0] + h / 2.0) % h - h / 2.0
+    dx = (c2[1] - c1[1] + w / 2.0) % w - w / 2.0
+    return float(dy), float(dx)
+
+
+def individuality_stats(tot: np.ndarray, thresh: float = 0.05) -> tuple[int, float]:
+    """(number of 8-connected active components, mass fraction of the largest component).
+
+    The grid is first rolled so that the periodic COM sits at the centre, so a localized
+    organism is not split in two by the periodic boundary.
+    """
+    h, w = tot.shape
+    cy, cx = periodic_com(tot)
+    centred = np.roll(np.roll(tot, int(round(h / 2 - cy)), axis=0), int(round(w / 2 - cx)), axis=1)
+    lab, n = nd_label(centred > thresh, structure=np.ones((3, 3), dtype=np.int32))
+    if n == 0:
+        return 0, 0.0
+    comp_mass = np.bincount(lab.ravel(), weights=centred.ravel())[1:]
+    total = float(np.sum(centred))
+    return int(n), float(np.max(comp_mass) / max(total, EPS))
+
+
+def path_stats(steps_vec: list[tuple[float, float]]) -> tuple[float, float, float]:
+    """(net displacement px, path length px, straightness = net/path) of a COM step sequence."""
+    if not steps_vec:
+        return 0.0, 0.0, 0.0
+    arr = np.asarray(steps_vec, dtype=np.float64)
+    net = float(np.hypot(*arr.sum(axis=0)))
+    path = float(np.sum(np.hypot(arr[:, 0], arr[:, 1])))
+    return net, path, (net / path if path > EPS else 0.0)
 
 
 def spatial_entropy(tot: np.ndarray) -> float:
@@ -315,7 +364,7 @@ def get_git_commit(repo_root: Path) -> str:
             text=True,
         ).strip()
         dirty = subprocess.check_output(
-            ["git", "-C", str(repo_root), "status", "--porcelain"],
+            ["git", "-C", str(repo_root), "status", "--porcelain", "--", ".", ":(exclude)runs"],  # run outputs/registry are not code
             stderr=subprocess.DEVNULL,
             text=True,
         ).strip()
@@ -355,24 +404,25 @@ def save_timeseries_figure(rows: list[dict[str, Any]], lesion_step: int, exp_id:
     ax.set_ylabel("Total Mass (log)")
     ax.legend(loc="best", fontsize=8)
 
-    # Panel B: Spatial Entropy
+    # Panel B: Individuality (largest connected component mass fraction)
     ax = axes[0, 1]
-    ax.plot(steps, [r["flow_entropy"] for r in rows], color=c_blue, lw=2.0, label="Flow-Lenia")
-    ax.plot(steps, [r["std_entropy"] for r in rows], color=c_orange, lw=1.8, ls="--", label="Standard Lenia")
+    ax.plot(steps, [r["flow_largest_frac"] for r in rows], color=c_blue, lw=2.0, label="Flow-Lenia")
+    ax.plot(steps, [r["std_largest_frac"] for r in rows], color=c_orange, lw=1.8, ls="--", label="Standard Lenia")
     ax.axvline(lesion_step, color=c_red, ls="--", lw=1.2)
-    ax.set_title("B. Spatial Entropy (Pattern Localization)", fontsize=10, fontweight="bold")
+    ax.set_ylim(-0.05, 1.08)
+    ax.set_title("B. Individuality (Largest Component Mass Fraction)", fontsize=10, fontweight="bold")
     ax.set_xlabel("Step")
-    ax.set_ylabel("Entropy (nats, lower = more localized)")
+    ax.set_ylabel("Mass in largest component (1 = one individual)")
     ax.legend(loc="best", fontsize=8)
 
-    # Panel C: COM Velocity
+    # Panel C: Cumulative net COM displacement (locomotion vs. jitter)
     ax = axes[1, 0]
-    ax.plot(steps, [r["flow_speed"] for r in rows], color=c_blue, lw=1.8, label="Flow-Lenia")
-    ax.plot(steps, [r["std_speed"] for r in rows], color=c_orange, lw=1.5, ls="--", alpha=0.85, label="Standard Lenia")
+    ax.plot(steps, [r["flow_net_disp"] for r in rows], color=c_blue, lw=2.0, label="Flow-Lenia net displacement")
+    ax.plot(steps, [r["flow_path_len"] for r in rows], color=c_blue, lw=1.0, ls=":", label="Flow-Lenia path length")
     ax.axvline(lesion_step, color=c_red, ls="--", lw=1.2)
-    ax.set_title("C. Center-of-Mass Speed (Autonomous Locomotion)", fontsize=10, fontweight="bold")
+    ax.set_title("C. COM Net Displacement vs. Path Length (Flow-Lenia)", fontsize=10, fontweight="bold")
     ax.set_xlabel("Step")
-    ax.set_ylabel("COM Speed (px/step)")
+    ax.set_ylabel("Distance from t=0 COM (px)")
     ax.legend(loc="best", fontsize=8)
 
     # Panel D: Morphological Similarity vs Pre-Lesion (Step 199)
@@ -413,7 +463,7 @@ def save_snapshots_figure(
     }
     fig, axes = plt.subplots(2, 4, figsize=(12.0, 6.2), dpi=160)
     fig.subplots_adjust(wspace=0.08, hspace=0.22, top=0.88, bottom=0.05, left=0.06, right=0.98)
-    fig.suptitle(f"Morphological Self-Repair Snapshots - {exp_id}", fontsize=12.5, fontweight="bold")
+    fig.suptitle(f"Lesion & Re-Stabilization Snapshots - {exp_id}", fontsize=12.5, fontweight="bold")
 
     for col, st in enumerate(snap_steps):
         ax0 = axes[0, col]
@@ -435,26 +485,277 @@ def save_snapshots_figure(
     plt.close(fig)
 
 
+def save_multiseed_figure(
+    seed_rows: dict[int, list[dict[str, Any]]],
+    lesion_step: int,
+    exp_id: str,
+    git_commit: str,
+    out_path: Path,
+) -> None:
+    """Mean +/- 95% CI across seeds for the Flow-Lenia individual (and Standard Lenia where useful)."""
+    seeds = sorted(seed_rows)
+    n = len(seeds)
+    steps = np.array([r["step"] for r in seed_rows[seeds[0]]])
+
+    def mat(key: str) -> np.ndarray:
+        return np.array([[r[key] for r in seed_rows[s]] for s in seeds], dtype=np.float64)
+
+    def band(ax, key: str, color: str, label: str, ls: str = "-") -> None:
+        m = mat(key)
+        mu = m.mean(axis=0)
+        ci = 1.96 * m.std(axis=0, ddof=1 if n > 1 else 0) / np.sqrt(n)
+        ax.plot(steps, mu, color=color, lw=1.8, ls=ls, label=label)
+        ax.fill_between(steps, mu - ci, mu + ci, color=color, alpha=0.18)
+
+    c_blue, c_orange, c_red = "#0072B2", "#E69F00", "#D55E00"
+    fig, axes = plt.subplots(2, 2, figsize=(10.5, 7.0), dpi=160)
+    fig.subplots_adjust(wspace=0.28, hspace=0.36, top=0.88, bottom=0.10, left=0.08, right=0.97)
+    fig.suptitle(f"Flow-Lenia Multi-Seed Summary - {exp_id} (n={n} seeds, lesion at {lesion_step})", fontsize=12, fontweight="bold")
+
+    ax = axes[0, 0]
+    band(ax, "flow_mass_rel_err", c_blue, "Flow-Lenia")
+    ax.set_yscale("log")
+    ax.set_title("A. Mass Rel. Error vs. Phase Reference", fontsize=10, fontweight="bold")
+    ax.set_ylabel("|M - M_ref| / M_ref")
+
+    ax = axes[0, 1]
+    band(ax, "flow_largest_frac", c_blue, "Flow-Lenia")
+    band(ax, "std_largest_frac", c_orange, "Standard Lenia", ls="--")
+    ax.set_ylim(-0.05, 1.08)
+    ax.set_title("B. Largest Component Mass Fraction", fontsize=10, fontweight="bold")
+
+    ax = axes[1, 0]
+    band(ax, "flow_net_disp", c_blue, "Net displacement")
+    band(ax, "flow_path_len", "#56B4E9", "Path length", ls=":")
+    ax.set_title("C. Flow-Lenia COM Net Displacement vs. Path", fontsize=10, fontweight="bold")
+    ax.set_ylabel("px from t=0 COM")
+
+    ax = axes[1, 1]
+    band(ax, "flow_morph_sim", c_blue, "Flow-Lenia")
+    band(ax, "std_morph_sim", c_orange, "Standard Lenia", ls="--")
+    ax.set_ylim(-0.05, 1.08)
+    ax.set_title("D. Shape Similarity vs. Own Pre-Lesion (t=lesion-1)", fontsize=10, fontweight="bold")
+
+    for ax in axes.ravel():
+        ax.axvline(lesion_step, color=c_red, ls="--", lw=1.2)
+        ax.set_xlabel("Step")
+        ax.legend(loc="best", fontsize=8)
+
+    fig.text(0.97, 0.02, f"Shaded: mean +/- 95% CI | commit:{git_commit} | dtype:float32 | tf32_disabled:true",
+             ha="right", fontsize=7.5, color="#555555")
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def run_seed(
+    seed: int,
+    h: int,
+    w: int,
+    step_flow,
+    step_std,
+    maint_steps: int,
+    recover_steps: int,
+    init_noise: float,
+    keep_states: bool,
+) -> dict[str, Any]:
+    """Simulate one seed for both models and compute per-step metrics.
+
+    Full state histories are kept in memory only when `keep_states` (needed for the GIF);
+    otherwise only the snapshot steps are kept, to bound RAM.
+    """
+    total_steps = maint_steps + recover_steps
+    lesion_step = maint_steps
+    snap_steps = [lesion_step - 1, lesion_step, lesion_step + 60, total_steps - 1]
+
+    a0 = make_initial_state(h, w, seed, init_noise=init_noise)
+    af = a0
+    al = a0
+    m0 = float(jnp.sum(a0))
+    m_flow_post0 = m0
+    m_std_post0 = m0
+
+    flow_states: list[np.ndarray] = []
+    std_states: list[np.ndarray] = []
+    tot_f_hist: list[np.ndarray] = []
+    tot_s_hist: list[np.ndarray] = []
+    snaps_flow: dict[int, np.ndarray] = {}
+    snaps_std: dict[int, np.ndarray] = {}
+
+    t0 = time.perf_counter()
+    for step in range(total_steps):
+        if step == lesion_step:
+            af = apply_30pct_local_lesion(af, frac=0.30)
+            al = apply_30pct_local_lesion(al, frac=0.30)
+            m_flow_post0 = float(jnp.sum(af))
+            m_std_post0 = float(jnp.sum(al))
+        elif step > 0:
+            af = step_flow(af)
+            al = step_std(al)
+
+        af_np = np.asarray(af.block_until_ready(), dtype=np.float32)
+        al_np = np.asarray(al.block_until_ready(), dtype=np.float32)
+        assert np.all(np.isfinite(af_np)) and np.all(np.isfinite(al_np)), f"Non-finite at seed={seed} step={step}"
+        tot_f_hist.append(np.sum(af_np, axis=0))
+        tot_s_hist.append(np.sum(al_np, axis=0))
+        if keep_states:
+            flow_states.append(af_np)
+            std_states.append(al_np)
+        if step in snap_steps:
+            snaps_flow[step] = af_np.copy()
+            snaps_std[step] = al_np.copy()
+    t_sim = time.perf_counter() - t0
+
+    ref_flow_ffts, ref_flow_norms = precompute_rotated_ref_ffts(tot_f_hist[lesion_step - 1], n_angles=24)
+    ref_std_ffts, ref_std_norms = precompute_rotated_ref_ffts(tot_s_hist[lesion_step - 1], n_angles=24)
+
+    rows: list[dict[str, Any]] = []
+    prev_com_f = periodic_com(tot_f_hist[0])
+    prev_com_s = periodic_com(tot_s_hist[0])
+    flow_steps_vec: list[tuple[float, float]] = []
+
+    for step in range(total_steps):
+        tot_f = tot_f_hist[step]
+        tot_s = tot_s_hist[step]
+        mf = float(np.sum(tot_f))
+        ms = float(np.sum(tot_s))
+        ref_mf = m0 if step < lesion_step else m_flow_post0
+        ref_ms = m0 if step < lesion_step else m_std_post0
+
+        com_f = periodic_com(tot_f)
+        com_s = periodic_com(tot_s)
+        # The lesion itself shifts the COM; that jump is not locomotion, so it is excluded.
+        if step in (0, lesion_step):
+            d_f = (0.0, 0.0)
+            sp_s = 0.0
+        else:
+            d_f = periodic_step(prev_com_f, com_f, h, w)
+            sp_s = periodic_dist(prev_com_s, com_s, h, w)
+        prev_com_f, prev_com_s = com_f, com_s
+        flow_steps_vec.append(d_f)
+        net_f, path_f, _ = path_stats(flow_steps_vec)
+
+        ncomp_f, lfrac_f = individuality_stats(tot_f)
+        ncomp_s, lfrac_s = individuality_stats(tot_s)
+
+        rows.append(
+            {
+                "seed": seed,
+                "step": step,
+                "phase": "maintenance" if step < lesion_step else "recovery",
+                "flow_mass": mf,
+                "flow_mass_rel_err": abs(mf - ref_mf) / max(ref_mf, EPS),
+                "flow_entropy": spatial_entropy(tot_f),
+                "flow_speed": float(np.hypot(*d_f)),
+                "flow_net_disp": net_f,
+                "flow_path_len": path_f,
+                "flow_active_area": int(np.sum(tot_f > 0.05)),
+                "flow_n_components": ncomp_f,
+                "flow_largest_frac": lfrac_f,
+                "flow_morph_sim": morph_similarity_invar(tot_f, ref_flow_ffts, ref_flow_norms),
+                "std_mass": ms,
+                "std_mass_rel_err": abs(ms - ref_ms) / max(ref_ms, EPS),
+                "std_entropy": spatial_entropy(tot_s),
+                "std_speed": sp_s,
+                "std_active_area": int(np.sum(tot_s > 0.05)),
+                "std_n_components": ncomp_s,
+                "std_largest_frac": lfrac_s,
+                "std_morph_sim": morph_similarity_invar(tot_s, ref_std_ffts, ref_std_norms),
+            }
+        )
+
+    # Per-seed summary
+    p1 = rows[:lesion_step]
+    p2 = rows[lesion_step:]
+    p1_net, p1_path, p1_straight = path_stats(flow_steps_vec[50:lesion_step])
+    p2_net, p2_path, p2_straight = path_stats(flow_steps_vec[lesion_step + 50 :])
+    sim_p2 = [r["flow_morph_sim"] for r in p2]
+    seed_summary = {
+        "seed": seed,
+        "sim_sec": round(t_sim, 3),
+        "flow_initial_mass": round(m0, 4),
+        "flow_phase1_max_mass_rel_err": max(r["flow_mass_rel_err"] for r in p1),
+        "flow_phase2_max_mass_rel_err": max(r["flow_mass_rel_err"] for r in p2),
+        "flow_mass_retained_pct": round(m_flow_post0 / m0 * 100.0, 2),
+        "flow_p1_net_disp_px": round(p1_net, 3),
+        "flow_p1_path_px": round(p1_path, 3),
+        "flow_p1_straightness": round(p1_straight, 4),
+        "flow_p2_net_disp_px": round(p2_net, 3),
+        "flow_p2_path_px": round(p2_path, 3),
+        "flow_p2_straightness": round(p2_straight, 4),
+        "flow_ncomp_t_pre": rows[lesion_step - 1]["flow_n_components"],
+        "flow_ncomp_t_end": rows[-1]["flow_n_components"],
+        "flow_largest_frac_t_pre": round(rows[lesion_step - 1]["flow_largest_frac"], 4),
+        "flow_largest_frac_t_end": round(rows[-1]["flow_largest_frac"], 4),
+        "flow_active_area_t_pre": rows[lesion_step - 1]["flow_active_area"],
+        "flow_active_area_t_end": rows[-1]["flow_active_area"],
+        "flow_sim_t_lesion": round(rows[lesion_step]["flow_morph_sim"], 4),
+        "flow_sim_t_end": round(rows[-1]["flow_morph_sim"], 4),
+        "flow_sim_peak_after10": round(max(sim_p2[10:]), 4),
+        # repaired = shape similarity at the end is higher than right after the lesion
+        "flow_shape_repaired": bool(rows[-1]["flow_morph_sim"] > rows[lesion_step]["flow_morph_sim"]),
+        "std_mass_ratio_t_pre": round(rows[lesion_step - 1]["std_mass"] / m0, 3),
+        "std_ncomp_t_pre": rows[lesion_step - 1]["std_n_components"],
+        "std_largest_frac_t_pre": round(rows[lesion_step - 1]["std_largest_frac"], 4),
+        "std_sim_t_lesion": round(rows[lesion_step]["std_morph_sim"], 4),
+        "std_sim_t_end": round(rows[-1]["std_morph_sim"], 4),
+    }
+    return {
+        "rows": rows,
+        "summary": seed_summary,
+        "snaps_flow": snaps_flow,
+        "snaps_std": snaps_std,
+        "snap_steps": snap_steps,
+        "flow_states": flow_states,
+        "std_states": std_states,
+        "t_sim": t_sim,
+    }
+
+
+def mean_sd(values: list[float]) -> dict[str, float]:
+    arr = np.asarray(values, dtype=np.float64)
+    return {
+        "mean": float(arr.mean()),
+        "sd": float(arr.std(ddof=1)) if arr.size > 1 else 0.0,
+        "min": float(arr.min()),
+        "max": float(arr.max()),
+    }
+
+
+def parse_seeds(text: str) -> list[int]:
+    seeds = [int(s) for s in text.split(",") if s.strip()]
+    assert seeds, "--seeds must list at least one seed"
+    assert len(set(seeds)) == len(seeds), "--seeds contains duplicates"
+    return seeds
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Stage 0-2: Flow-Lenia (JAX) vs Standard Lenia")
     parser.add_argument("--dry-run", action="store_true", help="Run minimal check with 0 bytes written to disk.")
     parser.add_argument("--grid-size", type=int, default=128)
     parser.add_argument("--maint-steps", type=int, default=200)
     parser.add_argument("--recover-steps", type=int, default=300)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--seeds",
+        type=str,
+        default="42,0,1,2,3,4,5,6,7,8",
+        help="Comma-separated seeds. The first one is the primary seed (snapshots + GIF).",
+    )
+    parser.add_argument("--init-noise", type=float, default=0.05, help="Half-width of multiplicative init noise.")
     parser.add_argument("--exp-id", type=str, default=None)
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[1]
     assert jax.devices()[0].platform == "gpu", f"Expected GPU, got {jax.devices()[0].platform}"
     git_commit = get_git_commit(repo_root)
+    seeds = parse_seeds(args.seeds)
+    primary = seeds[0]
 
     h = w = args.grid_size
-    a0 = make_initial_state(h, w, args.seed)
+    a0 = make_initial_state(h, w, primary, init_noise=args.init_noise)
     k_self, k_cross, step_flow, step_std = build_step_fns(h, w)
 
     print("=== Flow-Lenia Model Shapes & Dtypes (strict FP32 / highest) ===")
-    print(f"A: {tuple(a0.shape)} ({a0.dtype})")
+    print(f"A: {tuple(a0.shape)} ({a0.dtype}) | seeds={seeds} | init_noise={args.init_noise}")
     print(f"K_self_fft: {tuple(k_self.shape)} ({k_self.dtype}), K_cross_fft: {tuple(k_cross.shape)} ({k_cross.dtype})")
 
     if args.dry_run:
@@ -475,6 +776,8 @@ def main() -> int:
         err_f = abs(float(jnp.sum(af)) - m0) / m0
         err_l = abs(float(jnp.sum(al)) - m0) / m0
         assert bool(jnp.all(jnp.isfinite(af))) and bool(jnp.all(jnp.isfinite(al)))
+        tot = np.sum(np.asarray(af), axis=0)
+        ncomp, lfrac = individuality_stats(tot)
         vram = get_jax_vram_mb()
         smi = query_nvidia_smi_used_mb()
         print(
@@ -482,6 +785,7 @@ def main() -> int:
             f"({t_steady / 5.0 * 1000.0:.2f} ms/step)"
         )
         print(f"Mass rel err (6 steps): Flow-Lenia={err_f:.3e} | Standard Lenia={err_l:.3e}")
+        print(f"Individuality (Flow, 6 steps): components={ncomp}, largest_frac={lfrac:.4f}")
         print(
             f"VRAM: jax_peak={vram['peak_bytes_in_use_mb']:.2f} MB, "
             f"jax_pool={vram['pool_bytes_mb']:.2f} MB, nvidia_smi_used={smi} MB"
@@ -489,141 +793,83 @@ def main() -> int:
         print("[DRY-RUN] Persistent disk writes: 0 bytes.")
         return 0
 
-    total_steps = args.maint_steps + args.recover_steps
     lesion_step = args.maint_steps
-    snap_steps = [lesion_step - 1, lesion_step, lesion_step + 60, total_steps - 1]
-
     exp_id = args.exp_id or f"exp02_flow_lenia_{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}"
     run_dir = repo_root / "runs" / exp_id
     fig_dir = run_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
-    # JIT warmup (timed separately)
     t_total_start = time.perf_counter()
     t_warm_start = time.perf_counter()
     _ = step_flow(a0).block_until_ready()
     _ = step_std(a0).block_until_ready()
     t_warmup = time.perf_counter() - t_warm_start
 
-    t_sim_start = time.perf_counter()
-    af = a0
-    al = a0
-    m0 = float(jnp.sum(a0))
-
-    flow_states: list[np.ndarray] = []
-    std_states: list[np.ndarray] = []
-    snaps_flow: dict[int, np.ndarray] = {}
-    snaps_std: dict[int, np.ndarray] = {}
-
-    m_flow_post0 = 0.0
-    m_std_post0 = 0.0
-
-    for step in range(total_steps):
-        if step == lesion_step:
-            af = apply_30pct_local_lesion(af, frac=0.30)
-            al = apply_30pct_local_lesion(al, frac=0.30)
-            m_flow_post0 = float(jnp.sum(af))
-            m_std_post0 = float(jnp.sum(al))
-        elif step > 0:
-            af = step_flow(af)
-            al = step_std(al)
-
-        af_np = np.asarray(af.block_until_ready(), dtype=np.float32)
-        al_np = np.asarray(al.block_until_ready(), dtype=np.float32)
-        assert np.all(np.isfinite(af_np)) and np.all(np.isfinite(al_np)), f"Non-finite at step {step}"
-
-        flow_states.append(af_np)
-        std_states.append(al_np)
-        if step in snap_steps:
-            snaps_flow[step] = af_np.copy()
-            snaps_std[step] = al_np.copy()
-
-    t_sim = time.perf_counter() - t_sim_start
-
-    # Precompute rotation-invariant reference templates at pre-lesion step (t=199)
-    ref_flow_ffts, ref_flow_norms = precompute_rotated_ref_ffts(np.sum(snaps_flow[lesion_step - 1], axis=0), n_angles=24)
-    ref_std_ffts, ref_std_norms = precompute_rotated_ref_ffts(np.sum(snaps_std[lesion_step - 1], axis=0), n_angles=24)
-
-    rows: list[dict[str, Any]] = []
-    prev_com_f = periodic_com(np.sum(flow_states[0], axis=0))
-    prev_com_s = periodic_com(np.sum(std_states[0], axis=0))
-    gif_frames: list[Image.Image] = []
-
-    for step in range(total_steps):
-        tot_f = np.sum(flow_states[step], axis=0)
-        tot_s = np.sum(std_states[step], axis=0)
-
-        mf = float(np.sum(tot_f))
-        ms = float(np.sum(tot_s))
-        ref_mf = m0 if step < lesion_step else m_flow_post0
-        ref_ms = m0 if step < lesion_step else m_std_post0
-        err_f = abs(mf - ref_mf) / max(ref_mf, EPS)
-        err_s = abs(ms - ref_ms) / max(ref_ms, EPS)
-
-        com_f = periodic_com(tot_f)
-        com_s = periodic_com(tot_s)
-        sp_f = 0.0 if step in (0, lesion_step) else periodic_dist(prev_com_f, com_f, h, w)
-        sp_s = 0.0 if step in (0, lesion_step) else periodic_dist(prev_com_s, com_s, h, w)
-        prev_com_f, prev_com_s = com_f, com_s
-
-        # Evaluate morphological similarity at every 5 steps + key steps (interpolate visually or compute all 500)
-        sim_f = morph_similarity_invar(tot_f, ref_flow_ffts, ref_flow_norms)
-        sim_s = morph_similarity_invar(tot_s, ref_std_ffts, ref_std_norms)
-
-        rows.append(
-            {
-                "step": step,
-                "phase": "maintenance" if step < lesion_step else "recovery",
-                "flow_mass": mf,
-                "flow_mass_rel_err": err_f,
-                "flow_entropy": spatial_entropy(tot_f),
-                "flow_speed": sp_f,
-                "flow_active_area": int(np.sum(tot_f > 0.05)),
-                "flow_morph_sim": sim_f,
-                "std_mass": ms,
-                "std_mass_rel_err": err_s,
-                "std_entropy": spatial_entropy(tot_s),
-                "std_speed": sp_s,
-                "std_active_area": int(np.sum(tot_s > 0.05)),
-                "std_morph_sim": sim_s,
-            }
+    seed_rows: dict[int, list[dict[str, Any]]] = {}
+    seed_summaries: list[dict[str, Any]] = []
+    primary_res: dict[str, Any] | None = None
+    for s in seeds:
+        res = run_seed(
+            s, h, w, step_flow, step_std, args.maint_steps, args.recover_steps, args.init_noise,
+            keep_states=(s == primary),
         )
+        seed_rows[s] = res["rows"]
+        seed_summaries.append(res["summary"])
+        ss = res["summary"]
+        print(
+            f"[seed {s}] merr_p2={ss['flow_phase2_max_mass_rel_err']:.2e} "
+            f"net_p1={ss['flow_p1_net_disp_px']:.2f}px net_p2={ss['flow_p2_net_disp_px']:.2f}px "
+            f"ncomp_end={ss['flow_ncomp_t_end']} lfrac_end={ss['flow_largest_frac_t_end']:.3f} "
+            f"sim {ss['flow_sim_t_lesion']:.3f}->{ss['flow_sim_t_end']:.3f}"
+        )
+        if s == primary:
+            primary_res = res
+    assert primary_res is not None
 
-        if step % 5 == 0 or step in (lesion_step - 1, lesion_step, lesion_step + 1, total_steps - 1):
-            gif_frames.append(make_side_by_side_frame(flow_states[step], std_states[step], step, lesion_step))
-
-    # Save figures & GIF
+    # Figures (primary seed: time series, snapshots, GIF; all seeds: multi-seed summary)
     ts_fig_path = fig_dir / f"flow_lenia_timeseries_{exp_id}.png"
     snap_fig_path = fig_dir / f"flow_lenia_snapshots_{exp_id}.png"
+    ms_fig_path = fig_dir / f"flow_lenia_multiseed_{exp_id}.png"
     gif_path = fig_dir / f"flow_lenia_animation_{exp_id}.gif"
 
-    save_timeseries_figure(rows, lesion_step, exp_id, git_commit, ts_fig_path)
-    save_snapshots_figure(snaps_flow, snaps_std, snap_steps, exp_id, snap_fig_path)
-    gif_frames[0].save(
-        gif_path,
-        save_all=True,
-        append_images=gif_frames[1:],
-        duration=60,
-        loop=0,
+    save_timeseries_figure(primary_res["rows"], lesion_step, f"{exp_id} (seed {primary})", git_commit, ts_fig_path)
+    save_snapshots_figure(
+        primary_res["snaps_flow"], primary_res["snaps_std"], primary_res["snap_steps"], f"{exp_id} (seed {primary})", snap_fig_path
     )
+    save_multiseed_figure(seed_rows, lesion_step, exp_id, git_commit, ms_fig_path)
 
-    # Save CSV
+    total_steps = args.maint_steps + args.recover_steps
+    gif_frames: list[Image.Image] = []
+    for step in range(total_steps):
+        if step % 5 == 0 or step in (lesion_step - 1, lesion_step, lesion_step + 1, total_steps - 1):
+            gif_frames.append(
+                make_side_by_side_frame(primary_res["flow_states"][step], primary_res["std_states"][step], step, lesion_step)
+            )
+    gif_frames[0].save(gif_path, save_all=True, append_images=gif_frames[1:], duration=60, loop=0)
+    primary_res["flow_states"].clear()
+    primary_res["std_states"].clear()
+
     with (run_dir / "metrics.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        all_rows = [r for s in seeds for r in seed_rows[s]]
+        writer = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()))
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(all_rows)
 
     t_total = time.perf_counter() - t_total_start
     vram = get_jax_vram_mb()
     smi_used = query_nvidia_smi_used_mb()
 
-    p1 = rows[:lesion_step]
-    p2 = rows[lesion_step:]
+    def agg(key: str) -> dict[str, float]:
+        return {k: float(f"{v:.4g}") for k, v in mean_sd([ss[key] for ss in seed_summaries]).items()}
 
+    n_repaired = sum(1 for ss in seed_summaries if ss["flow_shape_repaired"])
+    n_single = sum(1 for ss in seed_summaries if ss["flow_ncomp_t_end"] == 1)
     summary = {
         "exp_id": exp_id,
         "git_commit": git_commit,
-        "seed": args.seed,
+        "seeds": seeds,
+        "primary_seed": primary,
+        "init_noise": args.init_noise,
         "grid_size": args.grid_size,
         "maint_steps": args.maint_steps,
         "recover_steps": args.recover_steps,
@@ -633,44 +879,33 @@ def main() -> int:
         "jax_pool_vram_mb": round(vram["pool_bytes_mb"], 2),
         "nvidia_smi_used_mb": smi_used,
         "duration_warmup_sec": round(t_warmup, 3),
-        "duration_sim_sec": round(t_sim, 3),
         "duration_total_sec": round(t_total, 3),
-        "flow_lenia": {
-            "initial_mass": round(m0, 4),
-            "phase1_max_mass_rel_err": float(f"{max(r['flow_mass_rel_err'] for r in p1):.3e}"),
-            "phase2_post_lesion_mass": round(m_flow_post0, 4),
-            "phase2_mass_retained_pct": round(m_flow_post0 / m0 * 100.0, 2),
-            "phase2_max_mass_rel_err": float(f"{max(r['flow_mass_rel_err'] for r in p2):.3e}"),
-            "phase1_entropy_t199": round(rows[lesion_step - 1]["flow_entropy"], 4),
-            "phase2_entropy_t499": round(rows[-1]["flow_entropy"], 4),
-            "phase1_mean_speed_px": round(float(np.mean([r["flow_speed"] for r in p1[50:]])), 4),
-            "phase2_mean_speed_px": round(float(np.mean([r["flow_speed"] for r in p2[50:]])), 4),
-            "active_area_t199": rows[lesion_step - 1]["flow_active_area"],
-            "active_area_t200": rows[lesion_step]["flow_active_area"],
-            "active_area_t499": rows[-1]["flow_active_area"],
-            "morph_sim_t200_imm": round(rows[lesion_step]["flow_morph_sim"], 4),
-            "morph_sim_t260_mid": round(rows[lesion_step + 60]["flow_morph_sim"], 4),
-            "morph_sim_t499_end": round(rows[-1]["flow_morph_sim"], 4),
-            "morph_sim_peak_recovery": round(max(r["flow_morph_sim"] for r in p2[10:]), 4),
+        "flow_lenia_across_seeds": {
+            "phase1_max_mass_rel_err": agg("flow_phase1_max_mass_rel_err"),
+            "phase2_max_mass_rel_err": agg("flow_phase2_max_mass_rel_err"),
+            "p1_net_disp_px_t50_to_lesion": agg("flow_p1_net_disp_px"),
+            "p1_straightness": agg("flow_p1_straightness"),
+            "p2_net_disp_px_lesion50_to_end": agg("flow_p2_net_disp_px"),
+            "p2_straightness": agg("flow_p2_straightness"),
+            "ncomp_t_end": agg("flow_ncomp_t_end"),
+            "largest_frac_t_pre": agg("flow_largest_frac_t_pre"),
+            "largest_frac_t_end": agg("flow_largest_frac_t_end"),
+            "sim_t_lesion": agg("flow_sim_t_lesion"),
+            "sim_t_end": agg("flow_sim_t_end"),
+            "n_seeds_single_component_at_end": n_single,
+            "n_seeds_shape_repaired": n_repaired,
         },
-        "standard_lenia": {
-            "phase1_mass_t199": round(rows[lesion_step - 1]["std_mass"], 4),
-            "phase1_max_mass_rel_err": float(f"{max(r['std_mass_rel_err'] for r in p1):.3e}"),
-            "phase2_mass_t499": round(rows[-1]["std_mass"], 4),
-            "phase2_max_mass_rel_err": float(f"{max(r['std_mass_rel_err'] for r in p2):.3e}"),
-            "phase1_entropy_t199": round(rows[lesion_step - 1]["std_entropy"], 4),
-            "phase2_entropy_t499": round(rows[-1]["std_entropy"], 4),
-            "phase1_mean_speed_px": round(float(np.mean([r["std_speed"] for r in p1[50:]])), 4),
-            "phase2_mean_speed_px": round(float(np.mean([r["std_speed"] for r in p2[50:]])), 4),
-            "active_area_t199": rows[lesion_step - 1]["std_active_area"],
-            "active_area_t200": rows[lesion_step]["std_active_area"],
-            "active_area_t499": rows[-1]["std_active_area"],
-            "morph_sim_t200_imm": round(rows[lesion_step]["std_morph_sim"], 4),
-            "morph_sim_t499_end": round(rows[-1]["std_morph_sim"], 4),
+        "standard_lenia_across_seeds": {
+            "mass_ratio_t_pre": agg("std_mass_ratio_t_pre"),
+            "ncomp_t_pre": agg("std_ncomp_t_pre"),
+            "largest_frac_t_pre": agg("std_largest_frac_t_pre"),
+            "sim_t_end": agg("std_sim_t_end"),
         },
+        "per_seed": seed_summaries,
         "artifacts": {
             "timeseries_png": str(ts_fig_path),
             "snapshots_png": str(snap_fig_path),
+            "multiseed_png": str(ms_fig_path),
             "animation_gif": str(gif_path),
             "metrics_csv": str(run_dir / "metrics.csv"),
         },
@@ -679,16 +914,17 @@ def main() -> int:
     with (run_dir / "summary.json").open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
+    fl = summary["flow_lenia_across_seeds"]
     registry_path = repo_root / "runs" / "registry.csv"
     ts = dt.datetime.now().astimezone().isoformat(timespec="seconds")
-    rel_ts_fig = ts_fig_path.relative_to(repo_root)
-    rel_gif = gif_path.relative_to(repo_root)
     notes = (
-        f"flow_merr_p1={summary['flow_lenia']['phase1_max_mass_rel_err']:.2e};"
-        f"flow_merr_p2={summary['flow_lenia']['phase2_max_mass_rel_err']:.2e};"
-        f"flow_sim_end={summary['flow_lenia']['morph_sim_t499_end']:.4f};"
-        f"std_mass_end={summary['standard_lenia']['phase2_mass_t499']:.1f};"
-        f"fig={rel_ts_fig};gif={rel_gif}"
+        f"n_seeds={len(seeds)};init_noise={args.init_noise};"
+        f"flow_merr_p2_max={fl['phase2_max_mass_rel_err']['max']:.2e};"
+        f"p1_net_disp={fl['p1_net_disp_px_t50_to_lesion']['mean']:.2f}px;"
+        f"single_comp_end={n_single}/{len(seeds)};"
+        f"shape_repaired={n_repaired}/{len(seeds)};"
+        f"sim_end={fl['sim_t_end']['mean']:.3f};"
+        f"fig={ms_fig_path.relative_to(repo_root)}"
     )
     with registry_path.open("a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -699,7 +935,7 @@ def main() -> int:
                 git_commit,
                 "exp02_flow_lenia_jax",
                 "ok",
-                str(args.seed),
+                f"{','.join(str(s) for s in seeds)}(n={len(seeds)})",
                 "float32",
                 "true",
                 f"{vram['peak_bytes_in_use_mb']:.2f}",
@@ -708,8 +944,8 @@ def main() -> int:
             ]
         )
 
-    print("\n=== EXPERIMENT 2 SUMMARY ===")
-    print(json.dumps(summary, indent=2))
+    print("\n=== EXPERIMENT 2 SUMMARY (across seeds) ===")
+    print(json.dumps({k: v for k, v in summary.items() if k != "per_seed"}, indent=2))
     return 0
 
 
