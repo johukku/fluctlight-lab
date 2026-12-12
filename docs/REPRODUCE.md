@@ -1,8 +1,8 @@
-[Fluctlight Lab](../README.md) / [予備実験の結果](RESULTS.md)
+[Fluctlight Lab](../README.md) / [実験の結果](RESULTS.md)
 
-# 予備実験を再現する
+# 実験を再現する
 
-今すぐ動かせるのは **T字迷路** と **Flow-Lenia** です。どちらも JAX と GPU を使います。新 Phase 0 の [検査仕様](PHASE_0.md) は実装前です。
+新 [Phase 0](PHASE_0.md) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
 ## 1　環境を用意する
 
@@ -23,19 +23,23 @@ nvidia-smi
 
 ```bash
 ./scripts/run_jax.sh python scripts/check_env.py --backend jax
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp03_phase0.py --dry-run
 ./scripts/run_jax.sh python scripts/exp01_pymdp_tmaze.py --dry-run
 ./scripts/run_jax.sh python scripts/exp02_flow_lenia.py --dry-run
 ```
 
 - [環境検査](../scripts/check_env.py) は研究機の機種名まで照合します。別の GPU では機種名の検査で停止する場合があります。実験スクリプト自体も GPU を要求します。
 - T字迷路では A の学習と D の持ち越しを切った経路も検査します。Flow-Lenia では6ステップ分の状態の有限性などを調べます。
-- `[DRY-RUN PASS]` は短い検査の通過を示します。両実験の短い検査では実験結果や台帳の行を生成しません。
+- Phase 0 の `--dry-run` は2ステップ実行し、配列形状・型・JAX のピーク使用量を表示します。どの実験も短い検査では台帳に記録しません。
 
 ## 3　保存済みの条件で本実行する
 
 以下は別々に実行できます。結果は新しい実行IDで保存され、台帳に行が増えます。過去の実行IDを再利用しないでください。
 
 ```bash
+./scripts/run_jax.sh python scripts/exp03_phase0.py
+
 ./scripts/run_jax.sh python scripts/exp01_pymdp_tmaze.py \
   --num-seeds 10 --num-trials 40 --reversal-trial 21
 
@@ -43,6 +47,10 @@ nvidia-smi
   --grid-size 128 --maint-steps 200 --recover-steps 300 \
   --seeds 42,0,1,2,3,4,5,6,7,8 --init-noise 0.05
 ```
+
+**Phase 0** の参照コミットは [9311646](https://github.com/johukku/fluctlight-lab/commit/9311646) です。`runs/` 以外に未コミットの変更があると本実行は停止します。スクリプトが [事前予測](experiments/phase0-protocol.md) を実行先に複写し、シード0〜9を各40ステップ検査します。
+
+[集計JSON](results/phase0/summary.json) の `checks` で7項目の `passed` とシード別の死亡時点を、[時系列CSV](results/phase0/trace.csv) で両条件の身体・貯蔵・ドライブを照合してください。初回の JAX ピークは 96.04 MiB、ホスト最大 RSS は 877.73 MiB、実行時間は 7.07 秒でした。
 
 T字迷路の `--no-ablation` は切り分けを省くため、再現時には指定しません。Flow-Lenia の先頭シードが代表例の画像と動画に使われます。
 
@@ -58,7 +66,20 @@ T字迷路の `--no-ablation` は切り分けを省くため、再現時には�
 ## 4　結果を追跡する
 
 - [実行台帳](../runs/registry.csv) で `exp_id` と `git_commit` を確認します。実行別の `runs/<exp_id>/` はローカルに生成されます。
-- `summary.json`、試行別または時刻別の CSV、`figures/` を一緒に見ます。台帳のローカル出力パスに対応する公開図は [結果ページ](RESULTS.md) にあります。
+- `summary.json`、試行別または時刻別の CSV、図（Phase 0 は `trial.png`、旧実験は `figures/`）を一緒に見ます。台帳のローカル出力パスに対応する公開図は [結果ページ](RESULTS.md) にあります。
 - 新しい研究仮説を試す場合は、[共同研究の手順](../AGENTS.md) に沿って実行前に予測と棄却条件を記録します。失敗や中断も記録し、既存の台帳行を消しません。
 
-PyTorch の比較実験を行う場合だけ、別の `envs/torch` と [専用ラッパー](../scripts/run_torch.sh) を使います。ここに挙げた2件の再現に PyTorch は不要です。
+PyTorch の比較実験を行う場合だけ、別の `envs/torch` と [専用ラッパー](../scripts/run_torch.sh) を使います。ここに挙げた3件の再現に PyTorch は不要です。
+
+## 5　初回実験の個体を2Dで見る
+
+[シード0のGIF](figures/phase0.gif) は [公開CSV](results/phase0/trace.csv) の各時点を1コマずつ描いています。緑の円の面積は身体の残量、黄色い粒はその時点で取り込んだ餌の量です。粒の配置は表示用です。個体の位置は初回実験の仕様どおり左上に固定しています。
+
+シードを0〜9から選んで再生用のGIFを作れます。日本語フォントのパスは環境に合わせて変更してください。実験の再実行は不要です。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/replay_phase0.py /tmp/phase0.gif --seed 0
+```
+
+本実行で日本語の折れ線図も作る場合は、実行前に `LAB_JP_FONT` を設定します。初回の折れ線図では `YuGothM.ttc` を使いました。
