@@ -1,0 +1,113 @@
+{
+  "exp_id": "exp01_tmaze_20261211_224449",
+  "git_commit": "d21896b",
+  "num_seeds": 10,
+  "num_trials": 40,
+  "reversal_trial": 21,
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax_peak_vram_mb": 256.01,
+  "jax_pool_vram_mb": 514.0,
+  "nvidia_smi_used_mb": 2424.0,
+  "duration_seed0_warmup_sec": 7.291,
+  "duration_steady_sec": 173.881,
+  "duration_total_sec": 181.172,
+  "standard": {
+    "init_cue_t1": 1.0,
+    "init_cue_t1_5_mean": 0.4,
+    "init_cue_t1_5_sd": 0.0943,
+    "vfe_baseline_t16_20_mean": 0.1239,
+    "vfe_baseline_t16_20_sd": 0.0005,
+    "vfe_reversal_t21_mean": 2.2002,
+    "vfe_reversal_t21_sd": 0.003,
+    "vfe_spike_delta": 2.0763,
+    "belief_recovery_trials": 2,
+    "reward_recovery_trials": 3,
+    "trial20_reward_rate": 1.0,
+    "trial21_reward_rate": 0.0,
+    "trial21_to_26_belief": [
+      0.6681,
+      0.9389,
+      0.9973,
+      0.9957,
+      0.987,
+      0.9882
+    ],
+    "trial21_to_26_reward": [
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "trial21_to_26_vfe": [
+      2.2002,
+      1.248,
+      0.7287,
+      0.4381,
+      0.3599,
+      0.3216
+    ]
+  },
+  "zero_reward": {
+    "init_cue_t1": 1.0,
+    "init_cue_t1_5_mean": 0.94,
+    "init_cue_t1_5_sd": 0.0966,
+    "all_trials_cue_mean": 0.5825
+  },
+  "ablation": {
+    "full": {
+      "cue_t1_5": 0.4,
+      "cue_pre_rev5": 0.0,
+      "reward_pre_rev5": 1.0,
+      "reward_post_rev5": 0.6,
+      "reward_all": 0.9475,
+      "vfe_spike_delta": 2.0763,
+      "belief_end_recovery_trials": 2,
+      "prior_recovery_trials": 6,
+      "reward_recovery_trials": 3,
+      "a_contrast_pre_rev": 0.6503,
+      "a_contrast_end": 0.673
+    },
+    "no_learn_A": {
+      "cue_t1_5": 0.42,
+      "cue_pre_rev5": 0.0,
+      "reward_pre_rev5": 1.0,
+      "reward_post_rev5": 0.6,
+      "reward_all": 0.9475,
+      "vfe_spike_delta": 1.2884,
+      "belief_end_recovery_trials": 3,
+      "prior_recovery_trials": 7,
+      "reward_recovery_trials": 3,
+      "a_contrast_pre_rev": 0.6,
+      "a_contrast_end": 0.6
+    },
+    "no_carry_D": {
+      "cue_t1_5": 1.0,
+      "cue_pre_rev5": 0.98,
+      "reward_pre_rev5": 0.98,
+      "reward_post_rev5": 1.0,
+      "reward_all": 0.99,
+      "vfe_spike_delta": 0.0011,
+      "belief_end_recovery_trials": 1,
+      "prior_recovery_trials": null,
+      "reward_recovery_trials": 1,
+      "a_contrast_pre_rev": 0.637,
+      "a_contrast_end": 0.6545
+    },
+    "neither": {
+      "cue_t1_5": 1.0,
+      "cue_pre_rev5": 0.98,
+      "reward_pre_rev5": 0.98,
+      "reward_post_rev5": 1.0,
+      "reward_all": 0.99,
+      "vfe_spike_delta": 0.0,
+      "belief_end_recovery_trials": 1,
+      "prior_recovery_trials": null,
+      "reward_recovery_trials": 1,
+      "a_contrast_pre_rev": 0.6,
+      "a_contrast_end": 0.6
+    }
+  }
+}
