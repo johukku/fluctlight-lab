@@ -1,0 +1,282 @@
+{
+  "exp_id": "exp03_phase0_20261212_233557",
+  "git_commit": "93116463a77763c4fb1d33f3e24c833403a91058",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "jax": "0.12.1",
+  "timestamp": "2026-12-12T23:35:57.965716+09:00",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "dtype": "float32",
+  "matmul_precision": "highest",
+  "status": "ok",
+  "checks": {
+    "P0-01": {
+      "passed": true,
+      "steps": 32,
+      "rng_fault_detected": true,
+      "draw_t9": [
+        1612033253,
+        1612033253,
+        447923887
+      ]
+    },
+    "P0-02": {
+      "passed": true,
+      "identical_trajectories": true,
+      "intake": {
+        "low": {
+          "setpoint": 5.0,
+          "drive_before": 0.0,
+          "body_after": 10.0,
+          "reserve_after": 3.0,
+          "food_used": 5.0
+        },
+        "high": {
+          "setpoint": 10.0,
+          "drive_before": 0.1600000113248825,
+          "body_after": 10.0,
+          "reserve_after": 3.0,
+          "food_used": 5.0
+        },
+        "fault": {
+          "setpoint": 5.0,
+          "drive_before": 0.0,
+          "body_after": 6.0,
+          "reserve_after": 7.0,
+          "food_used": 5.0
+        }
+      },
+      "max_body_gap": 0.0,
+      "max_reserve_gap": 0.0
+    },
+    "P0-03": {
+      "passed": true,
+      "max_abs_residual": 0.0,
+      "per_seed": [
+        {
+          "seed": 0,
+          "meals": [
+            6.0,
+            5.0
+          ],
+          "deaths": [
+            38
+          ],
+          "expected_death": 38,
+          "matched_reference": true
+        },
+        {
+          "seed": 1,
+          "meals": [
+            3.0,
+            5.0
+          ],
+          "deaths": [
+            32
+          ],
+          "expected_death": 32,
+          "matched_reference": true
+        },
+        {
+          "seed": 2,
+          "meals": [
+            4.0,
+            3.0
+          ],
+          "deaths": [
+            30
+          ],
+          "expected_death": 30,
+          "matched_reference": true
+        },
+        {
+          "seed": 3,
+          "meals": [
+            3.0,
+            2.0
+          ],
+          "deaths": [
+            26
+          ],
+          "expected_death": 26,
+          "matched_reference": true
+        },
+        {
+          "seed": 4,
+          "meals": [
+            7.0,
+            2.0
+          ],
+          "deaths": [
+            34
+          ],
+          "expected_death": 34,
+          "matched_reference": true
+        },
+        {
+          "seed": 5,
+          "meals": [
+            7.0,
+            5.0
+          ],
+          "deaths": [
+            40
+          ],
+          "expected_death": 40,
+          "matched_reference": true
+        },
+        {
+          "seed": 6,
+          "meals": [
+            6.0,
+            3.0
+          ],
+          "deaths": [
+            34
+          ],
+          "expected_death": 34,
+          "matched_reference": true
+        },
+        {
+          "seed": 7,
+          "meals": [
+            4.0,
+            3.0
+          ],
+          "deaths": [
+            30
+          ],
+          "expected_death": 30,
+          "matched_reference": true
+        },
+        {
+          "seed": 8,
+          "meals": [
+            7.0,
+            3.0
+          ],
+          "deaths": [
+            36
+          ],
+          "expected_death": 36,
+          "matched_reference": true
+        },
+        {
+          "seed": 9,
+          "meals": [
+            6.0,
+            4.0
+          ],
+          "deaths": [
+            36
+          ],
+          "expected_death": 36,
+          "matched_reference": true
+        }
+      ]
+    },
+    "P0-04": {
+      "passed": true,
+      "balance": [
+        0.375,
+        0.5,
+        0.625,
+        9.0
+      ],
+      "spent": [
+        0.375,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "dead": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "after": [
+        0.0,
+        0.0,
+        0.125,
+        8.5
+      ]
+    },
+    "P0-05": {
+      "passed": true,
+      "old_id": 17,
+      "new_id": 64,
+      "parent_id": 63,
+      "memory_after": 0.0,
+      "eligibility_after": 0.0,
+      "peers": [
+        0,
+        0,
+        8,
+        0
+      ]
+    },
+    "P0-06": {
+      "passed": true,
+      "requests": [
+        false,
+        false,
+        true
+      ],
+      "drives": [
+        0.36000001430511475,
+        0.36000001430511475,
+        0.36000001430511475
+      ]
+    },
+    "P0-07": {
+      "passed": true,
+      "codes": [
+        "not_requested",
+        "born",
+        "dead",
+        "insufficient",
+        "full",
+        "lost_draw"
+      ],
+      "competition": [
+        0,
+        5,
+        3,
+        1
+      ],
+      "paid": [
+        0.0,
+        0.0,
+        0.0,
+        4.0
+      ],
+      "full": [
+        0,
+        4,
+        3,
+        4
+      ],
+      "full_paid": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loss": 1.0
+    }
+  },
+  "duration_sec": 7.0737,
+  "peak_vram_mib": 96.04,
+  "peak_rss_mib": 877.73
+}
