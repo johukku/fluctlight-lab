@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def check_numpy(food, noise, res, learn, cut):
+def check_numpy(food, noise, res, learn, cut, *, scale=1.0, forced=None):
     """Rebuild the entire trajectory without JAX, including the step of death."""
     if not __debug__:
         raise RuntimeError("NumPy cross-check requires Python assertions")
@@ -14,6 +14,7 @@ def check_numpy(food, noise, res, learn, cut):
     y, x = 8, 8
     B, S = f32(6.0), f32(2.0)
     w = np.array([1.5, 2.5, -3.0, 0.0, 0.0, 0.0], dtype=f32)
+    w *= f32(scale)
     baseline = f32(0.0)
     trace = np.zeros(6, dtype=f32)
     alive = True
@@ -77,6 +78,10 @@ def check_numpy(food, noise, res, learn, cut):
         next_h = max(f32(0.0), f32(1.0) - B / f32(10.0))
         mod = h * h - next_h * next_h - baseline
         baseline = baseline + f32(0.1) * mod
+        if forced is not None:
+            mod = forced[t]
+            assert res["modulator"][t] == mod, f"t={t}: forced signal"
+            assert abs(res["baseline"][t] - baseline) <= tol, f"t={t}: own baseline"
         trace = f32(0.8) * trace + X[action] - probs @ X
         if learn:
             w = np.clip(w + f32(1.5) * mod * trace, f32(-4.0), f32(4.0))

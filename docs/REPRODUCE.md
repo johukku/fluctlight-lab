@@ -173,3 +173,23 @@ with np.load("docs/results/readout/traces.npz") as data:
     print(paired_stats(data["learn_eaten"].sum(1) - data["reflex_eaten"].sum(1)))
 PY
 ```
+
+<a id="feedback"></a>
+## 実験07　初期固定・倍率固定・本人と別個体の信号
+
+[事前計画](experiments/phase1-feedback.md)と[結果・訂正](RESULTS.md#feedback)。実行時は `4eccf7b`。本実行のたびに台帳行を追加する。WSL2ホームのクリーンな作業ツリーで行う。
+
+```bash
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp07_feedback.py --dry-run
+./scripts/run_jax.sh python scripts/exp07_feedback.py
+```
+
+開発地図の成績を `development.csv`、選択した倍率を `scale.json` に保存してから確認用入力を生成する。`paired.csv` の1行が独立した地図1枚。`traces.npz` のキーは条件と列名をつないだもの（例 `C_action`）。手の添字は0始まりで、死亡手までは行動あり、死後は−1。`donors.npz` の `sources` と `signal` はDの生死によらず96手分の供給予定。`lengths` は供給候補の行動数、未使用は−1。Dの `modulator` は実際に掛けた値で、死亡後は0。本人の変調は生前の `reward` から直前の `baseline`（初手は0）を引けば復元できる。
+
+結果の公開時に追加した4画面表示は、保存済みデータから再生できる。供給元は描画しない。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/replay_forager.py docs/results/feedback /tmp/feedback-40000.gif --feedback --seed 40000
+```

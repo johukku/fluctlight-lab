@@ -96,14 +96,27 @@ def _drive(body: Array) -> Array:
     return h * h
 
 
-def rollout(food: Array, noise: Array, arm: str, *, cut_empty: bool = False) -> dict[str, Array]:
+def rollout(
+    food: Array, noise: Array, arm: str, *, cut_empty: bool = False,
+    reflex_scale: float = 1.0, forced_modulator: Array | None = None,
+) -> dict[str, Array]:
     """Run a T-step rollout on a 16x16 food grid with pre-sampled Gumbel noise[T, 5]."""
     _validate_arm(arm)
     food_arr = jnp.asarray(food, dtype=jnp.float32)
     noise_arr = jnp.asarray(noise, dtype=jnp.float32)
 
     w0 = p.initial(food_arr, jnp.array([8, 8], dtype=jnp.int32))
+    if food_arr.shape != (16, 16) or noise_arr.ndim != 2 or noise_arr.shape[1] != 5:
+        raise ValueError("Expected food[16,16] and noise[T,5]")
     weights0 = initial_weights(arm)
+    if arm == "reflex":
+        weights0 = weights0 * jnp.float32(reflex_scale)
+    elif reflex_scale != 1.0:
+        raise ValueError("Only a fixed reflex can be rescaled")
+    if forced_modulator is not None:
+        forced_modulator = jnp.asarray(forced_modulator, dtype=jnp.float32)
+        if arm != "learn" or forced_modulator.shape != (noise_arr.shape[0],):
+            raise ValueError("Only learn accepts an external modulator of shape [T]")
     baseline0 = jnp.float32(0.0)
     trace0 = jnp.zeros((6,), dtype=jnp.float32)
 
@@ -114,8 +127,9 @@ def rollout(food: Array, noise: Array, arm: str, *, cut_empty: bool = False) -> 
 
     def step_fn(
         carry: tuple[p.World, Array, Array, Array],
-        noise_t: Array,
+        inputs: tuple[Array, Array | None],
     ) -> tuple[tuple[p.World, Array, Array, Array], dict[str, Array]]:
+        noise_t, supplied = inputs
         w, weights, baseline, trace = carry
         alive_before = w.alive[0]
 
@@ -144,8 +158,10 @@ def rollout(food: Array, noise: Array, arm: str, *, cut_empty: bool = False) -> 
 
         w_step, eaten_live, spent_live = p.step(w, act_live, brain_cost=BRAIN_COST)
         reward_live = _drive(old_body) - _drive(w_step.body[0])
-        mod_live = reward_live - baseline
-        baseline_live = baseline + jnp.float32(BASELINE_LR) * mod_live
+        own_mod = reward_live - baseline
+        baseline_live = baseline + jnp.float32(BASELINE_LR) * own_mod
+        # The diagnostic intervention replaces only the third factor, never physiology.
+        mod_live = own_mod if supplied is None else supplied
 
         onehot_a = jax.nn.one_hot(act_live, 5, dtype=jnp.float32)
         trace_live = decay * trace + x_feat.T @ (onehot_a - probs)
@@ -159,7 +175,8 @@ def rollout(food: Array, noise: Array, arm: str, *, cut_empty: bool = False) -> 
             raw_weights_live = weights
             weights_live = weights
 
-        clipped_live = jnp.sum(jnp.abs(raw_weights_live) > clip_lim).astype(jnp.int32)
+        # A fixed reflex may legitimately exceed the learning clip limit.
+        clipped_live = jnp.count_nonzero(weights_live != raw_weights_live).astype(jnp.int32)
         finite_live = (
             jnp.all(jnp.isfinite(logits))
             & jnp.all(jnp.isfinite(probs))
@@ -216,5 +233,5 @@ def rollout(food: Array, noise: Array, arm: str, *, cut_empty: bool = False) -> 
         }
         return (w_step, next_weights, next_baseline, next_trace), out
 
-    _, history = jax.lax.scan(step_fn, (w0, weights0, baseline0, trace0), noise_arr)
+    _, history = jax.lax.scan(step_fn, (w0, weights0, baseline0, trace0), (noise_arr, forced_modulator))
     return history
