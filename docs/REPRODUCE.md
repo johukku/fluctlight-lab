@@ -2,7 +2,7 @@
 
 # 実験を再現する
 
-新 [Phase 0](PHASE_0.md) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
+新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
 ## 1　環境を用意する
 
@@ -69,7 +69,7 @@ T字迷路の `--no-ablation` は切り分けを省くため、再現時には�
 - `summary.json`、試行別または時刻別の CSV、図（Phase 0 は `trial.png`、旧実験は `figures/`）を一緒に見ます。台帳のローカル出力パスに対応する公開図は [結果ページ](RESULTS.md) にあります。
 - 新しい研究仮説を試す場合は、[共同研究の手順](../AGENTS.md) に沿って実行前に予測と棄却条件を記録します。失敗や中断も記録し、既存の台帳行を消しません。
 
-PyTorch の比較実験を行う場合だけ、別の `envs/torch` と [専用ラッパー](../scripts/run_torch.sh) を使います。ここに挙げた3件の再現に PyTorch は不要です。
+PyTorch の比較実験を行う場合だけ、別の `envs/torch` と [専用ラッパー](../scripts/run_torch.sh) を使います。ここに挙げた4件の再現に PyTorch は不要です。
 
 ## 5　初回実験の個体を2Dで見る
 
@@ -83,3 +83,22 @@ export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ```
 
 本実行で日本語の折れ線図も作る場合は、実行前に `LAB_JP_FONT` を設定します。初回の折れ線図では `YuGothM.ttc` を使いました。
+
+## 6　指定した経路を歩く一体を再生する
+
+[初回の設定](experiments/phase1-first-steps.md) は決定論的な1世界です。実行環境とルートは第1節に従います。コードと事前予測をコミットした状態で行ってください。
+
+```bash
+./scripts/run_jax.sh python -m unittest discover -s tests -v
+./scripts/run_jax.sh python scripts/exp04_first_steps.py --dry-run
+./scripts/run_jax.sh python scripts/exp04_first_steps.py
+```
+
+実行時に表示される `runs/<exp_id>/` 下の `trace.csv` が新しい記録です。公開済みの記録を再生するだけなら、次の2コマンドで足ります。日本語フォントは手元の環境に合わせます。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/replay_phase1.py docs/results/phase1/trace.csv /tmp/phase1.gif
+```
+
+行動番号は0から順に上・右・下・左・摂食要求です。初期行の行動欄は空で、死亡後は入力を無視します。末尾に `--dry-run` を付けると最初の2コマだけをメモリ上に描きます。好奇心の数理例は単体テストに含まれ、移動する個体の報酬には使っていません。

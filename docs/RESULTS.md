@@ -91,6 +91,23 @@ T字迷路の左右どちらに報酬があるかを、途中の手がかりか�
 
 **記録**　`exp03_phase0_20261212_233557` · [9311646](https://github.com/johukku/fluctlight-lab/commit/9311646) · シード 0〜9 · [事前予測](experiments/phase0-protocol.md) · [集計JSON](results/phase0/summary.json) · [時系列CSV](results/phase0/trace.csv) · [再現手順](REPRODUCE.md)
 
+<a id="phase1"></a>
+
+## 04　移動した個体はどのマスの餌を食べるか
+
+**[確認済み]** 指定した経路を8マス進み、3・7・11ステップ目に3・2・4を摂取。出発点の餌1は残り、34ステップ目に死亡した。初期状態を含む37時点すべてで参照計算と位置・残量・餌分布が一致した。生存中は視野中央の値も照合した。
+
+| 指標 | 観測値 |
+|---|---|
+| 始点と終点（行, 列） | (8, 8) → (5, 7) |
+| 正味変位・直進度 | √10 ≈ 3.16 マス・√10 / 8 ≈ 0.395 |
+| 初期の身体＋貯蔵＋餌 | 6 + 2 + 10 = 18 |
+| 終了時の残量＋累積代謝 | 1 + 17 = 18。収支の最大絶対誤差 0 |
+
+**検査の限界**　決定論的な固定入力1世界で、乱数なし。1/1 世界で死亡し、死亡後も記録した。標本SDや自発的な探索能力は推定できない。総量だけなら誤ったマスを食べても一致するため、2×2の単体試験でも左上に餌1が残り身体が9になることを確認した。学習や好奇心を搭載する前の検査である。
+
+**記録**　`exp04_first_steps_20261213_181847` · [3601400](https://github.com/johukku/fluctlight-lab/commit/3601400) · [事前予測とP8確認](experiments/phase1-first-steps.md) · [再生](figures/phase1.gif) · [集計JSON](results/phase1/summary.json) · [時系列CSV](results/phase1/trace.csv) · [再現手順](REPRODUCE.md)
+
 ## この結果から先へ
 
 旧 Stage 0 の二つの集計JSONは対応する実行の `summary.json` から出力先のローカルパスだけを除いたものです。台帳に残る `uncommitted` と `-dirty` の実行は、上の結論には使っていません。
