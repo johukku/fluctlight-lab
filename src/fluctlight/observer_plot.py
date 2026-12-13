@@ -51,3 +51,51 @@ def plot_probe(means, losses, path):
 
     fig.savefig(path, format="png", dpi=150, facecolor="white")
     plt.close(fig)
+
+
+def plot_directions(folder, font_path):
+    """Post hoc visualization of per-world directional contrasts, no simulation."""
+    from matplotlib.font_manager import FontProperties
+
+    font = FontProperties(fname=str(font_path))
+    data = np.genfromtxt(folder / "paired.csv", delimiter=",", names=True)
+    x = data["RR"] - data["RL"]
+    y = data["LL"] - data["LR"]
+    both = (x > 0) & (y > 0)
+    np.testing.assert_array_equal(both, data["both"])
+    counts = [both.sum(), ((x > 0) & (y < 0)).sum(), ((x < 0) & (y > 0)).sum(),
+              ((x == 0) & (y == 0)).sum()]
+    if sum(counts) != len(x):
+        raise ValueError("Additional tie or reversal categories required")
+    dark, blue, green, red = "#162d44", "#386997", "#007864", "#ba402d"
+    fig = plt.figure(figsize=(10, 5.6), facecolor="white")
+    ax = fig.add_axes([.105, .158, .46, .71])
+    ax.set(xlim=(-.52, .86), ylim=(-.52, .73), xticks=np.arange(-.4, .81, .2),
+           yticks=np.arange(-.4, .61, .2))
+    if not (np.all((-.52 < x) & (x < .86)) and np.all((-.52 < y) & (y < .73))):
+        raise ValueError("Data outside axis limits")
+    ax.fill_between([0, .86], 0, .73, color="#def5eb")
+    ax.axvline(0, color="#8194a6", lw=1)
+    ax.axhline(0, color="#8194a6", lw=1)
+    ax.scatter(x[~both], y[~both], s=22, c=blue, alpha=.56, linewidths=0)
+    ax.scatter(x[both], y[both], s=27, c=green, alpha=.88, linewidths=0)
+    ax.scatter(x.mean(), y.mean(), s=112, marker="D", c=red, edgecolors="white", zorder=4)
+    ax.set_xlabel("右に餌があるときの予測差（右移動 − 左移動）", fontproperties=font, labelpad=8)
+    ax.set_ylabel("左に餌があるときの予測差（左移動 − 右移動）", fontproperties=font, labelpad=8)
+    ax.tick_params(colors=dark, labelsize=9, length=0, pad=6)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    def label(x0, y0, text, size, color=dark):
+        fig.text(x0, y0, text, fontproperties=font, fontsize=size, color=color)
+    label(.07, .925, "餌の位置を入れ替えると、予測も逆転するか", 17)
+    label(.617, .83, f"実験08　14手後の{len(x)}体", 12)
+    label(.617, .745, "両方で餌のある方向を高く予測", 12, green)
+    label(.61, .635, f"{counts[0]} / {len(x)} 体", 29, green)
+    for i, name in enumerate(("常に右が高い", "常に左が高い", "両方とも同点")):
+        label(.617, .53 - i*.07, name, 11, blue)
+        label(.855, .53 - i*.07, f"{counts[i+1]:3d} 体", 11, blue)
+    label(.617, .276, "◆ 全体平均", 11, red)
+    label(.617, .207, "点はそれぞれ別の地図で育った１体。", 10)
+    label(.617, .15, "緑の領域では、両方の予測差が正。", 10)
+    fig.savefig(folder / "directions.png", dpi=150)
+    plt.close(fig)
