@@ -164,7 +164,7 @@ def load_run(run_dir, seed):
     return pairs
 
 
-def load_readout(run_dir, seed):
+def load_readout(run_dir, seed, arms=("learn", "learn_cut")):
     i = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))["seeds"].index(seed)
     with np.load(run_dir / "inputs.npz", allow_pickle=False) as inp:
         init_grid = inp["foods"][i].copy()
@@ -175,7 +175,7 @@ def load_readout(run_dir, seed):
     }
     series = []
     with np.load(run_dir / "traces.npz", allow_pickle=False) as tr:
-        for arm in ("learn", "learn_cut"):
+        for arm in arms:
             cols = {f: tr[f"{arm}_{f}"][i] for f in casts}
             rows = [
                 {"t": t + 1, **{f: fn(cols[f][t]) for f, fn in casts.items()}}
@@ -183,9 +183,9 @@ def load_readout(run_dir, seed):
             ]
             series.append(build_arm_states(rows, init_grid, arm))
     pairs = []
-    for pair in zip(series[0], series[1]):
+    for pair in zip(*series, strict=True):
         pairs.append(pair)
-        if not pair[0][0]["alive"] and not pair[1][0]["alive"]:
+        if not any(state[0]["alive"] for state in pair):
             break
     return pairs
 
@@ -349,6 +349,49 @@ def render_frame(reflex_state, learn_state, seed, bar_scale=16.0, *, readout=Fal
     return im.resize((W, H), Image.Resampling.LANCZOS)
 
 
+def render_feedback(states, seed, bar_scale, gain):
+    def act_text(row):
+        a = str(row.get("action", ""))
+        if a == "":
+            return "初期"
+        if a == "-1":
+            return "死亡"
+        if a == "4":
+            return "摂食" if float(row.get("eaten", 0)) > 0 else "空振り"
+        return {"0": "上", "1": "右", "2": "下", "3": "左"}.get(a, a)
+
+    t = states[0][0]["t"]
+    specs = [
+        ("A 初期固定", f"行動　{act_text(states[0][0])}", MUTED, states[0]),
+        ("B 倍率固定", f"倍率{gain:.2f} / 行動　{act_text(states[1][0])}", GOLD, states[1]),
+        ("C 本人の信号", f"行動　{act_text(states[2][0])}", MINT, states[2]),
+        ("D 別個体の信号", f"行動　{act_text(states[3][0])}", SKY, states[3]),
+    ]
+    panel_h = 600 - 81
+    top_y = 76
+    gap = 16
+    h = top_y + panel_h * 2 + gap + 44
+    img = Image.new("RGB", (W * S, h * S), BG)
+    d = ImageDraw.Draw(img)
+    d.text((GX_LEFT * S, 18 * S), "実験07　同じ餌配置と選択乱数での比較", fill=TEXT, font=font(22))
+    d.text((GX_LEFT * S, 48 * S), f"シード {seed}　手数 {t}/96", fill=MUTED, font=font(14))
+    for r in range(2):
+        tmp = Image.new("RGB", (W * S, 600 * S), BG)
+        td = ImageDraw.Draw(tmp)
+        for gx, (title, sub, acc, st) in zip((GX_LEFT, GX_RIGHT), specs[r * 2 : r * 2 + 2]):
+            color = DEAD if str(st[0].get("action", "")) == "-1" else acc
+            draw_panel(td, gx, title, sub, color, st, bar_scale=bar_scale)
+        crop = tmp.crop((0, 81 * S, W * S, 600 * S))
+        img.paste(crop, (0, (top_y + r * (panel_h + gap)) * S))
+    d.text(
+        (GX_LEFT * S, (top_y + panel_h * 2 + gap + 12) * S),
+        "黄：餌　緑：個体　青枠：視野　線：移動経路",
+        fill=MUTED,
+        font=font(13),
+    )
+    return img.resize((W, h), Image.Resampling.LANCZOS)
+
+
 def frame_durations(n_frames):
     if n_frames <= 1:
         return [1200]
@@ -364,18 +407,28 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--dry-run", action="store_true", help="Render first 2 frames only.")
-    parser.add_argument("--readout", action="store_true", help="Replay experiment 06 paired NPZ logs.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--feedback", action="store_true", help="Replay experiment 07 A/B/C/D NPZ logs.")
+    mode.add_argument("--readout", action="store_true", help="Replay experiment 06 paired NPZ logs.")
     args = parser.parse_args()
 
-    pairs = (load_readout if args.readout else load_run)(args.run_dir, args.seed)
+    if args.feedback:
+        pairs = load_readout(args.run_dir, args.seed, arms="ABCD")
+        gain = json.loads((args.run_dir / "scale.json").read_text())["chosen"]
+    else:
+        pairs = (load_readout if args.readout else load_run)(args.run_dir, args.seed)
     bar_scale = energy_bar_scale(pairs)
+    frames = []
+    for states in (pairs[:2] if args.dry_run else pairs):
+        if args.feedback:
+            frames.append(render_feedback(states, args.seed, bar_scale, gain))
+        else:
+            frames.append(render_frame(*states, args.seed, bar_scale=bar_scale, readout=args.readout))
     if args.dry_run:
-        frames = [render_frame(r, l, args.seed, bar_scale=bar_scale, readout=args.readout) for r, l in pairs[:2]]
         w, h = frames[0].size
         print(f"dry-run: frames={len(frames)} shape=({h}, {w}, 3) VRAM=未使用(CPU)")
         return
 
-    frames = [render_frame(r, l, args.seed, bar_scale=bar_scale, readout=args.readout) for r, l in pairs]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     durations = frame_durations(len(frames))
     if args.readout:
