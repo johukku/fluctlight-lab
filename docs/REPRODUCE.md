@@ -193,3 +193,37 @@ PY
 export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/feedback /tmp/feedback-40000.gif --feedback --seed 40000
 ```
+
+<a id="observer"></a>
+## 実験08　14手後の予測と左右の対応
+
+[事前計画](experiments/phase1-observer.md) · [判定と限界](RESULTS.md#observer) · [実行コード](../scripts/exp08_observer.py) · [開発用](results/observer/pilot/) · [確認用](results/observer/confirm/)
+
+WSL2ホームのクリーンなツリーで、実験07と同じJAX環境を使う。開発用は `06ae0ea`、確認用は `0ccb2f8`。両方を再現する場合はそれぞれ独立したクリーンなチェックアウトを使う。本実行ごとに台帳が更新され、未コミットの変更があれば次の本実行は停止する。確認用はGitで共有した開発用の `summary.json` から地図数を読む。再現用の再実行を新規の確認標本には数えない。
+
+```bash
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp08_observer.py --dry-run
+# 開発用のみ（06ae0ea）
+./scripts/run_jax.sh python scripts/exp08_observer.py --pilot
+```
+
+```bash
+# 確認用のみ（0ccb2f8）
+./scripts/run_jax.sh python scripts/exp08_observer.py --confirm
+```
+
+- `inputs.npz` に初期餌と行動乱数、`traces.npz` に全手の行動、全餌マス、本人の観測 `obs`、行動前の `prediction`、直後の `target`。`action >= 0` は死亡手を含む有効行。`split=True` は評価保存専用。死亡後の予測欄は採点しない。
+- `snapshots.npz` は行動別の更新後行列。各地図にゼロの `(5,21,20)` を用意し、`rows, times, values` の順で `W[row, action[row,t]] = value` と置き換える。`times <= 13` までが14手後。評価保存と死亡後は持ち越す。全手で復元を照合済み。
+- `audit.npz` の `input_ids, target_ids` は地図内で「最終変化手×256＋行×16＋列」、盤外は−1。`kinds` は−1が死亡後、0から順に盤外・重なり・摂食中央・初見・再訪。`progress` は更新、`exchange` は評価集合追加の寄与。`valid_eval` が0の手は採点不能。`redrawn` は初見だけを抽出して使う。
+- `probes.npz` の行は地図、列はRR・RL・LR・LL。`truth` と各予測の差を二乗して行内平均を取り、`prior` の損失から `observer` の損失を引くと `paired.csv` の `gain`。`summary.json` の `components.internal.moved` は移動を選択した回数で、壁で止まった場合を含む。実移動は開始点(8,8)を先頭に補って座標の変化を数える。
+
+保存したCSVから[個体ごとの事後分析図](results/observer/confirm/directions.png)を描く場合は、図を追加した版で次を使う。フォントは環境に応じて差し替える。
+
+```bash
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+from fluctlight.observer_plot import plot_directions
+plot_directions(Path("docs/results/observer/confirm"), "/mnt/c/Windows/Fonts/meiryo.ttc")
+PY
+```

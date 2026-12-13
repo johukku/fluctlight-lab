@@ -6,6 +6,7 @@ import jax.numpy as jnp
 from jax import Array
 
 from fluctlight.dynamics import phase1 as p
+from fluctlight.models import observer
 
 ARMS = ("random", "blind", "reflex", "learn", "instant", "no_body", "blank")
 _ZERO_INIT_ARMS = ("random", "blank")
@@ -99,6 +100,7 @@ def _drive(body: Array) -> Array:
 def rollout(
     food: Array, noise: Array, arm: str, *, cut_empty: bool = False,
     reflex_scale: float = 1.0, forced_modulator: Array | None = None,
+    observer_holdout: Array | None = None, log_grid: bool = False,
 ) -> dict[str, Array]:
     """Run a T-step rollout on a 16x16 food grid with pre-sampled Gumbel noise[T, 5]."""
     _validate_arm(arm)
@@ -117,6 +119,9 @@ def rollout(
         forced_modulator = jnp.asarray(forced_modulator, dtype=jnp.float32)
         if arm != "learn" or forced_modulator.shape != (noise_arr.shape[0],):
             raise ValueError("Only learn accepts an external modulator of shape [T]")
+    watching = observer_holdout is not None
+    if watching and (observer_holdout.shape != noise_arr.shape[:1] or observer_holdout.dtype != jnp.bool_):
+        raise ValueError("Observer split must be a boolean vector of length T")
     baseline0 = jnp.float32(0.0)
     trace0 = jnp.zeros((6,), dtype=jnp.float32)
 
@@ -126,11 +131,11 @@ def rollout(
     clip_lim = jnp.float32(WEIGHT_CLIP)
 
     def step_fn(
-        carry: tuple[p.World, Array, Array, Array],
-        inputs: tuple[Array, Array | None],
-    ) -> tuple[tuple[p.World, Array, Array, Array], dict[str, Array]]:
-        noise_t, supplied = inputs
-        w, weights, baseline, trace = carry
+        carry: tuple[p.World, Array, Array, Array, Array | None],
+        inputs: tuple[Array, Array | None, Array | None],
+    ) -> tuple[tuple[p.World, Array, Array, Array, Array | None], dict[str, Array]]:
+        noise_t, supplied, holdout = inputs
+        w, weights, baseline, trace, model = carry
         alive_before = w.alive[0]
 
         food3, wall3 = p.observe(w)
@@ -156,7 +161,13 @@ def rollout(
             seen_here_live, act_live == p.EAT, adj_food_5[act_live] > zero
         )
 
+        if watching:
+            obs = observer.observation(food3, wall3, old_body, old_reserve)
+            u, prediction = observer.predict(model, obs, act_live)
         w_step, eaten_live, spent_live = p.step(w, act_live, brain_cost=BRAIN_COST)
+        if watching:
+            target = observer.observation(*p.observe(w_step), w_step.body[0], w_step.reserve[0])
+            model = observer.update(model, act_live, u, prediction, target, alive_before & ~holdout)
         reward_live = _drive(old_body) - _drive(w_step.body[0])
         own_mod = reward_live - baseline
         baseline_live = baseline + jnp.float32(BASELINE_LR) * own_mod
@@ -231,7 +242,12 @@ def rollout(
             "probe": probe_val,
             "weights": next_weights,
         }
-        return (w_step, next_weights, next_baseline, next_trace), out
+        if log_grid:
+            out["grid"] = w_step.food
+        if watching:
+            out.update(obs=obs, target=target, prediction=prediction, model=model)
+        return (w_step, next_weights, next_baseline, next_trace, model), out
 
-    _, history = jax.lax.scan(step_fn, (w0, weights0, baseline0, trace0), (noise_arr, forced_modulator))
+    carry = (w0, weights0, baseline0, trace0, observer.initial() if watching else None)
+    _, history = jax.lax.scan(step_fn, carry, (noise_arr, forced_modulator, observer_holdout))
     return history
