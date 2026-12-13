@@ -1,0 +1,326 @@
+"""Render a side-by-side 16x16 reflex vs. three-factor learning replay GIF. CPU only."""
+import argparse
+import csv
+import math
+import os
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+S = 2
+W, H = 868, 640
+GRID = 16
+CELL = 24
+GW = GRID * CELL
+GY = 122
+GX_LEFT = 32
+GX_RIGHT = GX_LEFT + GW + 36
+N_SEEDS = 10
+N_STEPS = 96
+INIT_POS = (8, 8)
+INIT_BODY = 6.0
+INIT_RESERVE = 2.0
+REQUIRED_COLS = (
+    "seed", "arm", "t", "y", "x", "alive",
+    "body", "reserve", "food_total", "action", "eaten", "spent",
+)
+
+BG = "#08141f"
+MINT, GOLD, SKY = "#64f5d3", "#ffd078", "#87bcff"
+TEXT, MUTED, DEAD = "#f2fbff", "#a2bdcf", "#ff8a8a"
+
+
+@lru_cache
+def font(size):
+    return ImageFont.truetype(os.environ["LAB_JP_FONT"], size * S)
+
+
+def parse_float(value, name):
+    v = float(value.strip())
+    if not math.isfinite(v):
+        raise ValueError(f"Non-finite {name}: {value!r}")
+    return v
+
+
+def parse_int(value, name):
+    v = parse_float(value, name)
+    if not v.is_integer():
+        raise ValueError(f"Expected integer for {name}: {value!r}")
+    return int(v)
+
+
+def parse_alive(value):
+    s = value.strip().lower()
+    if s in ("true", "false"):
+        return s == "true"
+    v = parse_int(s, "alive")
+    if v not in (0, 1):
+        raise ValueError(f"Invalid alive value: {value!r}")
+    return bool(v)
+
+
+def load_initial_food(food_path, seed):
+    arr = np.load(food_path)
+    if arr.shape != (N_SEEDS, GRID, GRID):
+        raise ValueError(f"Expected food.npy shape {(N_SEEDS, GRID, GRID)}, got {arr.shape}")
+    if not (0 <= seed < N_SEEDS):
+        raise ValueError(f"Seed out of range 0..{N_SEEDS - 1}: {seed}")
+    grid = np.asarray(arr[seed], dtype=np.float64)
+    if not np.all(np.isfinite(grid)):
+        raise ValueError(f"Non-finite values in food.npy for seed={seed}")
+    valid = np.isclose(grid, 0.0, atol=1e-5) | np.isclose(grid, 3.0, atol=1e-5)
+    if not np.all(valid):
+        raise ValueError(f"Expected food values to be 0 or 3 for seed={seed}")
+    return grid
+
+
+def build_arm_states(rows, init_grid, arm):
+    rows = sorted(rows, key=lambda r: r["t"])
+    expected_t = list(range(1, N_STEPS + 1))
+    if [r["t"] for r in rows] != expected_t:
+        raise ValueError(f"arm={arm}: expected unique t=1..{N_STEPS}, got {len(rows)} rows")
+
+    grid = init_grid.copy()
+    init_row = {
+        "t": 0, "y": INIT_POS[0], "x": INIT_POS[1], "alive": True,
+        "body": INIT_BODY, "reserve": INIT_RESERVE,
+        "food_total": float(grid.sum()), "action": "",
+        "eaten": 0.0, "spent": 0.0, "cum_eaten": 0.0,
+    }
+    trail = [INIT_POS]
+    states = [(init_row, grid.copy(), list(trail))]
+    cum_eaten = 0.0
+
+    for r in rows:
+        y, x = r["y"], r["x"]
+        if not (0 <= y < GRID and 0 <= x < GRID):
+            raise ValueError(f"arm={arm} t={r['t']}: out-of-bounds coord ({y}, {x})")
+        eaten = r["eaten"]
+        if eaten < -1e-6:
+            raise ValueError(f"arm={arm} t={r['t']}: negative eaten {eaten}")
+        if eaten > 0.0:
+            rem = grid[y, x] - eaten
+            if rem < -1e-4:
+                raise ValueError(f"arm={arm} t={r['t']} pos=({y},{x}): negative food {rem}")
+            grid[y, x] = 0.0 if abs(rem) <= 1e-4 else rem
+            cum_eaten += eaten
+        total = float(grid.sum())
+        if not math.isclose(total, r["food_total"], rel_tol=0.0, abs_tol=1e-3):
+            raise ValueError(
+                f"arm={arm} t={r['t']}: food_total mismatch {total:.4f} != {r['food_total']:.4f}"
+            )
+        pos = (y, x)
+        if r["alive"] and (not trail or trail[-1] != pos):
+            trail.append(pos)
+        row_out = dict(r, cum_eaten=cum_eaten)
+        states.append((row_out, grid.copy(), list(trail)))
+    return states
+
+
+def load_run(run_dir, seed):
+    init_grid = load_initial_food(run_dir / "food.npy", seed)
+    trace_path = run_dir / "trace.csv"
+    by_arm = {"reflex": [], "learn": []}
+    with trace_path.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None or any(c not in reader.fieldnames for c in REQUIRED_COLS):
+            raise ValueError(f"trace.csv missing required columns: {REQUIRED_COLS}")
+        for raw in reader:
+            if parse_int(raw["seed"], "seed") != seed:
+                continue
+            arm = raw["arm"].strip()
+            if arm not in by_arm:
+                continue
+            by_arm[arm].append({
+                "t": parse_int(raw["t"], "t"),
+                "y": parse_int(raw["y"], "y"),
+                "x": parse_int(raw["x"], "x"),
+                "alive": parse_alive(raw["alive"]),
+                "body": parse_float(raw["body"], "body"),
+                "reserve": parse_float(raw["reserve"], "reserve"),
+                "food_total": parse_float(raw["food_total"], "food_total"),
+                "action": raw["action"].strip(),
+                "eaten": parse_float(raw["eaten"], "eaten"),
+                "spent": parse_float(raw["spent"], "spent"),
+            })
+
+    reflex = build_arm_states(by_arm["reflex"], init_grid, "reflex")
+    learn = build_arm_states(by_arm["learn"], init_grid, "learn")
+    pairs = list(zip(reflex, learn))
+    for i, ((rr, _, _), (lr, _, _)) in enumerate(pairs):
+        if not rr["alive"] and not lr["alive"]:
+            return pairs[: i + 1]
+    return pairs
+
+
+def draw_panel(d, gx, title, subtitle, accent, state):
+    row, grid, trail = state
+    alive, y, x = row["alive"], row["y"], row["x"]
+    body, reserve, eaten = row["body"], row["reserve"], row["eaten"]
+    total_e = body + reserve
+
+    def text_fit(px, py, txt, size, color, max_w, anchor="lm"):
+        sz = size
+        while sz > 9 and d.textlength(txt, font=font(sz)) > max_w * S:
+            sz -= 1
+        d.text((px * S, py * S), txt, font=font(sz), fill=color, anchor=anchor)
+
+    def rect(px, py, rw, rh, fill=None, outline=None, r=0, width=1):
+        d.rounded_rectangle(
+            (px * S, py * S, (px + rw) * S, (py + rh) * S),
+            r * S, fill=fill, outline=outline, width=width * S,
+        )
+
+    def circle(cx, cy, rad, fill=None, outline=None, width=1):
+        d.ellipse(
+            ((cx - rad) * S, (cy - rad) * S, (cx + rad) * S, (cy + rad) * S),
+            fill=fill, outline=outline, width=width * S,
+        )
+
+    def cell_center(cy, cx):
+        return gx + (cx + 0.5) * CELL, GY + (cy + 0.5) * CELL
+
+    text_fit(gx, 98, title, 18, accent, 150, "lm")
+    text_fit(gx + GW, 98, subtitle, 12, MUTED, 224, "rm")
+
+    rect(gx - 6, GY - 6, GW + 12, GW + 12, fill="#0c202e", outline="#204152", r=10, width=2)
+
+    if alive:
+        vx0, vx1 = max(0, x - 1), min(GRID - 1, x + 1)
+        vy0, vy1 = max(0, y - 1), min(GRID - 1, y + 1)
+        rect(
+            gx + vx0 * CELL, GY + vy0 * CELL,
+            (vx1 - vx0 + 1) * CELL, (vy1 - vy0 + 1) * CELL,
+            fill="#123040",
+        )
+
+    for i in range(1, GRID):
+        d.line(((gx + i * CELL) * S, GY * S, (gx + i * CELL) * S, (GY + GW) * S), fill="#173242", width=S)
+        d.line((gx * S, (GY + i * CELL) * S, (gx + GW) * S, (GY + i * CELL) * S), fill="#173242", width=S)
+
+    if len(trail) >= 2:
+        pts = [(cx * S, cy * S) for cx, cy in (cell_center(py, px) for py, px in trail)]
+        d.line(pts, fill="#2e7c82", width=2 * S, joint="curve")
+    for py, px in trail:
+        cx, cy = cell_center(py, px)
+        circle(cx, cy, 2.2, fill="#3a9aa0")
+
+    ys, xs = np.nonzero(grid > 1e-5)
+    for fy, fx in zip(ys.tolist(), xs.tolist()):
+        amt = float(grid[fy, fx])
+        cx, cy = cell_center(fy, fx)
+        rad = 3.6 + 1.7 * math.sqrt(amt)
+        circle(cx, cy, rad + 1.8, fill="#3a3522")
+        circle(cx, cy, rad, fill=GOLD, outline="#fff0b8")
+
+    if alive:
+        rect(
+            gx + vx0 * CELL, GY + vy0 * CELL,
+            (vx1 - vx0 + 1) * CELL, (vy1 - vy0 + 1) * CELL,
+            outline=SKY, r=3, width=2,
+        )
+        cx, cy = cell_center(y, x)
+        if eaten > 0.0:
+            circle(cx, cy, 11.5, fill="#3b3a24", outline=GOLD, width=2)
+            circle(cx, cy, 14.5, fill=None, outline=GOLD, width=2)
+        circle(cx, cy, 9.0, fill="#0d3e46", outline=MINT)
+        if body > 0.0:
+            core = 7.2 * math.sqrt(min(body / 10.0, 1.0))
+            circle(cx, cy, core, fill="#22b9a5", outline=MINT)
+            circle(cx - core * 0.15, cy - core * 0.15, core * 0.45, fill="#a0ffe4")
+    else:
+        cx, cy = cell_center(y, x)
+        r_x = 5.5
+        d.line(((cx - r_x) * S, (cy - r_x) * S, (cx + r_x) * S, (cy + r_x) * S), fill="#607b8c", width=2 * S)
+        d.line(((cx - r_x) * S, (cy + r_x) * S, (cx + r_x) * S, (cy - r_x) * S), fill="#607b8c", width=2 * S)
+
+    # Bottom status card
+    cy0 = 524
+    rect(gx - 6, cy0, GW + 12, 74, fill="#0e2230", outline="#204152", r=8, width=1)
+    text_fit(gx + 6, cy0 + 21, f"残量(B+S) {total_e:.1f}  (B{body:.1f}+S{reserve:.1f})", 14, TEXT, 290, "lm")
+    status_txt, status_col = ("生存", MINT) if alive else ("死亡", DEAD)
+    text_fit(gx + GW - 6, cy0 + 21, status_txt, 15, status_col, 70, "rm")
+
+    bar_x, bar_y, bar_w = gx + 6, cy0 + 38, GW - 12
+    rect(bar_x, bar_y, bar_w, 6, fill="#203947", r=3)
+    scale = 16.0
+    bw = bar_w * min(max(body, 0.0) / scale, 1.0)
+    sw = bar_w * min(max(reserve, 0.0) / scale, max(0.0, 1.0 - max(body, 0.0) / scale))
+    if bw > 0.5:
+        rect(bar_x, bar_y, bw, 6, fill=MINT, r=3)
+    if sw > 0.5:
+        rect(bar_x + bw, bar_y, sw, 6, fill=SKY, r=3)
+
+    text_fit(gx + 6, cy0 + 58, f"累積摂取 {row['cum_eaten']:.1f}", 14, GOLD if eaten > 0 else TEXT, 190, "lm")
+    if eaten > 0.0:
+        ev_txt, ev_col = f"+{eaten:g} 摂取", GOLD
+    elif not alive:
+        ev_txt, ev_col = "エネルギー枯渇", DEAD
+    else:
+        ev_txt, ev_col = f"残存餌 {row['food_total']:.0f}", MUTED
+    text_fit(gx + GW - 6, cy0 + 58, ev_txt, 13, ev_col, 170, "rm")
+
+
+def render_frame(reflex_state, learn_state, seed):
+    t = reflex_state[0]["t"]
+    im = Image.new("RGB", (W * S, H * S), BG)
+    d = ImageDraw.Draw(im)
+
+    def text_fit(px, py, txt, size, color, max_w, anchor="lm"):
+        sz = size
+        while sz > 9 and d.textlength(txt, font=font(sz)) > max_w * S:
+            sz -= 1
+        d.text((px * S, py * S), txt, font=font(sz), fill=color, anchor=anchor)
+
+    text_fit(28, 30, "同じ世界、同じ乱数で出発", 21, TEXT, 460, "lm")
+    text_fit(W - 28, 30, f"シード {seed}  ・  ステップ {t:02} / {N_STEPS}", 16, MINT, 320, "rm")
+    text_fit(28, 56, "固定反射も最初から餌に反応　／　違いは経験による局所学習のみ", 13, MUTED, W - 56, "lm")
+    d.line((28 * S, 74 * S, (W - 28) * S, 74 * S), fill="#1d3847", width=S)
+
+    draw_panel(d, GX_LEFT, "固定反射", "最初から餌に反応（学習なし）", SKY, reflex_state)
+    draw_panel(d, GX_RIGHT, "三因子学習", "反射＋局所学習", MINT, learn_state)
+
+    text_fit(W / 2, 619, "黄：餌　・　緑：個体　・　青枠：3×3視野　・　線：軌跡　・　金輪：摂取", 13, MUTED, W - 40, "mm")
+    return im.resize((W, H), Image.Resampling.LANCZOS)
+
+
+def frame_durations(n_frames):
+    if n_frames <= 1:
+        return [1200]
+    times = [160] * n_frames
+    times[0] = 1100
+    times[-1] = 1400
+    return times
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run_dir", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--dry-run", action="store_true", help="Render first 2 frames only.")
+    args = parser.parse_args()
+
+    pairs = load_run(args.run_dir, args.seed)
+    if args.dry_run:
+        frames = [render_frame(r, l, args.seed) for r, l in pairs[:2]]
+        w, h = frames[0].size
+        print(f"dry-run: frames={len(frames)} shape=({h}, {w}, 3) VRAM=未使用(CPU)")
+        return
+
+    frames = [render_frame(r, l, args.seed) for r, l in pairs]
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    frames[0].save(
+        args.output,
+        save_all=True,
+        append_images=frames[1:],
+        duration=frame_durations(len(frames)),
+        loop=0,
+        optimize=True,
+    )
+
+
+if __name__ == "__main__":
+    main()

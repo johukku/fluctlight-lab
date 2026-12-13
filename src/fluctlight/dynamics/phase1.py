@@ -78,11 +78,11 @@ def act(w: World, action: Array | int, *, capacity: float = CAPACITY) -> tuple[W
     return new_world, eaten
 
 
-def step(w: World, action: Array | int) -> tuple[World, Array, Array]:
-    """Apply action, then Phase 0 metabolism (0.5), emergency refill (to 1.0), and death."""
+def step(w: World, action: Array | int, *, brain_cost: float = 0.0) -> tuple[World, Array, Array]:
+    """Apply action, then Phase 0 metabolism (0.5) + brain_cost, emergency refill (to 1.0), and death."""
     w, eaten = act(w, action)
     alive = w.alive
-    cost = jnp.float32(METABOLISM)
+    cost = jnp.float32(METABOLISM) + jnp.float32(brain_cost)
     refill = jnp.float32(REFILL)
     zero = jnp.float32(0.0)
 
