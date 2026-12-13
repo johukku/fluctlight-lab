@@ -74,14 +74,21 @@ def _policy_features(
     return x
 
 
-def probe(weights: Array, arm: str) -> Array:
+def _readout(weights: Array, here: Array, cut_empty: bool) -> Array:
+    """Mask only the learned EAT intercept on empty cells, never its stored value."""
+    if not cut_empty:
+        return weights
+    return weights.at[3].set(jnp.where(here == 0, _BASE_WEIGHTS[3], weights[3]))
+
+
+def probe(weights: Array, arm: str, *, cut_empty: bool = False) -> Array:
     """Return P(RIGHT) on the shared probe input (B=3, S=2, no walls, right food=3, here=0)."""
     _validate_arm(arm)
     food3 = jnp.zeros((3, 3), dtype=jnp.float32).at[1, 2].set(jnp.float32(3.0))
     wall3 = jnp.zeros((3, 3), dtype=jnp.bool_)
     x = _policy_features(food3, wall3, jnp.float32(3.0), jnp.float32(2.0), arm)
     w = jnp.asarray(weights, dtype=jnp.float32)
-    return jax.nn.softmax(x @ w)[p.RIGHT]
+    return jax.nn.softmax(x @ _readout(w, food3[1, 1], cut_empty))[p.RIGHT]
 
 
 def _drive(body: Array) -> Array:
@@ -89,7 +96,7 @@ def _drive(body: Array) -> Array:
     return h * h
 
 
-def rollout(food: Array, noise: Array, arm: str) -> dict[str, Array]:
+def rollout(food: Array, noise: Array, arm: str, *, cut_empty: bool = False) -> dict[str, Array]:
     """Run a T-step rollout on a 16x16 food grid with pre-sampled Gumbel noise[T, 5]."""
     _validate_arm(arm)
     food_arr = jnp.asarray(food, dtype=jnp.float32)
@@ -117,7 +124,8 @@ def rollout(food: Array, noise: Array, arm: str) -> dict[str, Array]:
         old_reserve = w.reserve[0]
 
         x_feat = _policy_features(food3, wall3, old_body, old_reserve, arm)
-        logits = x_feat @ weights
+        # Diagnostic readout intervention. Keep X and stored weights intact for updates.
+        logits = x_feat @ _readout(weights, food3[1, 1], cut_empty)
         probs = jax.nn.softmax(logits)
         act_live = jnp.argmax(logits + noise_t).astype(jnp.int32)
 
@@ -171,7 +179,7 @@ def rollout(food: Array, noise: Array, arm: str) -> dict[str, Array]:
         next_weights = jnp.where(alive_before, weights_live, weights)
         next_baseline = jnp.where(alive_before, baseline_live, baseline)
         next_trace = jnp.where(alive_before, trace_live, jnp.zeros_like(trace))
-        probe_val = probe(next_weights, arm)
+        probe_val = probe(next_weights, arm, cut_empty=cut_empty)
 
         finite_out = jnp.where(
             alive_before,

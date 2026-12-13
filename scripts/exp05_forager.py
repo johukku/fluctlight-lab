@@ -112,10 +112,13 @@ def evaluate_checks(
     init_probes: dict[str, float],
     foods: np.ndarray,
     seeds: tuple[int, ...] = SEEDS,
+    *,
+    arms: tuple[str, ...] = f.ARMS,
+    fixed_arms: tuple[str, ...] = FIXED_WEIGHT_ARMS,
 ) -> dict[str, dict]:
     n_seeds, n_steps = len(seeds), STEPS
     shape_bad = []
-    for arm in f.ARMS:
+    for arm in arms:
         res = results[arm]
         if set(res.keys()) != set(OUT_KEYS):
             shape_bad.append(f"{arm}:keys")
@@ -146,7 +149,7 @@ def evaluate_checks(
     max_w_diff = 0.0
     resurrections = 0
 
-    for arm in f.ARMS:
+    for arm in arms:
         res = results[arm]
         arm_arr_fin = (
             all(bool(np.isfinite(arr).all()) for arr in res.values())
@@ -185,7 +188,7 @@ def evaluate_checks(
         alive = res["alive"].astype(bool)
         resurrections += int(np.sum((~alive[:, :-1]) & alive[:, 1:]))
 
-    for arm in FIXED_WEIGHT_ARMS:
+    for arm in fixed_arms:
         if arm not in results:
             fixed_ok = False
             continue
@@ -206,7 +209,7 @@ def evaluate_checks(
         "nonnegative": dict(passed=nonneg_ok, min_values=min_vals),
         "body_cap": dict(passed=body_ok, limit=BODY_CAP, max_body=max_body),
         "conservation": dict(passed=cons_ok, max_abs_residual=max_res),
-        "fixed_weights": dict(passed=fixed_ok, arms=list(FIXED_WEIGHT_ARMS), max_abs_diff=max_w_diff),
+        "fixed_weights": dict(passed=fixed_ok, arms=list(fixed_arms), max_abs_diff=max_w_diff),
         "no_resurrection": dict(passed=resurrections == 0, resurrections=resurrections),
     }
 
