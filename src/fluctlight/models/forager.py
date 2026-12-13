@@ -1,0 +1,212 @@
+"""Phase 1 local-policy forager in pure JAX."""
+from __future__ import annotations
+
+import jax
+import jax.numpy as jnp
+from jax import Array
+
+from fluctlight.dynamics import phase1 as p
+
+ARMS = ("random", "blind", "reflex", "learn", "instant", "no_body", "blank")
+_ZERO_INIT_ARMS = ("random", "blank")
+_LEARNING_ARMS = ("learn", "instant", "no_body", "blank")
+
+BRAIN_COST = 0.0625
+FOOD_SCALE = 3.0
+BODY_SCALE = 10.0
+RESERVE_SCALE = 10.0
+BASELINE_LR = 0.1
+TRACE_DECAY = 0.8
+WEIGHT_LR = 1.5
+WEIGHT_CLIP = 4.0
+
+_BASE_WEIGHTS = (1.5, 2.5, -3.0, 0.0, 0.0, 0.0)
+
+
+def _validate_arm(arm: str) -> None:
+    if arm not in ARMS:
+        raise ValueError(f"Unknown arm: {arm!r}. Expected one of {ARMS}.")
+
+
+def initial_weights(arm: str) -> Array:
+    """Return initial float32[6] policy weights for the given arm."""
+    _validate_arm(arm)
+    if arm in _ZERO_INIT_ARMS:
+        return jnp.zeros((6,), dtype=jnp.float32)
+    return jnp.array(_BASE_WEIGHTS, dtype=jnp.float32)
+
+
+def features(food3: Array, wall3: Array, body: Array | float, reserve: Array | float) -> Array:
+    """Build float32[5, 6] action features (UP, RIGHT, DOWN, LEFT, EAT) from local views and B, S."""
+    f3 = jnp.asarray(food3, dtype=jnp.float32)
+    w3 = jnp.asarray(wall3, dtype=jnp.float32)
+    b = jnp.asarray(body, dtype=jnp.float32)
+    s_raw = jnp.asarray(reserve, dtype=jnp.float32)
+
+    zero = jnp.float32(0.0)
+    one = jnp.float32(1.0)
+    food_scale = jnp.float32(FOOD_SCALE)
+
+    m = jnp.array(
+        [f3[0, 1], f3[1, 2], f3[2, 1], f3[1, 0], zero],
+        dtype=jnp.float32,
+    ) / food_scale
+    c = jnp.array([zero, zero, zero, zero, f3[1, 1]], dtype=jnp.float32) / food_scale
+    wall_flag = jnp.array(
+        [w3[0, 1], w3[1, 2], w3[2, 1], w3[1, 0], zero],
+        dtype=jnp.float32,
+    )
+    eat_flag = jnp.array([zero, zero, zero, zero, one], dtype=jnp.float32)
+
+    h = jnp.maximum(zero, one - b / jnp.float32(BODY_SCALE))
+    s = jnp.clip(s_raw / jnp.float32(RESERVE_SCALE), zero, one)
+    mc = m + c
+    return jnp.stack([m, c, wall_flag, eat_flag, h * mc, s * mc], axis=-1)
+
+
+def _policy_features(
+    food3: Array, wall3: Array, body: Array | float, reserve: Array | float, arm: str
+) -> Array:
+    f3 = jnp.zeros_like(food3, dtype=jnp.float32) if arm == "blind" else food3
+    x = features(f3, wall3, body, reserve)
+    if arm == "no_body":
+        x = x.at[:, 4:6].set(jnp.float32(0.0))
+    return x
+
+
+def probe(weights: Array, arm: str) -> Array:
+    """Return P(RIGHT) on the shared probe input (B=3, S=2, no walls, right food=3, here=0)."""
+    _validate_arm(arm)
+    food3 = jnp.zeros((3, 3), dtype=jnp.float32).at[1, 2].set(jnp.float32(3.0))
+    wall3 = jnp.zeros((3, 3), dtype=jnp.bool_)
+    x = _policy_features(food3, wall3, jnp.float32(3.0), jnp.float32(2.0), arm)
+    w = jnp.asarray(weights, dtype=jnp.float32)
+    return jax.nn.softmax(x @ w)[p.RIGHT]
+
+
+def _drive(body: Array) -> Array:
+    h = jnp.maximum(jnp.float32(0.0), jnp.float32(1.0) - body / jnp.float32(BODY_SCALE))
+    return h * h
+
+
+def rollout(food: Array, noise: Array, arm: str) -> dict[str, Array]:
+    """Run a T-step rollout on a 16x16 food grid with pre-sampled Gumbel noise[T, 5]."""
+    _validate_arm(arm)
+    food_arr = jnp.asarray(food, dtype=jnp.float32)
+    noise_arr = jnp.asarray(noise, dtype=jnp.float32)
+
+    w0 = p.initial(food_arr, jnp.array([8, 8], dtype=jnp.int32))
+    weights0 = initial_weights(arm)
+    baseline0 = jnp.float32(0.0)
+    trace0 = jnp.zeros((6,), dtype=jnp.float32)
+
+    learns = arm in _LEARNING_ARMS
+    decay = jnp.float32(0.0 if arm == "instant" else TRACE_DECAY)
+    zero = jnp.float32(0.0)
+    clip_lim = jnp.float32(WEIGHT_CLIP)
+
+    def step_fn(
+        carry: tuple[p.World, Array, Array, Array],
+        noise_t: Array,
+    ) -> tuple[tuple[p.World, Array, Array, Array], dict[str, Array]]:
+        w, weights, baseline, trace = carry
+        alive_before = w.alive[0]
+
+        food3, wall3 = p.observe(w)
+        old_body = w.body[0]
+        old_reserve = w.reserve[0]
+
+        x_feat = _policy_features(food3, wall3, old_body, old_reserve, arm)
+        logits = x_feat @ weights
+        probs = jax.nn.softmax(logits)
+        act_live = jnp.argmax(logits + noise_t).astype(jnp.int32)
+
+        here_food = food3[1, 1]
+        adj_food = jnp.array(
+            [food3[0, 1], food3[1, 2], food3[2, 1], food3[1, 0]],
+            dtype=jnp.float32,
+        )
+        seen_here_live = here_food > zero
+        seen_adj_live = jnp.any(adj_food > zero)
+        accessible_live = seen_here_live | seen_adj_live
+        adj_food_5 = jnp.concatenate([adj_food, jnp.array([zero], dtype=jnp.float32)])
+        aligned_live = jnp.where(
+            seen_here_live, act_live == p.EAT, adj_food_5[act_live] > zero
+        )
+
+        w_step, eaten_live, spent_live = p.step(w, act_live, brain_cost=BRAIN_COST)
+        reward_live = _drive(old_body) - _drive(w_step.body[0])
+        mod_live = reward_live - baseline
+        baseline_live = baseline + jnp.float32(BASELINE_LR) * mod_live
+
+        onehot_a = jax.nn.one_hot(act_live, 5, dtype=jnp.float32)
+        trace_live = decay * trace + x_feat.T @ (onehot_a - probs)
+
+        if learns:
+            delta_live = jnp.float32(WEIGHT_LR) * mod_live * trace_live
+            raw_weights_live = weights + delta_live
+            weights_live = jnp.clip(raw_weights_live, -clip_lim, clip_lim)
+        else:
+            delta_live = jnp.zeros((6,), dtype=jnp.float32)
+            raw_weights_live = weights
+            weights_live = weights
+
+        clipped_live = jnp.sum(jnp.abs(raw_weights_live) > clip_lim).astype(jnp.int32)
+        finite_live = (
+            jnp.all(jnp.isfinite(logits))
+            & jnp.all(jnp.isfinite(probs))
+            & jnp.isfinite(eaten_live)
+            & jnp.isfinite(spent_live)
+            & jnp.isfinite(w_step.body[0])
+            & jnp.isfinite(w_step.reserve[0])
+            & jnp.isfinite(reward_live)
+            & jnp.isfinite(mod_live)
+            & jnp.isfinite(baseline_live)
+            & jnp.all(jnp.isfinite(trace_live))
+            & jnp.all(jnp.isfinite(delta_live))
+            & jnp.all(jnp.isfinite(raw_weights_live))
+            & jnp.all(jnp.isfinite(weights_live))
+        )
+
+        next_weights = jnp.where(alive_before, weights_live, weights)
+        next_baseline = jnp.where(alive_before, baseline_live, baseline)
+        next_trace = jnp.where(alive_before, trace_live, jnp.zeros_like(trace))
+        probe_val = probe(next_weights, arm)
+
+        finite_out = jnp.where(
+            alive_before,
+            finite_live & jnp.isfinite(probe_val),
+            jnp.all(jnp.isfinite(next_weights))
+            & jnp.isfinite(next_baseline)
+            & jnp.isfinite(probe_val),
+        )
+
+        out = {
+            "y": w_step.pos[0, 0],
+            "x": w_step.pos[0, 1],
+            "alive": w_step.alive[0],
+            "body": w_step.body[0],
+            "reserve": w_step.reserve[0],
+            "food_total": jnp.sum(w_step.food),
+            "action": jnp.where(alive_before, act_live, jnp.int32(-1)),
+            "eaten": jnp.where(alive_before, eaten_live, zero),
+            "spent": jnp.where(alive_before, spent_live, zero),
+            "reward": jnp.where(alive_before, reward_live, zero),
+            "baseline": next_baseline,
+            "modulator": jnp.where(alive_before, mod_live, zero),
+            "trace_max": jnp.where(alive_before, jnp.max(jnp.abs(trace_live)), zero),
+            "delta_max": jnp.where(alive_before, jnp.max(jnp.abs(delta_live)), zero),
+            "clipped": jnp.where(alive_before, clipped_live, jnp.int32(0)),
+            "finite": finite_out,
+            "seen_here": jnp.where(alive_before, seen_here_live, False),
+            "seen_adj": jnp.where(alive_before, seen_adj_live, False),
+            "accessible": jnp.where(alive_before, accessible_live, False),
+            "p_eat": jnp.where(alive_before, probs[p.EAT], zero),
+            "aligned": jnp.where(alive_before, aligned_live, False),
+            "probe": probe_val,
+            "weights": next_weights,
+        }
+        return (w_step, next_weights, next_baseline, next_trace), out
+
+    _, history = jax.lax.scan(step_fn, (w0, weights0, baseline0, trace0), noise_arr)
+    return history

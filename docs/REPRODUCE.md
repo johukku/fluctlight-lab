@@ -102,3 +102,33 @@ export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ```
 
 行動番号は0から順に上・右・下・左・摂食要求です。初期行の行動欄は空で、死亡後は入力を無視します。末尾に `--dry-run` を付けると最初の2コマだけをメモリ上に描きます。好奇心の数理例は単体テストに含まれ、移動する個体の報酬には使っていません。
+
+<a id="forager"></a>
+
+## 7　局所観測で動く個体と固定反射を比べる
+
+[実験05](RESULTS.md#forager) の通常実行は0〜9、`--replicate` は10〜39を使う。どちらも全7条件を実行する。元の方策・パラメータは共通。Linux のリポジトリでコミット後に実行する。
+
+```bash
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp05_forager.py --dry-run
+./scripts/run_jax.sh python scripts/exp05_forager.py
+./scripts/run_jax.sh python scripts/exp05_forager.py --replicate --dry-run
+./scripts/run_jax.sh python scripts/exp05_forager.py --replicate
+```
+
+`trace.csv` は1行1手。死亡手は行動を含み、以後は −1。`probe` と重みは更新後、`p_eat` は行動前。`food.npy` は昇順シードの初期配置。公開分の再生はCPUと日本語フォントだけでよい。シードを変える場合、0〜9には pilot、10〜39には replication を指定する。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/replay_forager.py docs/results/forager/pilot /tmp/seed7.gif --seed 7
+./scripts/run_jax.sh python scripts/replay_forager.py docs/results/forager/replication /tmp/seed23.gif --seed 23
+```
+
+事後の一手の切替と、その後の乱数だけを128通りに変える検査は次の順に行う。前者のコマンドは保存済みの診断と比較する集計値を表示する。
+
+```bash
+./scripts/run_jax.sh python -c "import sys; sys.path.insert(0,'tests'); from test_forager_branch import branch_totals; print(branch_totals())"
+./scripts/run_jax.sh python scripts/exp05_suffix.py --dry-run
+./scripts/run_jax.sh python scripts/exp05_suffix.py
+```
