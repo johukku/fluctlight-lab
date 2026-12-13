@@ -1,0 +1,45 @@
+{
+  "exp_id": "exp05_branch_20261213_184218",
+  "timestamp": "2026-12-13T18:42:18.810856+09:00",
+  "seed": 7,
+  "git_commit": "37f9e2d1b93dc8cd936a9a019149dd0f18128647",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "jax": "0.12.1",
+  "matmul_precision": "highest",
+  "dtype": "float32",
+  "status": "ok",
+  "post_hoc": true,
+  "source": "exp05_forager_20261213_183900",
+  "intervention": "step 16 only, add or subtract learned eat bias to the sampled eat logit; future Gumbels unchanged",
+  "bias": 0.19659626483917236,
+  "gap": 0.14693772792816162,
+  "results": {
+    "reflex": {
+      "eaten": 9.0,
+      "alive_actions": 31,
+      "action16": 2,
+      "alive_final": false
+    },
+    "learn": {
+      "eaten": 45.0,
+      "alive_actions": 95,
+      "action16": 4,
+      "alive_final": false
+    },
+    "reflex_swap": {
+      "eaten": 42.0,
+      "alive_actions": 89,
+      "action16": 4,
+      "alive_final": false
+    },
+    "learn_swap": {
+      "eaten": 9.0,
+      "alive_actions": 31,
+      "action16": 2,
+      "alive_final": false
+    }
+  },
+  "duration_sec": 2.2197,
+  "peak_vram_mib": 256.01,
+  "peak_rss_mib": 830.53
+}
