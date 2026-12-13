@@ -17,7 +17,7 @@ GW = GRID * CELL
 GY = 122
 GX_LEFT = 32
 GX_RIGHT = GX_LEFT + GW + 36
-N_SEEDS = 10
+SEED_OFFSETS = {10: 0, 30: 10}
 N_STEPS = 96
 INIT_POS = (8, 8)
 INIT_BODY = 6.0
@@ -63,11 +63,17 @@ def parse_alive(value):
 
 def load_initial_food(food_path, seed):
     arr = np.load(food_path)
-    if arr.shape != (N_SEEDS, GRID, GRID):
-        raise ValueError(f"Expected food.npy shape {(N_SEEDS, GRID, GRID)}, got {arr.shape}")
-    if not (0 <= seed < N_SEEDS):
-        raise ValueError(f"Seed out of range 0..{N_SEEDS - 1}: {seed}")
-    grid = np.asarray(arr[seed], dtype=np.float64)
+    if arr.ndim != 3 or arr.shape[1:] != (GRID, GRID) or arr.shape[0] not in SEED_OFFSETS:
+        raise ValueError(
+            f"Expected food.npy shape (10|30, {GRID}, {GRID}), got {arr.shape}"
+        )
+    n_seeds = arr.shape[0]
+    offset = SEED_OFFSETS[n_seeds]
+    if not (offset <= seed < offset + n_seeds):
+        raise ValueError(
+            f"Seed {seed} out of range {offset}..{offset + n_seeds - 1} for shape {arr.shape}"
+        )
+    grid = np.asarray(arr[seed - offset], dtype=np.float64)
     if not np.all(np.isfinite(grid)):
         raise ValueError(f"Non-finite values in food.npy for seed={seed}")
     valid = np.isclose(grid, 0.0, atol=1e-5) | np.isclose(grid, 3.0, atol=1e-5)
@@ -92,6 +98,7 @@ def build_arm_states(rows, init_grid, arm):
     trail = [INIT_POS]
     states = [(init_row, grid.copy(), list(trail))]
     cum_eaten = 0.0
+    prev_alive = True
 
     for r in rows:
         y, x = r["y"], r["x"]
@@ -112,8 +119,9 @@ def build_arm_states(rows, init_grid, arm):
                 f"arm={arm} t={r['t']}: food_total mismatch {total:.4f} != {r['food_total']:.4f}"
             )
         pos = (y, x)
-        if r["alive"] and (not trail or trail[-1] != pos):
+        if (r["alive"] or prev_alive) and (not trail or trail[-1] != pos):
             trail.append(pos)
+        prev_alive = r["alive"]
         row_out = dict(r, cum_eaten=cum_eaten)
         states.append((row_out, grid.copy(), list(trail)))
     return states
@@ -155,7 +163,19 @@ def load_run(run_dir, seed):
     return pairs
 
 
-def draw_panel(d, gx, title, subtitle, accent, state):
+def energy_bar_scale(pairs):
+    peak = max(
+        (
+            max(state[0]["body"], 0.0) + max(state[0]["reserve"], 0.0)
+            for pair in pairs
+            for state in pair
+        ),
+        default=0.0,
+    )
+    return max(16.0, peak)
+
+
+def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0):
     row, grid, trail = state
     alive, y, x = row["alive"], row["y"], row["x"]
     body, reserve, eaten = row["body"], row["reserve"], row["eaten"]
@@ -245,7 +265,7 @@ def draw_panel(d, gx, title, subtitle, accent, state):
 
     bar_x, bar_y, bar_w = gx + 6, cy0 + 38, GW - 12
     rect(bar_x, bar_y, bar_w, 6, fill="#203947", r=3)
-    scale = 16.0
+    scale = max(16.0, bar_scale)
     bw = bar_w * min(max(body, 0.0) / scale, 1.0)
     sw = bar_w * min(max(reserve, 0.0) / scale, max(0.0, 1.0 - max(body, 0.0) / scale))
     if bw > 0.5:
@@ -263,7 +283,7 @@ def draw_panel(d, gx, title, subtitle, accent, state):
     text_fit(gx + GW - 6, cy0 + 58, ev_txt, 13, ev_col, 170, "rm")
 
 
-def render_frame(reflex_state, learn_state, seed):
+def render_frame(reflex_state, learn_state, seed, bar_scale=16.0):
     t = reflex_state[0]["t"]
     im = Image.new("RGB", (W * S, H * S), BG)
     d = ImageDraw.Draw(im)
@@ -279,8 +299,8 @@ def render_frame(reflex_state, learn_state, seed):
     text_fit(28, 56, "固定反射も最初から餌に反応　／　違いは経験による局所学習のみ", 13, MUTED, W - 56, "lm")
     d.line((28 * S, 74 * S, (W - 28) * S, 74 * S), fill="#1d3847", width=S)
 
-    draw_panel(d, GX_LEFT, "固定反射", "最初から餌に反応（学習なし）", SKY, reflex_state)
-    draw_panel(d, GX_RIGHT, "三因子学習", "反射＋局所学習", MINT, learn_state)
+    draw_panel(d, GX_LEFT, "固定反射", "最初から餌に反応（学習なし）", SKY, reflex_state, bar_scale=bar_scale)
+    draw_panel(d, GX_RIGHT, "三因子学習", "反射＋局所学習", MINT, learn_state, bar_scale=bar_scale)
 
     text_fit(W / 2, 619, "黄：餌　・　緑：個体　・　青枠：3×3視野　・　線：軌跡　・　金輪：摂取", 13, MUTED, W - 40, "mm")
     return im.resize((W, H), Image.Resampling.LANCZOS)
@@ -304,13 +324,14 @@ def main():
     args = parser.parse_args()
 
     pairs = load_run(args.run_dir, args.seed)
+    bar_scale = energy_bar_scale(pairs)
     if args.dry_run:
-        frames = [render_frame(r, l, args.seed) for r, l in pairs[:2]]
+        frames = [render_frame(r, l, args.seed, bar_scale=bar_scale) for r, l in pairs[:2]]
         w, h = frames[0].size
         print(f"dry-run: frames={len(frames)} shape=({h}, {w}, 3) VRAM=未使用(CPU)")
         return
 
-    frames = [render_frame(r, l, args.seed) for r, l in pairs]
+    frames = [render_frame(r, l, args.seed, bar_scale=bar_scale) for r, l in pairs]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     frames[0].save(
         args.output,
