@@ -28,6 +28,7 @@ FOOD_AMOUNT = 3
 N_ACTIONS = 5
 STEPS = 96
 SEEDS = tuple(range(10))
+REPLICATION_SEEDS = tuple(range(10, 40))
 INIT_ENERGY = 8.0
 BODY_CAP = 10.0
 TRACE_LIMIT = 5.001
@@ -99,13 +100,20 @@ def summarize_metric(values: np.ndarray, *, as_int: bool = False) -> dict:
     )
 
 
+def format_seeds(seeds: tuple[int, ...]) -> str:
+    if seeds and list(seeds) == list(range(seeds[0], seeds[0] + len(seeds))):
+        return f"{seeds[0]}-{seeds[-1]}(n={len(seeds)})"
+    return f"{','.join(str(s) for s in seeds)}(n={len(seeds)})"
+
+
 def evaluate_checks(
     results: dict[str, dict[str, np.ndarray]],
     init_weights: dict[str, np.ndarray],
     init_probes: dict[str, float],
     foods: np.ndarray,
+    seeds: tuple[int, ...] = SEEDS,
 ) -> dict[str, dict]:
-    n_seeds, n_steps = len(SEEDS), STEPS
+    n_seeds, n_steps = len(seeds), STEPS
     shape_bad = []
     for arm in f.ARMS:
         res = results[arm]
@@ -206,8 +214,9 @@ def evaluate_checks(
 def summarize_arms(
     results: dict[str, dict[str, np.ndarray]],
     init_probes: dict[str, float],
+    seeds: tuple[int, ...] = SEEDS,
 ) -> dict[str, dict[str, dict]]:
-    n_seeds = len(SEEDS)
+    n_seeds = len(seeds)
     metrics = {}
     for arm in f.ARMS:
         res = results[arm]
@@ -236,7 +245,11 @@ def summarize_arms(
     return metrics
 
 
-def save_trace(results: dict[str, dict[str, np.ndarray]], path: Path) -> None:
+def save_trace(
+    results: dict[str, dict[str, np.ndarray]],
+    path: Path,
+    seeds: tuple[int, ...] = SEEDS,
+) -> None:
     with path.open("w", newline="") as fp:
         writer = csv.writer(fp)
         writer.writerow(TRACE_COLUMNS)
@@ -244,7 +257,7 @@ def save_trace(results: dict[str, dict[str, np.ndarray]], path: Path) -> None:
             res = results[arm]
             scalars = [res[k] for k in SCALAR_KEYS]
             weights = res["weights"]
-            for s_idx, seed in enumerate(SEEDS):
+            for s_idx, seed in enumerate(seeds):
                 for t_idx in range(STEPS):
                     row = [seed, arm, t_idx + 1]
                     row.extend(cell(arr[s_idx, t_idx]) for arr in scalars)
@@ -255,7 +268,9 @@ def save_trace(results: dict[str, dict[str, np.ndarray]], path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--replicate", action="store_true")
     args = parser.parse_args()
+    seeds = REPLICATION_SEEDS if args.replicate else SEEDS
     jax.config.update("jax_default_matmul_precision", "highest")
     jax.config.update("jax_enable_x64", False)
     device = jax.devices()[0]
@@ -266,14 +281,14 @@ def main() -> None:
         return round(device.memory_stats()["peak_bytes_in_use"] / 2**20, 2)
 
     if args.dry_run:
-        foods, noises = make_worlds(SEEDS[:1], steps=2)
+        foods, noises = make_worlds(seeds[:1], steps=2)
         foods_j, noises_j = jnp.asarray(foods), jnp.asarray(noises)
         shapes = {}
         for arm in f.ARMS:
             res = jax.block_until_ready(rollout_batch(foods_j, noises_j, arm))
             shapes = {k: (tuple(v.shape), str(v.dtype)) for k, v in res.items()}
         print(
-            f"dry-run: 1 seed x 2 steps x {len(f.ARMS)} arms,",
+            f"dry-run: 1 seed x 2 steps x {len(f.ARMS)} arms (seed={seeds[0]}),",
             f"body={shapes['body']} weights={shapes['weights']} probe={shapes['probe']},",
             "JAX peak MiB:", peak(),
         )
@@ -282,21 +297,28 @@ def main() -> None:
     if git("status", "--porcelain", "--", ".", ":(exclude)runs"):
         raise RuntimeError("Commit source and protocol before the full run.")
     now = dt.datetime.now().astimezone()
-    eid = now.strftime("exp05_forager_%Y%m%d_%H%M%S")
+    prefix = "exp05_replication_" if args.replicate else "exp05_forager_"
+    track = "exp05_replication_jax" if args.replicate else "exp05_forager_jax"
+    pred_doc = (
+        "docs/experiments/phase1-replication.md"
+        if args.replicate
+        else "docs/experiments/phase1-forager.md"
+    )
+    eid = now.strftime(f"{prefix}%Y%m%d_%H%M%S")
     commit = git("rev-parse", "HEAD")
     out = ROOT / "runs" / eid
     out.mkdir(parents=True, exist_ok=False)
-    shutil.copyfile(ROOT / "docs/experiments/phase1-forager.md", out / "prediction.md")
+    shutil.copyfile(ROOT / pred_doc, out / "prediction.md")
     print(eid, commit, flush=True)
     report = dict(
         exp_id=eid, git_commit=commit, device=device.device_kind, jax=jax.__version__,
-        timestamp=now.isoformat(), seeds=list(SEEDS), arms=list(f.ARMS), steps=STEPS,
+        timestamp=now.isoformat(), seeds=list(seeds), arms=list(f.ARMS), steps=STEPS,
         dtype="float32", matmul_precision=jax.config.jax_default_matmul_precision,
         status="failed",
     )
     start = time.perf_counter()
     try:
-        foods, noises = make_worlds(SEEDS, steps=STEPS)
+        foods, noises = make_worlds(seeds, steps=STEPS)
         np.save(out / "food.npy", foods)
         foods_j, noises_j = jnp.asarray(foods), jnp.asarray(noises)
         results, init_weights, init_probes = {}, {}, {}
@@ -306,11 +328,11 @@ def main() -> None:
             init_probes[arm] = float(np.asarray(jax.device_get(f.probe(w0, arm))).item())
             results[arm] = jax.device_get(jax.block_until_ready(rollout_batch(foods_j, noises_j, arm)))
 
-        checks = evaluate_checks(results, init_weights, init_probes, foods)
+        checks = evaluate_checks(results, init_weights, init_probes, foods, seeds)
         report["checks"] = checks
         if checks["shapes"]["passed"]:
-            save_trace(results, out / "trace.csv")
-            report["metrics"] = summarize_arms(results, init_probes)
+            save_trace(results, out / "trace.csv", seeds)
+            report["metrics"] = summarize_arms(results, init_probes, seeds)
         for name, check in checks.items():
             print(name, check["passed"])
         if not all(c["passed"] for c in checks.values()):
@@ -327,7 +349,7 @@ def main() -> None:
         with (ROOT / "runs/registry.csv").open("a", newline="") as fp:
             csv.writer(fp).writerow([
                 eid, now.isoformat(timespec="seconds"), commit[:7],
-                "exp05_forager_jax", report["status"], "0-9(n=10)",
+                track, report["status"], format_seeds(seeds),
                 "float32", report["matmul_precision"] == "highest", vram,
                 seconds, f"host_peak_rss_mib={ram};summary=runs/{eid}/summary.json",
             ])
