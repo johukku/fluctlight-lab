@@ -79,6 +79,7 @@ def collect(foods, noise, scale, signal):
 def verify(results, foods, noises, weights, probes, signal, scale, report):
     checks = base.evaluate_checks(results, weights, probes, foods, SEEDS, arms=ARMS, fixed_arms=("A", "B"))
     report["checks"] = checks
+    checks["fixed_no_clip"] = dict(passed=all(not np.any(results[a]["clipped"]) for a in ("A", "B")))
     recipient = results["D"]
     applied = np.where(recipient["action"] >= 0, signal, 0)
     checks["feedback"] = dict(passed=np.array_equal(recipient["modulator"], applied))

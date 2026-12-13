@@ -175,7 +175,8 @@ def rollout(
             raw_weights_live = weights
             weights_live = weights
 
-        clipped_live = jnp.sum(jnp.abs(raw_weights_live) > clip_lim).astype(jnp.int32)
+        # A fixed reflex may legitimately exceed the learning clip limit.
+        clipped_live = jnp.count_nonzero(weights_live != raw_weights_live).astype(jnp.int32)
         finite_live = (
             jnp.all(jnp.isfinite(logits))
             & jnp.all(jnp.isfinite(probs))

@@ -22,6 +22,7 @@ class TestForagerRollout(unittest.TestCase):
         noise = jnp.zeros((10, 5), dtype=jnp.float32)
         out = f.rollout(food, noise, "reflex", reflex_scale=2.0)
         np.testing.assert_allclose(out["weights"], np.broadcast_to(2.0 * W0, (10, 6)), atol=1e-6)
+        np.testing.assert_array_equal(out["clipped"], 0)
         self.assertAlmostEqual(float(out["p_eat"][0]), 1.0 / (np.exp(3.0) + 4.0), places=5)
 
     def test_replay_forced_modulator_matches_learn(self):
