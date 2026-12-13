@@ -132,3 +132,44 @@ export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ./scripts/run_jax.sh python scripts/exp05_suffix.py --dry-run
 ./scripts/run_jax.sh python scripts/exp05_suffix.py
 ```
+
+<a id="readout"></a>
+## 実験06　足元が空のときの摂食バイアス
+
+[事前計画](experiments/phase1-readout.md)と[結果](RESULTS.md#readout)。実測時のソースは `f70cd58`。再生用の対応は結果の記録時に追加した。WSL2のホーム配下、変更のない状態で実行する。以下の本実行は新しい台帳行を作る。
+
+```bash
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp06_readout.py --dry-run
+./scripts/run_jax.sh python scripts/exp06_readout.py
+```
+
+保存済みの2例だけを再生するには、本実行を省き次を使う。左が通常、右が空マスで読み出し停止。初めて行動が分かれる手で1.8秒止まる。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+for seed in 20101 20105; do
+  ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/readout "/tmp/readout-$seed.gif" --readout --seed "$seed"
+done
+```
+
+事後集計を保存済み履歴から再計算する。最初の不一致は行動番号で判定する。履歴の重みは更新後なので、直前の手を参照する。
+
+```bash
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+from fluctlight.forager_metrics import paired_stats
+with np.load("docs/results/readout/traces.npz") as data:
+    a, b = data["learn_action"], data["learn_cut_action"]
+    i = np.flatnonzero((a != b).any(axis=1))
+    t = (a != b)[i].argmax(axis=1)
+    assert (t > 0).all()
+    empty = ~data["learn_seen_here"][i, t]
+    w = data["learn_weights"][i, t-1, 3]
+    print("different paths, first divergence on empty cell", len(i), empty.sum())
+    for x in (a, b):
+        miss = empty & (x[i, t] == 4)
+        print("misses, negative, positive", miss.sum(), (w[miss]<0).sum(), (w[miss]>0).sum())
+    print(paired_stats(data["learn_eaten"].sum(1) - data["reflex_eaten"].sum(1)))
+PY
+```

@@ -1,6 +1,7 @@
 """Render a side-by-side 16x16 reflex vs. three-factor learning replay GIF. CPU only."""
 import argparse
 import csv
+import json
 import math
 import os
 from functools import lru_cache
@@ -163,6 +164,32 @@ def load_run(run_dir, seed):
     return pairs
 
 
+def load_readout(run_dir, seed):
+    i = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))["seeds"].index(seed)
+    with np.load(run_dir / "inputs.npz", allow_pickle=False) as inp:
+        init_grid = inp["foods"][i].copy()
+    casts = {
+        "y": int, "x": int, "alive": bool,
+        "body": float, "reserve": float, "food_total": float,
+        "eaten": float, "spent": float, "action": lambda v: str(int(v)),
+    }
+    series = []
+    with np.load(run_dir / "traces.npz", allow_pickle=False) as tr:
+        for arm in ("learn", "learn_cut"):
+            cols = {f: tr[f"{arm}_{f}"][i] for f in casts}
+            rows = [
+                {"t": t + 1, **{f: fn(cols[f][t]) for f, fn in casts.items()}}
+                for t in range(N_STEPS)
+            ]
+            series.append(build_arm_states(rows, init_grid, arm))
+    pairs = []
+    for pair in zip(series[0], series[1]):
+        pairs.append(pair)
+        if not pair[0][0]["alive"] and not pair[1][0]["alive"]:
+            break
+    return pairs
+
+
 def energy_bar_scale(pairs):
     peak = max(
         (
@@ -283,7 +310,7 @@ def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0):
     text_fit(gx + GW - 6, cy0 + 58, ev_txt, 13, ev_col, 170, "rm")
 
 
-def render_frame(reflex_state, learn_state, seed, bar_scale=16.0):
+def render_frame(reflex_state, learn_state, seed, bar_scale=16.0, *, readout=False):
     t = reflex_state[0]["t"]
     im = Image.new("RGB", (W * S, H * S), BG)
     d = ImageDraw.Draw(im)
@@ -296,11 +323,27 @@ def render_frame(reflex_state, learn_state, seed, bar_scale=16.0):
 
     text_fit(28, 30, "同じ世界、同じ乱数で出発", 21, TEXT, 460, "lm")
     text_fit(W - 28, 30, f"シード {seed}  ・  ステップ {t:02} / {N_STEPS}", 16, MINT, 320, "rm")
-    text_fit(28, 56, "固定反射も最初から餌に反応　／　違いは経験による局所学習のみ", 13, MUTED, W - 56, "lm")
+    subtitle = ("両方とも学習する　／　右は足元が空のときだけ、摂食バイアスを使わない"
+                if readout else "固定反射も最初から餌に反応　／　違いは経験による局所学習のみ")
+    text_fit(28, 56, subtitle, 13, MUTED, W - 56, "lm")
     d.line((28 * S, 74 * S, (W - 28) * S, 74 * S), fill="#1d3847", width=S)
 
-    draw_panel(d, GX_LEFT, "固定反射", "最初から餌に反応（学習なし）", SKY, reflex_state, bar_scale=bar_scale)
-    draw_panel(d, GX_RIGHT, "三因子学習", "反射＋局所学習", MINT, learn_state, bar_scale=bar_scale)
+    if readout:
+        names = ("上へ", "右へ", "下へ", "左へ", "空振り")
+        def action(state):
+            row = state[0]
+            if not row["action"]:
+                return "開始"
+            if row["action"] == "-1":
+                return "死亡後"
+            return "摂食" if row["eaten"] else names[int(row["action"])]
+        left = ("通常の学習", action(reflex_state))
+        right = ("空マスで読み出し停止", action(learn_state))
+    else:
+        left = ("固定反射", "最初から餌に反応（学習なし）")
+        right = ("三因子学習", "反射＋局所学習")
+    draw_panel(d, GX_LEFT, *left, SKY, reflex_state, bar_scale=bar_scale)
+    draw_panel(d, GX_RIGHT, *right, MINT, learn_state, bar_scale=bar_scale)
 
     text_fit(W / 2, 619, "黄：餌　・　緑：個体　・　青枠：3×3視野　・　線：軌跡　・　金輪：摂取", 13, MUTED, W - 40, "mm")
     return im.resize((W, H), Image.Resampling.LANCZOS)
@@ -321,23 +364,30 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--dry-run", action="store_true", help="Render first 2 frames only.")
+    parser.add_argument("--readout", action="store_true", help="Replay experiment 06 paired NPZ logs.")
     args = parser.parse_args()
 
-    pairs = load_run(args.run_dir, args.seed)
+    pairs = (load_readout if args.readout else load_run)(args.run_dir, args.seed)
     bar_scale = energy_bar_scale(pairs)
     if args.dry_run:
-        frames = [render_frame(r, l, args.seed, bar_scale=bar_scale) for r, l in pairs[:2]]
+        frames = [render_frame(r, l, args.seed, bar_scale=bar_scale, readout=args.readout) for r, l in pairs[:2]]
         w, h = frames[0].size
         print(f"dry-run: frames={len(frames)} shape=({h}, {w}, 3) VRAM=未使用(CPU)")
         return
 
-    frames = [render_frame(r, l, args.seed, bar_scale=bar_scale) for r, l in pairs]
+    frames = [render_frame(r, l, args.seed, bar_scale=bar_scale, readout=args.readout) for r, l in pairs]
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    durations = frame_durations(len(frames))
+    if args.readout:
+        for t, (a, b) in enumerate(pairs):
+            if a[0]["action"] != b[0]["action"]:
+                durations[t] = 1800
+                break
     frames[0].save(
         args.output,
         save_all=True,
         append_images=frames[1:],
-        duration=frame_durations(len(frames)),
+        duration=durations,
         loop=0,
         optimize=True,
     )
