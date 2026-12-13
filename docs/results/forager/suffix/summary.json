@@ -1,0 +1,72 @@
+{
+  "exp_id": "exp05_suffix_20261213_184613",
+  "git_commit": "6eaa04a6e8cd4116b2dae94c2264b5b3d6f41f68",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "jax": "0.12.1",
+  "timestamp": "2026-12-13T18:46:13.345878+09:00",
+  "diagnostic": "post_hoc_single_world",
+  "n_worlds": 1,
+  "world_seed": 7,
+  "suffix_seed_start": 10000,
+  "n_suffix": 128,
+  "steps": 96,
+  "dtype": "float32",
+  "matmul_precision": "highest",
+  "status": "ok",
+  "w3": 0.19659626483917236,
+  "checks": {
+    "prefix_actions": {
+      "passed": true
+    },
+    "branch_choice": {
+      "passed": true
+    },
+    "branch_empty_no_adj_zero_eaten": {
+      "passed": true
+    },
+    "conservation": {
+      "passed": true,
+      "max_abs_residual": 0.0
+    },
+    "finite": {
+      "passed": true
+    }
+  },
+  "within_policy": {
+    "reflex": {
+      "eaten_eat_minus_down": {
+        "mean": 1.40625,
+        "sd": 7.58514659178698,
+        "wins": 34,
+        "ties": 81,
+        "losses": 13
+      },
+      "steps_eat_minus_down": {
+        "mean": 2.3359375,
+        "sd": 12.903809694271853,
+        "wins": 34,
+        "ties": 81,
+        "losses": 13
+      }
+    },
+    "learn": {
+      "eaten_eat_minus_down": {
+        "mean": 0.6796875,
+        "sd": 9.360609033411125,
+        "wins": 27,
+        "ties": 85,
+        "losses": 16
+      },
+      "steps_eat_minus_down": {
+        "mean": 1.28125,
+        "sd": 15.188027557993243,
+        "wins": 27,
+        "ties": 85,
+        "losses": 16
+      }
+    }
+  },
+  "duration_sec": 1.919,
+  "peak_vram_mib": 128.24,
+  "peak_rss_mib": 984.53
+}

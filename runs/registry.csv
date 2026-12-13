@@ -9,3 +9,4 @@ exp04_first_steps_20261213_181847,2026-12-13T18:18:47+09:00,3601400,exp04_first_
 exp05_forager_20261213_183900,2026-12-13T18:39:00+09:00,19d3caa,exp05_forager_jax,ok,0-9(n=10),float32,True,192.03,5.7151,host_peak_rss_mib=881.71;summary=runs/exp05_forager_20261213_183900/summary.json
 exp05_replication_20261213_184113,2026-12-13T18:41:13+09:00,99c34e5,exp05_replication_jax,ok,10-39(n=30),float32,True,192.09,6.4511,host_peak_rss_mib=1026.72;summary=runs/exp05_replication_20261213_184113/summary.json
 exp05_branch_20261213_184218,2026-12-13T18:42:18+09:00,37f9e2d,exp05_branch_jax,ok,7 (post hoc),float32,True,256.01,2.2197,host_peak_rss_mib=830.53;summary=runs/exp05_branch_20261213_184218/summary.json
+exp05_suffix_20261213_184613,2026-12-13T18:46:13+09:00,6eaa04a,exp05_suffix_jax,ok,world=7;suffix=10000-10127(n=128),float32,True,128.24,1.919,host_peak_rss_mib=984.53;summary=runs/exp05_suffix_20261213_184613/summary.json
