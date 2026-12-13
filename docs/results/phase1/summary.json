@@ -1,0 +1,135 @@
+{
+  "exp_id": "exp04_first_steps_20261213_181847",
+  "git_commit": "360140077cb3349e7fe3ff8ebd95dd6abd0cb0d4",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "jax": "0.12.1",
+  "timestamp": "2026-12-13T18:18:47.186680+09:00",
+  "seed": null,
+  "dtype": "float32",
+  "matmul_precision": "highest",
+  "status": "ok",
+  "metrics": {
+    "steps": 36,
+    "moves": 8,
+    "meal_steps": [
+      3,
+      7,
+      11
+    ],
+    "meal_amounts": [
+      3.0,
+      2.0,
+      4.0
+    ],
+    "death_step": 34,
+    "initial_body": 6.0,
+    "initial_reserve": 2.0,
+    "initial_food_total": 10.0,
+    "total_eaten": 9.0,
+    "total_spent": 17.0,
+    "final_pos": [
+      5,
+      7
+    ],
+    "final_alive": false,
+    "final_body": 0.0,
+    "final_reserve": 0.0,
+    "final_food_total": 1.0,
+    "max_abs_residual": 0.0
+  },
+  "checks": {
+    "shapes": {
+      "passed": true,
+      "pos": [
+        37,
+        1,
+        2
+      ],
+      "uid": [
+        37,
+        1
+      ],
+      "alive": [
+        37,
+        1
+      ],
+      "body": [
+        37,
+        1
+      ],
+      "reserve": [
+        37,
+        1
+      ],
+      "food": [
+        37,
+        16,
+        16
+      ],
+      "eaten": [
+        36
+      ],
+      "spent": [
+        36
+      ],
+      "local_food": [
+        37
+      ]
+    },
+    "position": {
+      "passed": true,
+      "moves": 8,
+      "mismatches": []
+    },
+    "local_food": {
+      "passed": true,
+      "mismatches": []
+    },
+    "intake": {
+      "passed": true,
+      "meal_steps": [
+        3,
+        7,
+        11
+      ],
+      "meal_amounts": [
+        3.0,
+        2.0,
+        4.0
+      ],
+      "total_eaten": 9.0,
+      "mismatches": []
+    },
+    "balances": {
+      "passed": true,
+      "total_spent": 17.0,
+      "mismatches": []
+    },
+    "food_map": {
+      "passed": true,
+      "final_food_total": 1.0,
+      "mismatches": []
+    },
+    "death": {
+      "passed": true,
+      "death_step": 34,
+      "dead_steps": [
+        34,
+        35,
+        36
+      ],
+      "mismatches": []
+    },
+    "conservation": {
+      "passed": true,
+      "finite_nonneg": true,
+      "max_abs_residual": 0.0,
+      "agent_budget_residual": 0.0,
+      "food_budget_residual": 0.0,
+      "world_budget_residual": 0.0
+    }
+  },
+  "duration_sec": 0.3133,
+  "peak_vram_mib": 0.08,
+  "peak_rss_mib": 770.86
+}
