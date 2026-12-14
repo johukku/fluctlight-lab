@@ -18,6 +18,10 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 倍率は[重みの近さ](docs/THEORY.md#transfer)で決めました。行動の選択確率が最も近くなるように倍率を決めても差が残るかは未検証です。[事前計画](docs/experiments/phase1-transfer.md) · [各地図の記録](docs/results/transfer/confirm/paired.csv)
 
+**[3条件のリプレイを見る](docs/figures/transfer-40026.gif)**　左から初期反射・倍率対照・経験後です。6手目、左だけが右へ動き、残る2体は餌を食べます。17手目に中央は右へ進み、右の個体はその場で食べました。最終摂取量は左から15、3、21。この例は3条件の差が見えるように結果から選びました。
+
+確認用の先頭3枚も同じ順で再生できます。[経験後が負けた地図](docs/figures/transfer-40000.gif) · [同量だった地図](docs/figures/transfer-40001.gif) · [経験後が勝った地図](docs/figures/transfer-40002.gif)
+
 ## 実験08　右と左、次の足元に餌が来るのはどっちか
 
 [実験08](docs/RESULTS.md#observer)では、別々の地図で14手を経験した256体に、右か左にだけ餌のある景色を見せました。どちらへ動いたら、足元に餌が来ると予測するでしょうか。
