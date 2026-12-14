@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def check_numpy(food, noise, res, learn, cut, *, scale=1.0, forced=None):
+def check_numpy(food, noise, res, learn, cut, *, scale=1.0, forced=None, eval_weights=None):
     """Rebuild the entire trajectory without JAX, including the step of death."""
     if not __debug__:
         raise RuntimeError("NumPy cross-check requires Python assertions")
@@ -15,6 +15,10 @@ def check_numpy(food, noise, res, learn, cut, *, scale=1.0, forced=None):
     B, S = f32(6.0), f32(2.0)
     w = np.array([1.5, 2.5, -3.0, 0.0, 0.0, 0.0], dtype=f32)
     w *= f32(scale)
+    if eval_weights is not None:
+        w = np.array(eval_weights, dtype=f32, copy=True)
+        if learn or cut or scale != 1 or forced is not None or w.shape != (6,) or not np.isfinite(w).all():
+            raise ValueError("Invalid fixed evaluation policy")
     baseline = f32(0.0)
     trace = np.zeros(6, dtype=f32)
     alive = True

@@ -101,6 +101,7 @@ def rollout(
     food: Array, noise: Array, arm: str, *, cut_empty: bool = False,
     reflex_scale: float = 1.0, forced_modulator: Array | None = None,
     observer_holdout: Array | None = None, log_grid: bool = False,
+    eval_weights: Array | None = None,
 ) -> dict[str, Array]:
     """Run a T-step rollout on a 16x16 food grid with pre-sampled Gumbel noise[T, 5]."""
     _validate_arm(arm)
@@ -111,7 +112,15 @@ def rollout(
     if food_arr.shape != (16, 16) or noise_arr.ndim != 2 or noise_arr.shape[1] != 5:
         raise ValueError("Expected food[16,16] and noise[T,5]")
     weights0 = initial_weights(arm)
-    if arm == "reflex":
+    if eval_weights is not None:
+        # Detached evaluation clones only. Never initialize a learning arm from a snapshot.
+        if (arm != "reflex" or reflex_scale != 1. or cut_empty
+                or forced_modulator is not None or observer_holdout is not None):
+            raise ValueError("Snapshots require an isolated, unmodified fixed policy")
+        weights0 = jnp.asarray(eval_weights, dtype=jnp.float32)
+        if weights0.shape != (6,):
+            raise ValueError("Expected eval_weights[6]")
+    elif arm == "reflex":
         weights0 = weights0 * jnp.float32(reflex_scale)
     elif reflex_scale != 1.0:
         raise ValueError("Only a fixed reflex can be rescaled")
