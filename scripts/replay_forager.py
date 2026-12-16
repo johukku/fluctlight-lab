@@ -169,9 +169,9 @@ def load_readout(run_dir, seed, arms=("learn", "learn_cut")):
     return load_npz_states(run_dir, i, arms)
 
 
-def load_npz_states(run_dir, i, arms):
+def load_npz_states(run_dir, i, arms, food_key="foods"):
     with np.load(run_dir / "inputs.npz", allow_pickle=False) as inp:
-        init_grid = inp["foods"][i].copy()
+        init_grid = inp[food_key][i].copy()
     casts = {
         "y": int, "x": int, "alive": bool,
         "body": float, "reserve": float, "food_total": float,
@@ -396,6 +396,18 @@ def render_feedback(states, seed, bar_scale, gain):
     return img.resize((W, h), Image.Resampling.LANCZOS)
 
 
+def first_divergences(states):
+    """Mark the first different action for each pair while both can still act."""
+    seen, events = set(), {}
+    for t, frame in enumerate(states[1:], 1):
+        acts = [state[0]["action"] for state in frame]
+        for a, b in ((0, 1), (0, 2), (1, 2)):
+            if (a, b) not in seen and acts[a] != acts[b] and "-1" not in (acts[a], acts[b]):
+                seen.add((a, b))
+                events.setdefault(t, set()).update((a, b))
+    return events
+
+
 def load_transfer(run_dir, source):
     """Select the unique confirmation map for a source, never a pilot replicate."""
     summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
@@ -414,19 +426,44 @@ def load_transfer(run_dir, source):
             or any(state[0]["cum_eaten"] != float(row[a])
                    for a, state in zip("VGW", states[-1], strict=True))):
         raise ValueError("Replay and paired.csv disagree")
-
-    # Mark the first different action for each pair while both can still act.
-    seen, events = set(), {}
-    for t, frame in enumerate(states[1:], 1):
-        acts = [state[0]["action"] for state in frame]
-        for a, b in ((0, 1), (0, 2), (1, 2)):
-            if (a, b) not in seen and acts[a] != acts[b] and "-1" not in (acts[a], acts[b]):
-                seen.add((a, b))
-                events.setdefault(t, set()).update((a, b))
-    return states, seed, gain, events
+    return states, seed, gain, first_divergences(states)
 
 
-def render_transfer(states, source, seed, gain, bar_scale, events, end):
+def load_sharing(run_dir, train_seed):
+    """Select the unique confirmation pair for a training seed."""
+    summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+    if (summary.get("stage") != "confirm"
+            or summary.get("status") != "ok"
+            or summary.get("n_pairs") != 256):
+        raise ValueError("Expected successful n_pairs=256 confirmation")
+    with np.load(run_dir / "inputs.npz", allow_pickle=False) as data:
+        idx = np.flatnonzero(data["train_seed"] == train_seed)
+        if len(idx) != 1:
+            raise ValueError(f"Expected one pair for train_seed {train_seed}")
+        i = int(idx[0])
+        eval_seed = int(data["eval_seed"][i])
+        weights = []
+        for arm in "SHD":
+            w = np.asarray(data[f"snapshot_{arm}"][i], dtype=np.float64)
+            if w.shape != (7,) or not np.all(np.isfinite(w)):
+                raise ValueError(f"Expected 7 finite weights for snapshot_{arm}[{i}], got {w.shape}")
+            weights.append((float(w[0]), float(w[6])))
+    arms = ("eval_S", "eval_H", "eval_D")
+    states = load_npz_states(run_dir, i, arms, food_key="eval_foods")
+    with (run_dir / "paired.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    if i >= len(rows):
+        raise ValueError("Replay and paired.csv disagree")
+    row = rows[i]
+    if (parse_int(row["train_seed"], "train_seed") != train_seed
+            or parse_int(row["eval_seed"], "eval_seed") != eval_seed
+            or any(state[0]["cum_eaten"] != parse_float(row[col], col)
+                   for col, state in zip(arms, states[-1], strict=True))):
+        raise ValueError("Replay and paired.csv disagree")
+    return states, eval_seed, tuple(weights), first_divergences(states)
+
+
+def render_triple(states, header_title, header_sub, specs, codes, bar_scale, events, end):
     width, height = 2 * GX_LEFT + 3 * GW + 2 * 30, 662
     img = Image.new("RGB", (width * S, height * S), BG)
     d = ImageDraw.Draw(img)
@@ -435,14 +472,13 @@ def render_transfer(states, source, seed, gain, bar_scale, events, end):
     def label(x, y, s, size, color=TEXT, anchor="lm"):
         d.text((x * S, y * S), s, fill=color, font=font(size), anchor=anchor)
 
-    label(26, 28, "実験09　14手後の重みを別の地図で試す", 23)
-    label(26, 60, f"元の個体 {source}　／　評価地図 {seed}　　全条件で追加学習なし", 15, MUTED)
-    label(width - 26, 30, f"{t:02d} / 96 手", 22, TEXT, "rm")
+    label(26, 28, header_title, 23)
+    label(26, 60, header_sub, 15, MUTED)
+    label(width - 26, 30, f"{t:02d} / {N_STEPS} 手", 22, TEXT, "rm")
     d.rounded_rectangle((26*S, 75*S, (width-26)*S, 78*S), S, fill="#204152")
     if t:
-        d.rounded_rectangle((26*S, 75*S, (26+(width-52)*t/96)*S, 78*S), S, fill=MINT)
-    specs = [("V　初期反射", SKY), ("G　倍率対照", GOLD), ("W　経験後", MINT)]
-    for i, ((title, accent), state) in enumerate(zip(specs, states, strict=True)):
+        d.rounded_rectangle((26*S, 75*S, (26+(width-52)*t/N_STEPS)*S, 78*S), S, fill=MINT)
+    for i, ((title, subtitle, accent), state) in enumerate(zip(specs, states, strict=True)):
         row = state[0]
         a = row["action"]
         if a in ("", "-1"):
@@ -450,19 +486,55 @@ def render_transfer(states, source, seed, gain, bar_scale, events, end):
         else:
             action = ("上へ", "右へ", "下へ", "左へ", "摂食" if row["eaten"] else "空振り")[int(a)]
         x = GX_LEFT + i * (GW + 30)
-        draw_panel(d, x, title, f"倍率 {gain:.4f}" if i == 1 else "", accent, state, bar_scale)
+        draw_panel(d, x, title, subtitle, accent, state, bar_scale)
         label(x + GW / 2, 624, f"行動　{action}",
               18, accent if row["alive"] else DEAD, "mm")
     if t == end:
         message = "評価終了" if t == N_STEPS else "全個体が死亡　評価終了"
     elif t in events:
-        group = "・".join("VGW"[i] for i in sorted(events[t]))
+        group = "・".join(codes[i] for i in sorted(events[t]))
         message = f"{t}手目　{group} の行動が分かれた"
     else:
         message = "同じ餌配置と選択乱数で比較"
     label(width - 26, 59, message, 16, GOLD if t in events else MUTED, "rm")
     label(width / 2, 649, "黄の点は餌（1個で3）　緑は個体　青枠は視野　線は移動経路　金の輪は摂食成功", 13, MUTED, "mm")
     return img.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def render_transfer(states, source, seed, gain, bar_scale, events, end):
+    specs = [
+        ("V　初期反射", "", SKY),
+        ("G　倍率対照", f"倍率 {gain:.4f}", GOLD),
+        ("W　経験後", "", MINT),
+    ]
+    return render_triple(
+        states,
+        "実験09　14手後の重みを別の地図で試す",
+        f"元の個体 {source}　／　評価地図 {seed}　　全条件で追加学習なし",
+        specs,
+        "VGW",
+        bar_scale,
+        events,
+        end,
+    )
+
+
+def render_sharing(states, train_seed, eval_seed, weights, bar_scale, events, end):
+    specs = [
+        ("S　共有", f"14手後の重み 空 {weights[0][0]:.3f} ／ 餌上 {weights[0][1]:.3f}", SKY),
+        ("H　共有・半速", f"14手後の重み 空 {weights[1][0]:.3f} ／ 餌上 {weights[1][1]:.3f}", GOLD),
+        ("D　分離", f"14手後の重み 空 {weights[2][0]:.3f} ／ 餌上 {weights[2][1]:.3f}", MINT),
+    ]
+    return render_triple(
+        states,
+        "実験10　接近の重みを分けるとどう変わるか",
+        f"学習地図 {train_seed}　／　評価地図 {eval_seed}　　評価中は更新なし",
+        specs,
+        "SHD",
+        bar_scale,
+        events,
+        end,
+    )
 
 
 def frame_durations(n_frames):
@@ -483,11 +555,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--feedback", action="store_true", help="Replay experiment 07 A/B/C/D NPZ logs.")
     mode.add_argument("--transfer", action="store_true", help="Experiment 09 confirmation. --seed is the source seed.")
+    mode.add_argument("--sharing", action="store_true", help="Experiment 10 confirmation. --seed is the train seed.")
     mode.add_argument("--readout", action="store_true", help="Replay experiment 06 paired NPZ logs.")
     args = parser.parse_args()
 
     if args.transfer:
         pairs, eval_seed, gain, events = load_transfer(args.run_dir, args.seed)
+    elif args.sharing:
+        pairs, eval_seed, weights, events = load_sharing(args.run_dir, args.seed)
     elif args.feedback:
         pairs = load_readout(args.run_dir, args.seed, arms="ABCD")
         gain = json.loads((args.run_dir / "scale.json").read_text())["chosen"]
@@ -498,6 +573,8 @@ def main():
     for states in (pairs[:2] if args.dry_run else pairs):
         if args.transfer:
             frames.append(render_transfer(states, args.seed, eval_seed, gain, bar_scale, events, len(pairs)-1))
+        elif args.sharing:
+            frames.append(render_sharing(states, args.seed, eval_seed, weights, bar_scale, events, len(pairs)-1))
         elif args.feedback:
             frames.append(render_feedback(states, args.seed, bar_scale, gain))
         else:
@@ -509,7 +586,7 @@ def main():
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     durations = frame_durations(len(frames))
-    if args.transfer:
+    if args.transfer or args.sharing:
         durations = [220] * len(frames)
         for t in events:
             durations[t - 1] = max(durations[t - 1], 750)

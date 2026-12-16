@@ -257,3 +257,56 @@ for s in 40000 40001 40002 40026; do
   ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/transfer/confirm "/tmp/transfer-$s.gif" --transfer --seed "$s"
 done
 ```
+
+<a id="sharing"></a>
+## 実験10　接近係数の共有・半速・分離
+
+[事前計画](experiments/phase1-sharing.md)と[確認結果](RESULTS.md#sharing)。WSL2ホームのクリーンな版で行う。開発版は `9154eac`、確認版は `61a40d7`。各実行は台帳を更新する。確認版は[開発の保存集計](results/sharing/pilot/summary.json)から組数を再計算する。
+
+```bash
+git status -sb
+git log -1 --oneline
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp10_sharing.py --dry-run
+# 開発版のみ
+./scripts/run_jax.sh python scripts/exp10_sharing.py --stage pilot
+# 確認版のみ
+./scripts/run_jax.sh python scripts/exp10_sharing.py --stage confirm
+```
+
+[確認用](results/sharing/confirm/)の `inputs.npz` の `snapshot_D` は `traces.npz` の `train_D_weights[:,13,:]` に一致する。第0列は足元が空の接近、第6列は餌上の接近。SとHは両列同値。各条件の `eval_D_eaten` 等を手方向に合計し、[各組の表](results/sharing/confirm/paired.csv)と照合する。D−S、D−Hを組ごとに作り、[compare](../src/fluctlight/sharing.py)で同じ行を再抽出する。行動列の一致は `eval_D_action` 等を死亡後の−1も含め全96列で比較する。係数の図は保存集計から凡例の位置と見出しを調整して再描画した。
+
+<a id="sharing-replay"></a>
+### 実験10のリプレイ
+
+左からS（共有）、H（接近の学習率だけ半分）、D（分離）。14手後の重みを移した評価用複製の履歴を同時に再生する。足元が空のときと餌の上にいるときの接近係数を各列の上に表示し、各ペアの行動が初めて分かれる手で一時停止する。組番号は確認用CSVの0始まりの番号。先頭3組に加えて勝敗の例を事後に2組選んだ。結果の判定には全256組を使った。
+
+| 組 | 選び方 | S 共有 | H 共有・半速 | D 分離 | 最初の分岐 |
+|---:|---|---:|---:|---:|---|
+| [0](figures/sharing-14000000.gif) | 先頭 | 24 | 24 | 24 | なし |
+| [1](figures/sharing-14000001.gif) | 2番目・未摂食 | 0 | 0 | 0 | なし |
+| [2](figures/sharing-14000002.gif) | 3番目 | 9 | 9 | 9 | なし |
+| [12](figures/sharing-14000012.gif) | 3条件の摂取量が全て異なりDが最多の最初の組 | 27 | 33 | 54 | 11手目にS、33手目にHとDが分岐 |
+| [36](figures/sharing-14000036.gif) | Dが両対照を下回る最初の組 | 27 | 27 | 24 | 7手目にDが分岐 |
+
+入力は `exp10_confirm_20261216_183005`（`61a40d7`）の保存履歴。学習seedを指定する。評価seedは同じ行の `eval_seed`。最初のフレームは行動前、以後は各手の終了時点で、全員死亡または96手で終了する。リプレイにGPUは使わない。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+for s in 14000000 14000001 14000002 14000012 14000036; do
+  ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/sharing/confirm "/tmp/sharing-$s.gif" --sharing --seed "$s"
+done
+```
+
+<a id="sharing-audit"></a>
+### 査読後の再集計
+
+[確認用の保存履歴](results/sharing/confirm/traces.npz)と[初期配置](results/sharing/confirm/inputs.npz)を使う。行は `pair_index` 順で組番号は0始まり、手数は1始まり。以下の数え方は[事後の記述](RESULTS.md#sharing-review)に限る。
+
+1. 学習14手の一致は `train_D_action[:, :14]` と比較先の全14列が一致する行を取る。その行で `abs((snapshot_D[:,0]+snapshot_D[:,6])/2 - snapshot_H[:,0]) > 1e-6` を数える。接近以外の5係数の比較は各組の列1〜5で絶対差の最大を取る。評価側は全96列で行動が一致する組について `eval_*_p_eat` の最大絶対差を数える。演算はfloat64。10⁻⁶は事後集計用の線引きで、Sの回帰検査は完全一致のまま。
+2. 足元に餌がある手は `train_S_seen_here`、隣にも餌がある手はこれと `train_S_seen_adj` の論理積。先頭14列に一度も積が真にならない93行では `train_D_weights[:, :14, :6]` とSの同じ列を全手照合する。
+3. [スコアの発生元別寄与](THEORY.md#approach-sharing)は行動前の状態から求める。初手は初期状態、以後は前手の位置・身体・貯蔵・重みと既に食べた餌を除いた配置を用いる。[特徴量](../src/fluctlight/models/forager.py)とsoftmaxから餌への移動確率の和を計算し、保存された行動が隣の餌への移動なら1、それ以外なら0からこの和を引く。15手目の係数を0として、14手目から逆順に $z_t=1.5M_t+0.8z_{t+1}$ を計算する。$M_t$ は保存された `train_S_modulator`。スコアと $z_t$ の積を発生元別に合計し、初期値1.5を足した値を14手後の実測と照合する。
+4. 07の成功2手は `C_action[:, :13]` が移動で `C_eaten[:, 1:14]` が正の組。先の手の更新後の身体を食事直前の身体とし、両手の `C_modulator` から変調の和を求める。同じ地図から複数組を数え得る。
+
+**指標名の注意**　履歴の `*_probe` は身体3・貯蔵2での右移動確率。CSVの `probe_*_empty_approach` と `probe_*_occupied_eat` は身体6・貯蔵2。評価時の `trace_max` は両接近係数が同値なら共有、異なれば局面別の痕跡から求める。これらを同一定義の量として比較しない。
