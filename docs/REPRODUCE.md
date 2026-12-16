@@ -310,3 +310,75 @@ done
 4. 07の成功2手は `C_action[:, :13]` が移動で `C_eaten[:, 1:14]` が正の組。先の手の更新後の身体を食事直前の身体とし、両手の `C_modulator` から変調の和を求める。同じ地図から複数組を数え得る。
 
 **指標名の注意**　履歴の `*_probe` は身体3・貯蔵2での右移動確率。CSVの `probe_*_empty_approach` と `probe_*_occupied_eat` は身体6・貯蔵2。評価時の `trace_max` は両接近係数が同値なら共有、異なれば局面別の痕跡から求める。これらを同一定義の量として比較しない。
+
+<a id="gain"></a>
+## 実験11　初期反射と生涯更新
+
+[計画](experiments/phase1-gain.md)は `92cca34`。開発は `0ba8eb3`、確認は開発結果を加えた `bb2b2f8`。再実行には該当版のクリーンなLinux環境を使う。台帳が更新されるので、別々の作業場所で実行する。確認はコミット済みの開発入力と集計からNを決める。両方とも実行前に計画を新規の実行フォルダーへ複製する。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+git status -sb && git log -1 --oneline
+./scripts/run_jax.sh python scripts/exp11_gain.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests
+# 開発版で実行
+./scripts/run_jax.sh python scripts/exp11_gain.py --stage pilot
+# 確認版で実行
+./scripts/run_jax.sh python scripts/exp11_gain.py --stage confirm
+```
+
+**検査履歴**　最初の検査で単独と2行一括の旧診断値 `probe`（身体3）の差が最大5.96×10⁻⁸。隣の地図の影響は形状を固定して隣だけを入れ替え、単独と1行一括も全項目で完全一致を要求した。行動、身体、摂取、重み等は単独と2行一括も照合した。次の検査で07の保存履歴に対し256行分割で `delta_max` の差が最大3.58×10⁻⁷。旧実装でも再現したため、07当時の1,024行一括に揃えた。最終74検査に合格した。形状を変えたときの浮動小数のビット一致は保証しない。実験11の実行単位は最大256行。独立NumPy照合は誤差上限5×10⁻⁵、行動・生死・位置・摂取・身体・貯蔵は完全一致。
+
+<a id="gain-audit"></a>
+### 事後検算　4倍の区間下限
+
+保存された各地図の総摂取量差を餌の個数に直す。復元抽出1回分の度数分布を最小値から並べ、N回畳み込むと、N個の和の分布が得られる。各側の累積確率に初めて達する格子点を元の単位に戻す。事前の20,000回の線形補間区間も同じデータで照合する。新しい地図や行動は生成しない。
+
+```bash
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+with np.load("docs/results/gain/confirm/traces.npz") as z:
+    d = (z["L_4_eaten"] - z["F_4_eaten"]).sum(1, dtype=float)
+n = len(d)
+assert n == 1024 and (d % 3 == 0).all()
+rng = np.random.default_rng(110917)
+b = np.concatenate([d[rng.integers(0, n, (200, n))].mean(1) for _ in range(100)])
+q = [.00625, .99375]
+print((b <= 0).sum(), np.quantile(b, q, method="linear"))
+x = (d / 3).astype(int)
+offset = int(x.min())
+h = np.bincount(x - offset) / n
+p = np.array([1.])
+for _ in range(n):
+    p = np.convolve(p, h)
+assert abs(p.sum() - 1) < 1e-10
+cdf = p.cumsum()
+print(cdf[-offset*n], (np.searchsorted(cdf, q) + n*offset) * 3/n)
+PY
+```
+
+<a id="gain-replay"></a>
+### 実験11のリプレイ
+
+[確認入力](results/gain/confirm/inputs.npz)と[保存履歴](results/gain/confirm/traces.npz)を使用。地図番号は0始まり、シードは20,000,000＋番号。各倍率の先頭と、確認後に番号順で選んだ最初の勝例・敗例を示す。左が固定、右が生涯更新。両方死亡または96手で終了。初めて行動が分かれる手で一時停止する。勝敗の頻度には[全地図](results/gain/confirm/paired.csv)を使う。
+
+| 初期倍率 | 選び方 | 地図番号とGIF | 固定F | 更新L | 初分岐 |
+|---:|---|---:|---:|---:|---:|
+| 0.25 | 先頭 | [0](figures/gain-0.25-20000000.gif) | 0 | 0 | なし |
+| 0.25 | 最初の勝ち | [1](figures/gain-0.25-20000001.gif) | 0 | 6 | 10手 |
+| 0.25 | 最初の負け | [22](figures/gain-0.25-20000022.gif) | 3 | 0 | 5手 |
+| 1 | 先頭 | [0](figures/gain-1-20000000.gif) | 0 | 0 | 9手 |
+| 1 | 最初の勝ち | [9](figures/gain-1-20000009.gif) | 0 | 15 | 6手 |
+| 1 | 最初の負け | [2](figures/gain-1-20000002.gif) | 15 | 12 | 3手 |
+| 2 | 先頭 | [0](figures/gain-2-20000000.gif) | 9 | 9 | 30手 |
+| 2 | 最初の勝ち | [7](figures/gain-2-20000007.gif) | 30 | 33 | 15手 |
+| 2 | 最初の負け | [10](figures/gain-2-20000010.gif) | 57 | 42 | 67手 |
+| 4 | 先頭 | [0](figures/gain-4-20000000.gif) | 9 | 9 | 22手 |
+| 4 | 最初の勝ち | [8](figures/gain-4-20000008.gif) | 39 | 42 | 57手 |
+| 4 | 最初の負け | [1](figures/gain-4-20000001.gif) | 36 | 27 | 55手 |
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/replay_forager.py docs/results/gain/confirm /tmp/gain.gif --gain 4 --seed 20000008 --dry-run
+./scripts/run_jax.sh python scripts/replay_forager.py docs/results/gain/confirm /tmp/gain.gif --gain 4 --seed 20000008
+```
