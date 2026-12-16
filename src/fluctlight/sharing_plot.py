@@ -110,7 +110,8 @@ def plot_secondary(arms_summary: dict, stage: str, n_pairs: int, path: Path | st
         ax1.set_xticks(x, arms)
         ax1.set_ylabel("係数値（平均±SD）")
         ax1.set_title("14手後の接近係数")
-        ax1.legend(frameon=False, fontsize=9)
+        ax1.set_ylim(0, max(max(wa_m + np.asarray(wa_s)), max(wb_m + np.asarray(wb_s))) * 1.22)
+        ax1.legend(frameon=False, fontsize=9, ncol=2, loc="upper center")
 
         ea_m = [arms_summary[a]["probes"]["empty_approach"]["mean"] for a in arms]
         ee_m = [arms_summary[a]["probes"]["empty_eat"]["mean"] for a in arms]
@@ -119,7 +120,7 @@ def plot_secondary(arms_summary: dict, stage: str, n_pairs: int, path: Path | st
         ax2.set_xticks(x, arms)
         ax2.set_ylim(0.0, 1.0)
         ax2.set_ylabel("選択確率（平均）")
-        ax2.set_title("プローブ：右隣に餌のみ")
+        ax2.set_title("右隣だけに餌")
         ax2.legend(frameon=False, fontsize=9)
 
         oa_m = [arms_summary[a]["probes"]["occupied_approach"]["mean"] for a in arms]
@@ -128,7 +129,7 @@ def plot_secondary(arms_summary: dict, stage: str, n_pairs: int, path: Path | st
         ax3.bar(x + width / 2, oe_m, width, color="#D97706", label="摂食 P(EAT)")
         ax3.set_xticks(x, arms)
         ax3.set_ylim(0.0, 1.0)
-        ax3.set_title("プローブ：右隣と足元に餌")
+        ax3.set_title("右隣と足元に餌")
         ax3.legend(frameon=False, fontsize=9)
 
         for ax in (ax1, ax2, ax3):

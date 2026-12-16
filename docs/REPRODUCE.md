@@ -257,3 +257,22 @@ for s in 40000 40001 40002 40026; do
   ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/transfer/confirm "/tmp/transfer-$s.gif" --transfer --seed "$s"
 done
 ```
+
+<a id="sharing"></a>
+## 実験10　接近係数の共有・半速・分離
+
+[事前計画](experiments/phase1-sharing.md)と[確認結果](RESULTS.md#sharing)。WSL2ホームのクリーンな版で行う。開発版は `9154eac`、確認版は `61a40d7`。各実行は台帳を更新する。確認版は[開発の保存集計](results/sharing/pilot/summary.json)から組数を再計算する。
+
+```bash
+git status -sb
+git log -1 --oneline
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp10_sharing.py --dry-run
+# 開発版のみ
+./scripts/run_jax.sh python scripts/exp10_sharing.py --stage pilot
+# 確認版のみ
+./scripts/run_jax.sh python scripts/exp10_sharing.py --stage confirm
+```
+
+[確認用](results/sharing/confirm/)の `inputs.npz` の `snapshot_D` は `traces.npz` の `train_D_weights[:,13,:]` に一致する。第0列は足元が空の接近、第6列は餌上の接近。SとHは両列同値。各条件の `eval_D_eaten` 等を手方向に合計し、[各組の表](results/sharing/confirm/paired.csv)と照合する。D−S、D−Hを組ごとに作り、[compare](../src/fluctlight/sharing.py)で同じ行を再抽出する。行動列の一致は `eval_D_action` 等を死亡後の−1も含め全96列で比較する。係数の図は保存集計から凡例の位置と見出しを調整して再描画した。
