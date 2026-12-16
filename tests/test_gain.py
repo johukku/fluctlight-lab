@@ -268,9 +268,16 @@ class TestGainModelAndRegression(unittest.TestCase):
         self.assertEqual(foods.shape, (1024, 16, 16))
         self.assertEqual(noises.shape, (1024, 96, 5))
 
-        res_f1 = exp11_gain.run_gain_batched(foods, noises, gain=1.0, learn=False, weight_clip=16.0)
-        res_f4 = exp11_gain.run_gain_batched(foods, noises, gain=4.0, learn=False, weight_clip=16.0)
-        res_l1 = exp11_gain.run_gain_batched(foods, noises, gain=1.0, learn=True, weight_clip=16.0)
+        # Match the archived 07 vmap shape. Even the original code can change
+        # float32 reductions when XLA compiles a different leading dimension.
+        def replay(gain, learn):
+            return exp11_gain.run_gain_batched(
+                foods, noises, gain=gain, learn=learn, weight_clip=16.0, chunk_size=1024
+            )
+
+        res_f1 = replay(1.0, False)
+        res_f4 = replay(4.0, False)
+        res_l1 = replay(1.0, True)
 
         with np.load(traces_path) as tr:
             self.assertEqual(int(np.asarray(tr["C_clipped"], dtype=np.int64).sum()), 0)
