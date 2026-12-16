@@ -17,3 +17,4 @@ exp08_pilot_20261214_000551,2026-12-14T00:05:51+09:00,06ae0ea,exp08_observer_jax
 exp08_confirm_20261214_000638,2026-12-14T00:06:38+09:00,0ccb2f8,exp08_observer_jax,ok,51000-51255(n=256),float32,True,298.25,6.9408,host_peak_rss_mib=1779.39;summary=runs/exp08_confirm_20261214_000638/summary.json
 exp09_pilot_20261214_221241,2026-12-14T22:12:41+09:00,79fbd23,exp09_transfer_jax,ok,"9000000+8*i+j (pilot,K=8)",float32,True,128.02,7.1083,host_peak_rss_mib=1056.59;summary=runs/exp09_pilot_20261214_221241/summary.json
 exp09_confirm_20261214_221400,2026-12-14T22:14:00+09:00,a3a12f7,exp09_transfer_jax,ok,"9100000+8*i+j (confirm,K=1)",float32,True,128.02,7.6308,host_peak_rss_mib=1048.22;summary=runs/exp09_confirm_20261214_221400/summary.json
+exp10_pilot_20261216_182923,2026-12-16T18:29:23+09:00,9154eac,exp10_sharing_jax,ok,train=12000000+i;eval=13000000+i (pilot;N=128),float32,True,128.0,9.9253,host_peak_rss_mib=1055.49;summary=runs/exp10_pilot_20261216_182923/summary.json
