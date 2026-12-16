@@ -4,6 +4,20 @@
 
 旧 Stage 0 では、学習する脳と、連続的な身体の候補を別々に試しました。2026年12月11日の再検証で、初回に一つの現象として扱っていたものを切り分けました。新しい研究計画の初回実験は [03　Phase 0](#phase0) です。
 
+<a id="phase1-index"></a>
+## Phase 1　実験09〜12の統合記録
+
+2026年12月17日、実験09〜12をマージコミットで main に統合。確認実行の版は各PRの最終版と異なる。[実行台帳](../runs/registry.csv)には開発・確認・中断を分けて記録している。
+
+| 実験と結果 | 確認実行 | 実行版 | 履歴 | 再現 |
+|---|---|---|---|---|
+| [09　重みの移植](#transfer) | `exp09_confirm_20261214_221400` | `a3a12f7` | [#13](https://github.com/johukku/fluctlight-lab/pull/13) | [手順](REPRODUCE.md#transfer) |
+| [10　接近係数の共有](#sharing) | `exp10_confirm_20261216_183005` | `61a40d7` | [#14](https://github.com/johukku/fluctlight-lab/pull/14) | [手順](REPRODUCE.md#sharing) |
+| [11　初期反射の倍率](#gain) | `exp11_confirm_20261216_234231` | `bb2b2f8` | [#15](https://github.com/johukku/fluctlight-lab/pull/15) | [手順](REPRODUCE.md#gain) |
+| [12　栄養対応の転移](#nutrient) | `exp12_confirm_20261217_005531` | `560b270` | [#16](https://github.com/johukku/fluctlight-lab/pull/16) | [手順](REPRODUCE.md#nutrient) |
+
+[09](#transfer-review)・[10](#sharing-review)・[11](#gain-review)には独立査読後の検算を収録。12は[確認中断](results/nutrient/interrupted/summary.json)後に同じ1,856組で再開し、主比較を一度だけ集計した。実験12の独立査読は未実施。
+
 ## 01　T字迷路で、なぜ古い選択を繰り返すのか
 
 **以前の予想を次の試行へ引き継ぐと、当たりが変わった直後の成績が落ちました。** 観測モデルの学習だけを止めても、この遅れは残りました。
@@ -658,4 +672,4 @@ Dotsの443対260とCarbonの453対262は母数が違う。足元に餌がある8
 
 旧 Stage 0 の二つの集計JSONは対応する実行の `summary.json` から出力先のローカルパスだけを除いたものです。台帳に残る `uncommitted` と `-dirty` の実行は、上の結論には使っていません。
 
-これらの実験から、共感や自己変更が進化するかはまだ分かりません。[次の課題](ROADMAP.md) は、満腹時の偶然の移動と、学習できる対象を選ぶ探索を区別することです。
+これらの実験から、共感や自己変更が進化するかはまだ分かりません。栄養対応の転移は確認しましたが、途中で対応が変わった場合の再適応や好奇心による探索は未検証です。[次の実験は未決定です](ROADMAP.md#phase1-status)。

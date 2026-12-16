@@ -8,6 +8,8 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
+**Phase 1 · 2026年12月17日**　実験12までを main に統合しました。[実験09〜12の結果・PR・再現手順](docs/RESULTS.md#phase1-index) · [次の判断と保留事項](docs/ROADMAP.md#phase1-status)
+
 ## 現在地　栄養のある餌を、別の地図でも選べるか
 
 [実験12](docs/RESULTS.md#nutrient)では、AとBのうち片方だけに栄養があります。個体が14手を経験したところで、行動を決める重みだけを新しい地図に移しました。新しい地図ではそれ以上重みを変えません。

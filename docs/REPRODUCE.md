@@ -4,6 +4,8 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
+[実験09〜12の確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+
 ## 1　環境を用意する
 
 検証環境は WSL2 の Ubuntu 24.04、GeForce RTX 3060 Ti（8 GB）です。Git、GPU が見える Linux 環境、Python 3.11 または 3.12、`$HOME/.local/bin/uv` にある uv を前提にします。既存のチェックアウトがあれば、リポジトリのルートで始めてください。
