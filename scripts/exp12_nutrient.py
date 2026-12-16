@@ -23,6 +23,7 @@ from fluctlight.nutrient_stats import (
 
 PLAN = ROOT / "docs/experiments/phase1-nutrient.md"
 PILOT = ROOT / "docs/results/nutrient/pilot"
+INTERRUPTED = ROOT / "docs/results/nutrient/interrupted"
 
 
 @partial(jax.jit, static_argnums=(2, 3))
@@ -32,14 +33,25 @@ def batch(labels, noise, nutrient, arm, weights):
     )
 
 
-def run_cell(arrays, prefix, nutrient, arm, weights=None):
+def batch_slices(n):
+    """Avoid an isolated 64-row tail without padding or changing any row."""
+    start = 0
+    while start < n:
+        size = 192 if n - start == 320 else min(n-start, 256)
+        yield slice(start, start+size)
+        start += size
+
+
+def run_cell(arrays, prefix, nutrient, arm, weights=None, *, saved=None):
     labels, noise = arrays[prefix+"_labels"], arrays[prefix+"_noise"]
-    chunks = []
-    for start in range(0, len(labels), 256):
-        sl = slice(start, start+256)
-        w = weights[sl] if weights is not None else None
-        chunks.append(jax.device_get(batch(labels[sl], noise[sl], nutrient, arm, w)))
-    res = {k: np.concatenate([c[k] for c in chunks]) for k in chunks[0]}
+    if saved is None:
+        chunks = []
+        for sl in batch_slices(len(labels)):
+            w = weights[sl] if weights is not None else None
+            chunks.append(jax.device_get(batch(labels[sl], noise[sl], nutrient, arm, w)))
+        res = {k: np.concatenate([c[k] for c in chunks]) for k in chunks[0]}
+    else:
+        res = saved
     require(all(np.isfinite(v).all() for v in res.values()) and np.all(res["finite"]),
             "nonfinite "+prefix)
     require(np.max(res["trace_max"]) <= 5.001, "trace bound")
@@ -93,6 +105,12 @@ def experiment(out, report):
     steps = 2 if dry else 96
     snap = 1 if dry else 13
     arrays = inputs(stage, n, steps)
+    resume = "resumed_from" in report
+    if resume:
+        with np.load(INTERRUPTED / "inputs.npz") as archive:
+            for k, v in arrays.items():
+                require(np.array_equal(v, archive[k]), "resumed input mismatch "+k)
+            arrays = dict(archive)
     if stage == "confirm":
         with np.load(PILOT / "inputs.npz") as old:
             unique(arrays, old)
@@ -108,9 +126,21 @@ def experiment(out, report):
     starts = {}
     for arm in ARMS:
         traces, snapshots = {}, {}
+        archive = {}
+        if resume and arm in ("F", "S"):
+            with np.load(INTERRUPTED / f"traces_{arm}.npz") as z:
+                archive = dict(z)
+
+        def saved_cell(prefix):
+            if not archive:
+                return None
+            result = {k.removeprefix(prefix): v for k, v in archive.items() if k.startswith(prefix)}
+            require(result, "missing saved cell "+prefix)
+            return result
+
         for train_id, x in enumerate("AB", 1):
             key = f"train_{arm}_{x}"
-            res, err = run_cell(arrays, "train", train_id, arm)
+            res, err = run_cell(arrays, "train", train_id, arm, saved=saved_cell(f"train_{x}_"))
             report["max_error"] = max(err, report["max_error"])
             require(np.all(res["alive"][:, snap]), "early death")
             for field in ("action", "p_eat", "here", "consumed"):
@@ -127,7 +157,8 @@ def experiment(out, report):
         for x in "AB":
             for eval_id, y in enumerate("AB", 1):
                 key = f"eval_{arm}_{x}{y}"
-                res, err = run_cell(arrays, "eval", eval_id, arm, snapshots[x])
+                res, err = run_cell(arrays, "eval", eval_id, arm, snapshots[x],
+                                    saved=saved_cell(f"eval_{x}{y}_"))
                 report["max_error"] = max(err, report["max_error"])
                 if not dry:
                     if arm == "F" and x == "B":
@@ -170,8 +201,9 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--stage", choices=("pilot", "confirm"))
+    mode.add_argument("--resume", action="store_true", help="Continue the archived confirmation using saved F and S")
     args = parser.parse_args()
-    stage = "dry" if args.dry_run else args.stage
+    stage = "dry" if args.dry_run else ("confirm" if args.resume else args.stage)
     jax.config.update("jax_default_matmul_precision", "highest")
     jax.config.update("jax_enable_x64", False)
     device = jax.devices()[0]
@@ -201,6 +233,14 @@ def main():
     print(eid, sha, flush=True)
     try:
         report["n"] = stage_design(stage, report)
+        if args.resume:
+            previous = json.loads((INTERRUPTED / "summary.json").read_text())
+            require(previous["stage"] == "confirm" and previous["status"] == "failed"
+                    and previous["n"] == report["n"] and previous["design"] == report["design"]
+                    and previous["seed_bases"] == list(report["seed_bases"])
+                    and "primary" not in previous, "not an unfinished confirmation")
+            report.update(resumed_from=previous["exp_id"], reuse=["F", "S"],
+                          batch_rows=[s.stop-s.start for s in batch_slices(report["n"])])
         (out / "prediction.md").write_text(PLAN.read_text() + "\n---\n\n実行前の設定\n\n```json\n"
             + json.dumps({k:v for k,v in report.items() if k != "status"}, indent=2) + "\n```\n")
         experiment(out, report)
