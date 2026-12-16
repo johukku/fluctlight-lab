@@ -14,6 +14,8 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 **別の地図でより多く食べられるかは保留です。** 分離型の平均摂取量は従来型より0.60、接近の学習率を半分にした共有型より0.83多く、どちらの97.5%区間もゼロを含みました。256組中170組で3条件の行動列が最後まで同じでした。[事前計画](docs/experiments/phase1-sharing.md) · [比較図](docs/results/sharing/confirm/intake.png) · [各組の記録](docs/results/sharing/confirm/paired.csv)
 
+**査読後の補足**　[事前計画](docs/experiments/phase1-sharing.md)で「同じ履歴」と書いた条件を明確にしました。同じ行動を選んでも、選ぶ前の確率が違えば重みの更新量は変わります。分離型と半速型が学習の最初の14手で同じ行動を選んだ246組のうち、231組で[分離型の2係数の平均と半速型の係数に差](docs/RESULTS.md#sharing-review)がありました。実験10の主判定は変わりません。
+
 ![実験10の評価用256組の勝敗と摂取量差](docs/results/sharing/confirm/intake.png)
 
 **3条件のリプレイ**　左から共有、共有・半速、分離です。先頭3組は[組0](docs/figures/sharing-14000000.gif)・[組1](docs/figures/sharing-14000001.gif)・[組2](docs/figures/sharing-14000002.gif)で、いずれも最後まで同じ行動を選びました。違いの見える勝例と敗例を事後に1組ずつ選びました。[全5例の選び方と再生手順](docs/REPRODUCE.md#sharing-replay)
