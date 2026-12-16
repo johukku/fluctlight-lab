@@ -1,0 +1,898 @@
+{
+  "stage": "pilot",
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "seed_bases": [
+    23000000,
+    24000000
+  ],
+  "bootstrap_seed": 120917,
+  "draws": 20000,
+  "god_experiment": false,
+  "status": "ok",
+  "exp_id": "exp12_pilot_20261217_005234",
+  "git_commit": "ec1316e0a73664b18ade045e45a82ed26212b0d9",
+  "timestamp": "2026-12-17T00:52:34+09:00",
+  "steps": 96,
+  "snapshot_step": 14,
+  "n": 128,
+  "cells": {
+    "train_F_A": {
+      "intake": {
+        "n": 128,
+        "mean": 9.2578125,
+        "sd": 9.788508523476558,
+        "median": 6.0,
+        "positive": 105,
+        "tied": 23,
+        "negative": 0
+      },
+      "survived": 1,
+      "no_nutrition": 23,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.25,
+        "sd": 1.678957306722025,
+        "median": 3.0,
+        "positive": 126,
+        "tied": 2,
+        "negative": 0
+      },
+      "clips": 0,
+      "checkpoints": {
+        "14": {
+          "n": 128,
+          "mean": 4.40625,
+          "sd": 3.1483966673218213,
+          "median": 3.0,
+          "positive": 103,
+          "tied": 25,
+          "negative": 0
+        },
+        "32": {
+          "n": 128,
+          "mean": 7.2890625,
+          "sd": 5.579987220584807,
+          "median": 6.0,
+          "positive": 105,
+          "tied": 23,
+          "negative": 0
+        },
+        "64": {
+          "n": 128,
+          "mean": 8.953125,
+          "sd": 8.820930169495623,
+          "median": 6.0,
+          "positive": 105,
+          "tied": 23,
+          "negative": 0
+        },
+        "96": {
+          "n": 128,
+          "mean": 9.2578125,
+          "sd": 9.788508523476558,
+          "median": 6.0,
+          "positive": 105,
+          "tied": 23,
+          "negative": 0
+        }
+      }
+    },
+    "train_F_B": {
+      "intake": {
+        "n": 128,
+        "mean": 9.6328125,
+        "sd": 8.810222314130867,
+        "median": 6.0,
+        "positive": 110,
+        "tied": 18,
+        "negative": 0
+      },
+      "survived": 1,
+      "no_nutrition": 18,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.109375,
+        "sd": 1.789005684334926,
+        "median": 3.0,
+        "positive": 125,
+        "tied": 3,
+        "negative": 0
+      },
+      "clips": 0,
+      "checkpoints": {
+        "14": {
+          "n": 128,
+          "mean": 4.546875,
+          "sd": 3.0114201923350303,
+          "median": 3.0,
+          "positive": 109,
+          "tied": 19,
+          "negative": 0
+        },
+        "32": {
+          "n": 128,
+          "mean": 8.1328125,
+          "sd": 5.978137457488739,
+          "median": 6.0,
+          "positive": 110,
+          "tied": 18,
+          "negative": 0
+        },
+        "64": {
+          "n": 128,
+          "mean": 9.4453125,
+          "sd": 8.119005208205383,
+          "median": 6.0,
+          "positive": 110,
+          "tied": 18,
+          "negative": 0
+        },
+        "96": {
+          "n": 128,
+          "mean": 9.6328125,
+          "sd": 8.810222314130867,
+          "median": 6.0,
+          "positive": 110,
+          "tied": 18,
+          "negative": 0
+        }
+      }
+    },
+    "eval_F_AA": {
+      "intake": {
+        "n": 128,
+        "mean": 10.03125,
+        "sd": 9.696933113671745,
+        "median": 6.0,
+        "positive": 111,
+        "tied": 17,
+        "negative": 0
+      },
+      "survived": 2,
+      "no_nutrition": 17,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.1171875,
+        "sd": 1.7730310972043168,
+        "median": 3.0,
+        "positive": 125,
+        "tied": 3,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_F_AB": {
+      "intake": {
+        "n": 128,
+        "mean": 9.515625,
+        "sd": 9.044060455766484,
+        "median": 6.0,
+        "positive": 109,
+        "tied": 19,
+        "negative": 0
+      },
+      "survived": 0,
+      "no_nutrition": 19,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.21875,
+        "sd": 1.8052308073253502,
+        "median": 3.0,
+        "positive": 125,
+        "tied": 3,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_F_BA": {
+      "intake": {
+        "n": 128,
+        "mean": 10.03125,
+        "sd": 9.696933113671745,
+        "median": 6.0,
+        "positive": 111,
+        "tied": 17,
+        "negative": 0
+      },
+      "survived": 2,
+      "no_nutrition": 17,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.1171875,
+        "sd": 1.7730310972043168,
+        "median": 3.0,
+        "positive": 125,
+        "tied": 3,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_F_BB": {
+      "intake": {
+        "n": 128,
+        "mean": 9.515625,
+        "sd": 9.044060455766484,
+        "median": 6.0,
+        "positive": 109,
+        "tied": 19,
+        "negative": 0
+      },
+      "survived": 0,
+      "no_nutrition": 19,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.21875,
+        "sd": 1.8052308073253502,
+        "median": 3.0,
+        "positive": 125,
+        "tied": 3,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "train_S_A": {
+      "intake": {
+        "n": 128,
+        "mean": 11.6484375,
+        "sd": 11.650142673419223,
+        "median": 9.0,
+        "positive": 106,
+        "tied": 22,
+        "negative": 0
+      },
+      "survived": 2,
+      "no_nutrition": 22,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.7421875,
+        "sd": 2.066783014145185,
+        "median": 3.0,
+        "positive": 128,
+        "tied": 0,
+        "negative": 0
+      },
+      "clips": 0,
+      "checkpoints": {
+        "14": {
+          "n": 128,
+          "mean": 4.78125,
+          "sd": 3.3342354422343914,
+          "median": 6.0,
+          "positive": 104,
+          "tied": 24,
+          "negative": 0
+        },
+        "32": {
+          "n": 128,
+          "mean": 8.4375,
+          "sd": 6.262939361738935,
+          "median": 9.0,
+          "positive": 106,
+          "tied": 22,
+          "negative": 0
+        },
+        "64": {
+          "n": 128,
+          "mean": 11.2734375,
+          "sd": 10.586512622571894,
+          "median": 9.0,
+          "positive": 106,
+          "tied": 22,
+          "negative": 0
+        },
+        "96": {
+          "n": 128,
+          "mean": 11.6484375,
+          "sd": 11.650142673419223,
+          "median": 9.0,
+          "positive": 106,
+          "tied": 22,
+          "negative": 0
+        }
+      }
+    },
+    "train_S_B": {
+      "intake": {
+        "n": 128,
+        "mean": 10.21875,
+        "sd": 10.790005217720017,
+        "median": 6.0,
+        "positive": 107,
+        "tied": 21,
+        "negative": 0
+      },
+      "survived": 1,
+      "no_nutrition": 21,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.3828125,
+        "sd": 1.8702860691121455,
+        "median": 3.0,
+        "positive": 127,
+        "tied": 1,
+        "negative": 0
+      },
+      "clips": 0,
+      "checkpoints": {
+        "14": {
+          "n": 128,
+          "mean": 4.4765625,
+          "sd": 3.1721346888573265,
+          "median": 3.0,
+          "positive": 106,
+          "tied": 22,
+          "negative": 0
+        },
+        "32": {
+          "n": 128,
+          "mean": 7.828125,
+          "sd": 6.165830882568946,
+          "median": 6.0,
+          "positive": 107,
+          "tied": 21,
+          "negative": 0
+        },
+        "64": {
+          "n": 128,
+          "mean": 9.9140625,
+          "sd": 9.835679340571813,
+          "median": 6.0,
+          "positive": 107,
+          "tied": 21,
+          "negative": 0
+        },
+        "96": {
+          "n": 128,
+          "mean": 10.21875,
+          "sd": 10.790005217720017,
+          "median": 6.0,
+          "positive": 107,
+          "tied": 21,
+          "negative": 0
+        }
+      }
+    },
+    "eval_S_AA": {
+      "intake": {
+        "n": 128,
+        "mean": 10.3359375,
+        "sd": 8.037586255522278,
+        "median": 9.0,
+        "positive": 112,
+        "tied": 16,
+        "negative": 0
+      },
+      "survived": 0,
+      "no_nutrition": 16,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.5859375,
+        "sd": 1.8251408909050126,
+        "median": 3.0,
+        "positive": 127,
+        "tied": 1,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_S_AB": {
+      "intake": {
+        "n": 128,
+        "mean": 11.765625,
+        "sd": 11.285475562040677,
+        "median": 9.0,
+        "positive": 112,
+        "tied": 16,
+        "negative": 0
+      },
+      "survived": 2,
+      "no_nutrition": 16,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.765625,
+        "sd": 1.8802092989542456,
+        "median": 4.0,
+        "positive": 125,
+        "tied": 3,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_S_BA": {
+      "intake": {
+        "n": 128,
+        "mean": 10.21875,
+        "sd": 8.596774253116985,
+        "median": 9.0,
+        "positive": 115,
+        "tied": 13,
+        "negative": 0
+      },
+      "survived": 0,
+      "no_nutrition": 13,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.265625,
+        "sd": 1.524004128169332,
+        "median": 3.0,
+        "positive": 126,
+        "tied": 2,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_S_BB": {
+      "intake": {
+        "n": 128,
+        "mean": 9.9140625,
+        "sd": 9.024051278465674,
+        "median": 7.5,
+        "positive": 111,
+        "tied": 17,
+        "negative": 0
+      },
+      "survived": 1,
+      "no_nutrition": 17,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.453125,
+        "sd": 1.7200044634624378,
+        "median": 3.0,
+        "positive": 127,
+        "tied": 1,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "train_D_A": {
+      "intake": {
+        "n": 128,
+        "mean": 13.9453125,
+        "sd": 13.763645251539877,
+        "median": 9.0,
+        "positive": 112,
+        "tied": 16,
+        "negative": 0
+      },
+      "survived": 6,
+      "no_nutrition": 16,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.2421875,
+        "sd": 1.705692616842087,
+        "median": 3.0,
+        "positive": 128,
+        "tied": 0,
+        "negative": 0
+      },
+      "clips": 0,
+      "checkpoints": {
+        "14": {
+          "n": 128,
+          "mean": 5.0859375,
+          "sd": 3.272474908621769,
+          "median": 6.0,
+          "positive": 108,
+          "tied": 20,
+          "negative": 0
+        },
+        "32": {
+          "n": 128,
+          "mean": 9.46875,
+          "sd": 6.23671817090584,
+          "median": 9.0,
+          "positive": 112,
+          "tied": 16,
+          "negative": 0
+        },
+        "64": {
+          "n": 128,
+          "mean": 12.8203125,
+          "sd": 11.09616773864977,
+          "median": 9.0,
+          "positive": 112,
+          "tied": 16,
+          "negative": 0
+        },
+        "96": {
+          "n": 128,
+          "mean": 13.9453125,
+          "sd": 13.763645251539877,
+          "median": 9.0,
+          "positive": 112,
+          "tied": 16,
+          "negative": 0
+        }
+      }
+    },
+    "train_D_B": {
+      "intake": {
+        "n": 128,
+        "mean": 12.0234375,
+        "sd": 12.483352595659511,
+        "median": 7.5,
+        "positive": 112,
+        "tied": 16,
+        "negative": 0
+      },
+      "survived": 4,
+      "no_nutrition": 16,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.1796875,
+        "sd": 1.8333463820819331,
+        "median": 3.0,
+        "positive": 127,
+        "tied": 1,
+        "negative": 0
+      },
+      "clips": 0,
+      "checkpoints": {
+        "14": {
+          "n": 128,
+          "mean": 4.828125,
+          "sd": 3.132530297218548,
+          "median": 3.0,
+          "positive": 111,
+          "tied": 17,
+          "negative": 0
+        },
+        "32": {
+          "n": 128,
+          "mean": 8.6953125,
+          "sd": 6.342654743316349,
+          "median": 7.5,
+          "positive": 112,
+          "tied": 16,
+          "negative": 0
+        },
+        "64": {
+          "n": 128,
+          "mean": 11.4375,
+          "sd": 10.909614339625854,
+          "median": 7.5,
+          "positive": 112,
+          "tied": 16,
+          "negative": 0
+        },
+        "96": {
+          "n": 128,
+          "mean": 12.0234375,
+          "sd": 12.483352595659511,
+          "median": 7.5,
+          "positive": 112,
+          "tied": 16,
+          "negative": 0
+        }
+      }
+    },
+    "eval_D_AA": {
+      "intake": {
+        "n": 128,
+        "mean": 13.2421875,
+        "sd": 10.395900232007724,
+        "median": 12.0,
+        "positive": 118,
+        "tied": 10,
+        "negative": 0
+      },
+      "survived": 1,
+      "no_nutrition": 10,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.484375,
+        "sd": 1.9072360138688722,
+        "median": 3.0,
+        "positive": 124,
+        "tied": 4,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_D_AB": {
+      "intake": {
+        "n": 128,
+        "mean": 8.578125,
+        "sd": 9.529572186776914,
+        "median": 6.0,
+        "positive": 95,
+        "tied": 33,
+        "negative": 0
+      },
+      "survived": 1,
+      "no_nutrition": 33,
+      "no_consumption": 1,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.5234375,
+        "sd": 1.7159044985171803,
+        "median": 3.0,
+        "positive": 126,
+        "tied": 2,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_D_BA": {
+      "intake": {
+        "n": 128,
+        "mean": 8.4140625,
+        "sd": 7.7251275694688,
+        "median": 6.0,
+        "positive": 105,
+        "tied": 23,
+        "negative": 0
+      },
+      "survived": 0,
+      "no_nutrition": 23,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.3984375,
+        "sd": 1.6521989344197139,
+        "median": 3.0,
+        "positive": 127,
+        "tied": 1,
+        "negative": 0
+      },
+      "clips": 0
+    },
+    "eval_D_BB": {
+      "intake": {
+        "n": 128,
+        "mean": 13.0078125,
+        "sd": 11.358507230959006,
+        "median": 10.5,
+        "positive": 116,
+        "tied": 12,
+        "negative": 0
+      },
+      "survived": 2,
+      "no_nutrition": 12,
+      "no_consumption": 0,
+      "zero_food": {
+        "n": 128,
+        "mean": 3.5,
+        "sd": 1.9237430705722642,
+        "median": 3.0,
+        "positive": 127,
+        "tied": 1,
+        "negative": 0
+      },
+      "clips": 0
+    }
+  },
+  "max_error": 1.1920928955078125e-06,
+  "primary": {
+    "D_match": {
+      "n": 128,
+      "mean": 4.62890625,
+      "sd": 7.219627145298155,
+      "median": 4.5,
+      "positive": 89,
+      "tied": 22,
+      "negative": 17,
+      "ci": [
+        3.234375,
+        6.05859375
+      ],
+      "convolution": [
+        3.2109375,
+        6.0703125
+      ],
+      "degenerate": false,
+      "direction_met": true,
+      "verdict": "positive"
+    },
+    "D_minus_S_match": {
+      "n": 128,
+      "mean": 5.49609375,
+      "sd": 9.42552575733393,
+      "median": 4.5,
+      "positive": 81,
+      "tied": 22,
+      "negative": 25,
+      "ci": [
+        3.71484375,
+        7.41796875
+      ],
+      "convolution": [
+        3.6796875,
+        7.39453125
+      ],
+      "degenerate": false,
+      "direction_met": true,
+      "verdict": "positive"
+    }
+  },
+  "secondary": {
+    "F_match": {
+      "n": 128,
+      "mean": 0.0,
+      "sd": 0.0,
+      "median": 0.0,
+      "positive": 0,
+      "tied": 128,
+      "negative": 0
+    },
+    "F_same": {
+      "n": 128,
+      "mean": 9.7734375,
+      "sd": 5.8352915488971,
+      "median": 9.0,
+      "positive": 127,
+      "tied": 1,
+      "negative": 0
+    },
+    "F_opposite": {
+      "n": 128,
+      "mean": 9.7734375,
+      "sd": 5.8352915488971,
+      "median": 9.0,
+      "positive": 127,
+      "tied": 1,
+      "negative": 0
+    },
+    "F_life": {
+      "n": 128,
+      "mean": 9.4453125,
+      "sd": 5.7415581217431155,
+      "median": 7.5,
+      "positive": 127,
+      "tied": 1,
+      "negative": 0
+    },
+    "S_match": {
+      "n": 128,
+      "mean": -0.8671875,
+      "sd": 6.3989677978524595,
+      "median": 0.0,
+      "positive": 51,
+      "tied": 28,
+      "negative": 49
+    },
+    "S_same": {
+      "n": 128,
+      "mean": 10.125,
+      "sd": 5.168804062166689,
+      "median": 9.0,
+      "positive": 128,
+      "tied": 0,
+      "negative": 0
+    },
+    "S_opposite": {
+      "n": 128,
+      "mean": 10.9921875,
+      "sd": 6.3698305812523985,
+      "median": 10.5,
+      "positive": 127,
+      "tied": 1,
+      "negative": 0
+    },
+    "S_life": {
+      "n": 128,
+      "mean": 10.93359375,
+      "sd": 6.954965114159325,
+      "median": 9.75,
+      "positive": 128,
+      "tied": 0,
+      "negative": 0
+    },
+    "move_preference": {
+      "n": 128,
+      "mean": 0.23024873749818653,
+      "sd": 0.19511334052410134,
+      "median": 0.21463266015052795,
+      "positive": 111,
+      "tied": 0,
+      "negative": 17
+    },
+    "eat_preference": {
+      "n": 128,
+      "mean": 0.17218463029712439,
+      "sd": 0.16009527296245282,
+      "median": 0.18526285886764526,
+      "positive": 110,
+      "tied": 0,
+      "negative": 18
+    },
+    "D_match": {
+      "n": 128,
+      "mean": 4.62890625,
+      "sd": 7.219627145298155,
+      "median": 4.5,
+      "positive": 89,
+      "tied": 22,
+      "negative": 17
+    },
+    "D_same": {
+      "n": 128,
+      "mean": 13.125,
+      "sd": 6.679089475405495,
+      "median": 12.0,
+      "positive": 128,
+      "tied": 0,
+      "negative": 0
+    },
+    "D_opposite": {
+      "n": 128,
+      "mean": 8.49609375,
+      "sd": 5.190275618790947,
+      "median": 7.5,
+      "positive": 127,
+      "tied": 1,
+      "negative": 0
+    },
+    "D_life": {
+      "n": 128,
+      "mean": 12.984375,
+      "sd": 8.698569323039079,
+      "median": 10.5,
+      "positive": 128,
+      "tied": 0,
+      "negative": 0
+    },
+    "D_minus_S_match": {
+      "n": 128,
+      "mean": 5.49609375,
+      "sd": 9.42552575733393,
+      "median": 4.5,
+      "positive": 81,
+      "tied": 22,
+      "negative": 25
+    },
+    "life_D_minus_S": {
+      "n": 128,
+      "mean": 2.05078125,
+      "sd": 7.391429342914617,
+      "median": 0.0,
+      "positive": 58,
+      "tied": 40,
+      "negative": 30
+    },
+    "life_D_minus_F": {
+      "n": 128,
+      "mean": 3.5390625,
+      "sd": 8.067288222919368,
+      "median": 1.5,
+      "positive": 74,
+      "tied": 28,
+      "negative": 26
+    }
+  },
+  "design": {
+    "sds": [
+      7.219627145298155,
+      9.42552575733393
+    ],
+    "raw_n": 1856,
+    "n": 1856,
+    "halfwidths": [
+      0.37705812307266495,
+      0.49226517928255414
+    ],
+    "precision_shortfall": false
+  },
+  "duration_sec": 8.9169,
+  "peak_vram_mib": 128.0,
+  "peak_rss_mib": 907.97
+}

@@ -4,6 +4,8 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
+[実験09〜12の確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+
 ## 1　環境を用意する
 
 検証環境は WSL2 の Ubuntu 24.04、GeForce RTX 3060 Ti（8 GB）です。Git、GPU が見える Linux 環境、Python 3.11 または 3.12、`$HOME/.local/bin/uv` にある uv を前提にします。既存のチェックアウトがあれば、リポジトリのルートで始めてください。
@@ -381,4 +383,76 @@ PY
 export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/gain/confirm /tmp/gain.gif --gain 4 --seed 20000008 --dry-run
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/gain/confirm /tmp/gain.gif --gain 4 --seed 20000008
+```
+
+<a id="nutrient"></a>
+## 実験12　2種餌の栄養対応を別地図で試す
+
+[事前計画](experiments/phase1-nutrient.md)は `3cbb96e`。次のコミットで11の処理速度の換算を毎秒69,431手に訂正した。仮説・シード・判定式は同じ。Linuxホーム配下のクリーンな実行版で行う。開発は `ec1316e`、確認の再開は中断時の保存履歴を含む `560b270`。台帳が変わるため各版の作業場所を分ける。確認版は保存済みの開発入力と対応差CSVが必要。判定設定は実行前に `runs/<exp_id>/prediction.md` に記録する。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+git status -sb && git log -1 --oneline
+./scripts/run_jax.sh python scripts/exp12_nutrient.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests
+# 開発版で実行
+./scripts/run_jax.sh python scripts/exp12_nutrient.py --stage pilot
+# 保存済みの入力とF・Sで同じ確認を再現
+./scripts/run_jax.sh python scripts/exp12_nutrient.py --resume
+```
+
+[条件と実行](../scripts/exp12_nutrient.py) · [行動と更新](../src/fluctlight/models/nutrient.py) · [独立参照](../src/fluctlight/nutrient_reference.py) · [統計](../src/fluctlight/nutrient_stats.py)
+
+`inputs.npz` には `train_` と `eval_` それぞれのseed、labels（0空、1=A、2=B）、noiseを保存する。`traces_D.npz` 等の `train_A_weights[:,13]` はAに栄養があった訓練の14手直後。`eval_AB_eaten` はその重みをBに栄養がある評価へ渡した経路の各手の栄養摂取量。`consumed` は消えたラベル、`here` は行動前の足元。評価の重みは一定で、基準値・痕跡は初期化して診断用に追跡する。各組、各条件で2訓練・4評価を実行する。
+
+最初の確認（`62e369f`、`--stage confirm`）は主比較算出前に初手確率の照合で中断した。[再開記録](experiments/phase1-nutrient-resume.md)のとおり、`--resume` は同じ入力のF・Sを保存履歴から再検査し、Dの訓練から続ける。全型を再計算するオプション `--stage confirm` は現行版で全型のバッチ境界が変わるので、浮動小数のビット一致は保証しない。
+
+### 保存履歴から2つの主比較を検算する
+
+```bash
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+
+p = Path("docs/results/nutrient/confirm")
+c = {}
+for arm in "FSD":
+    with np.load(p / f"traces_{arm}.npz") as z:
+        aa, ab, ba, bb = [z[f"eval_{k}_eaten"].sum(1, dtype=float)
+                          for k in ("AA", "AB", "BA", "BB")]
+    c[arm] = (aa - ba + bb - ab) / 2
+assert (c["F"] == 0).all()
+x = np.column_stack([c["D"], c["D"] - c["S"]])
+n = len(x)
+rng = np.random.default_rng(120917)
+b = np.vstack([x[rng.integers(0, n, (125, n))].mean(1) for _ in range(160)])
+print(x.mean(0), x.std(0, ddof=1), np.median(x, 0))
+print((x>0).sum(0), (x==0).sum(0), (x<0).sum(0))
+print(np.quantile(b, [.0125, .9875], axis=0, method="linear"))
+for v in x.T:
+    k = (v / 1.5).astype(int)
+    assert (k*1.5 == v).all()
+    offset = k.min()
+    h = np.bincount(k-offset) / n
+    p = np.array([1.])
+    for _ in range(n):
+        p = np.convolve(p, h)
+    print((np.searchsorted(p.cumsum(), [.0125, .9875]) + n*offset) * 1.5/n)
+PY
+```
+
+各区間は両側97.5%。畳み込みはこの標本からの復元抽出分布を計算し、有限回の乱数の影響を確認する。母平均の確率ではない。
+
+<a id="nutrient-replay"></a>
+### 実験12のリプレイ
+
+[確認用の保存履歴](results/nutrient/confirm/traces_D.npz)から、種類別Dの評価世界がAの2列を表示する。左は訓練A、右は訓練B。黄色の丸Aは栄養3、紫の四角Bは栄養0。初めて行動が異なる手で一時停止し、双方の死亡または96手で終わる。先頭と、確認後に組番号順に選んだAAの対BA勝例・敗例を示す。事前判定にはB世界を含む全4列を使う。
+
+- [組0](figures/nutrient-0.gif) は先頭で最初の勝例。3手目に分岐、AAは33、BAは3。両評価世界を合わせた一致利益は+27。
+- [組7](figures/nutrient-7.gif) は最初の敗例。21手目に分岐、AAは24、BAは27。両評価世界を合わせた一致利益は−1.5。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/replay_nutrient.py docs/results/nutrient/confirm /tmp/transfer.gif --index 0 --dry-run
+./scripts/run_jax.sh python scripts/replay_nutrient.py docs/results/nutrient/confirm /tmp/transfer.gif --index 0
 ```

@@ -8,7 +8,34 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-## 現在地　生まれつき餌を見つけるのが得意でも、経験は役に立つか
+**Phase 1 · 2026年12月17日**　実験12までを main に統合しました。[実験09〜12の結果・PR・再現手順](docs/RESULTS.md#phase1-index) · [次の判断と保留事項](docs/ROADMAP.md#phase1-status)
+
+## 現在地　栄養のある餌を、別の地図でも選べるか
+
+[実験12](docs/RESULTS.md#nutrient)では、AとBのうち片方だけに栄養があります。個体が14手を経験したところで、行動を決める重みだけを新しい地図に移しました。新しい地図ではそれ以上重みを変えません。
+
+**餌の種類ごとに重みを変えた個体は、栄養のある種類が経験と同じなら平均12.82、逆なら8.31を摂取しました。** 差は餌約1.50個分です。餌の種類を区別せず重みを変えた個体では、同じ比較の差は0.20でした。1,856組のうち、種類別でも経験と一致した側の成績が低い組が361ありました。
+
+![実験12の栄養対応が一致したときの摂取量と差](docs/results/nutrient/confirm/intake.png)
+
+[事前計画](docs/experiments/phase1-nutrient.md) · [中断と同じ標本での再開](docs/experiments/phase1-nutrient-resume.md) · [全1,856組の記録](docs/results/nutrient/confirm/paired.csv) · [例の選び方と再生手順](docs/REPRODUCE.md#nutrient-replay)
+
+<details>
+<summary>評価でAだけに栄養があるときの勝例と敗例を見る</summary>
+
+左はA、右はBに栄養がある地図で14手を経験しました。両方とも新しい同じ地図で、黄色い丸のAを食べると栄養3、紫の四角のBを食べると0です。
+
+先頭の組0は、左が右を上回った最初の例でもあります。3手目、左は右へ移動し、右は足元のBを食べます。
+
+![組0の一致側は33、不一致側は3](docs/figures/nutrient-0.gif)
+
+組7は左が負けた最初の例です。21手目に行動が分かれます。
+
+![組7の一致側は24、不一致側は27](docs/figures/nutrient-7.gif)
+
+</details>
+
+## 実験11　生まれつき餌を見つけるのが得意でも、経験は役に立つか
 
 [実験11](docs/RESULTS.md#gain)では、同じ反射から出発する2体を同じ地図の別々の複製に置き、片方だけが経験に応じて行動の重みを変えます。初期反射の強さを4通りに変え、各1,024地図で最長96手の総摂取量を比べました。
 
