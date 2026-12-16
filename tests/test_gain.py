@@ -538,9 +538,20 @@ class TestGainIsolationAndReference(unittest.TestCase):
             gain=2.0,
             learn=True,
         )
-        single_res = {k: np.asarray(v) for k, v in f.rollout_gain(food_a, noise, gain=2.0, learn=True).items()}
+        # Hold XLA batch shape fixed while changing only the second row.
+        # A scalar vs vmap comparison also changes the reduction layout of
+        # the legacy B=3 diagnostic probe (one float32 ULP on the test GPU).
+        duplicate = exp11_gain.run_gain_batched(
+            np.stack([food_a, food_a]), np.stack([noise, noise]), gain=2.0, learn=True
+        )
+        single_res = f.rollout_gain(food_a, noise, gain=2.0, learn=True)
+        one = exp11_gain.run_gain_batched(food_a[None], noise[None], gain=2.0, learn=True)
+        self.assertEqual(batch_res.keys(), single_res.keys())
         for key in single_res:
-            np.testing.assert_array_equal(batch_res[key][0], single_res[key])
+            np.testing.assert_array_equal(batch_res[key][0], duplicate[key][0], err_msg=key)
+            np.testing.assert_array_equal(one[key][0], single_res[key], err_msg=key)
+        for key in ("action", "p_eat", "body", "reserve", "eaten", "weights", "raw_weights"):
+            np.testing.assert_array_equal(batch_res[key][0], single_res[key], err_msg=key)
 
     def test_input_uniqueness_within_and_across_pilot_and_confirm(self):
         pilot_seeds = make_seeds("pilot", PILOT_N)
@@ -696,6 +707,8 @@ class TestGainStatsSizingAndPipeline(unittest.TestCase):
             "4": np.array([-3.0, -6.0, -3.0, -9.0, -6.0, -3.0], dtype=np.float64),  # all negative
         }
         res = compare(diffs)
+        one_constant = compare({**diffs, "4": np.full(6, -6.0)})
+        self.assertEqual(one_constant["delta_4_minus_1"]["verdict"], "inconclusive")
         self.assertEqual(json.loads(json.dumps(res)), res)
         by_g = res["by_gain"]
 

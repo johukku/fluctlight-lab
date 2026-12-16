@@ -200,7 +200,7 @@ def write_prediction(
                 f"- 参照した開発実行: {pilot_meta['pilot_id']} (commit {pilot_meta['pilot_commit']})",
                 f"- 開発各倍率の対応差標本SD: {sd_parts}",
                 f"- 最大SD s = {sizing['max_sd']:.6f}、係数 z = {sizing['z']:.2f}",
-                f"- 切上げ前 raw_n = {sizing['raw_n']} -> 確定 N = {sizing['confirm_n']}",
+                f"- 64単位の切り上げ後・上下限制約前 raw_n = {sizing['raw_n']} → 確定 N = {sizing['confirm_n']}",
                 f"- 予想半幅 = {sizing['predicted_halfwidth']:.6f}（目標1.0以下: {sizing['adequate']}、上限精度不足: {sizing['precision_shortfall']}）",
             ]
         )
