@@ -227,3 +227,33 @@ from fluctlight.observer_plot import plot_directions
 plot_directions(Path("docs/results/observer/confirm"), "/mnt/c/Windows/Fonts/meiryo.ttc")
 PY
 ```
+
+<a id="transfer"></a>
+## 実験09　経験後の重みの移植
+
+[事前計画](experiments/phase1-transfer.md) · [実行コード](../scripts/exp09_transfer.py) · [結果](RESULTS.md#transfer)
+
+WSL2ホームのクリーンなリポジトリで実行する。開発用は `79fbd23`、確認用は `a3a12f7`。台帳が変わるため両方の再現には各版のクリーンな作業場所を使う。確認版はコミット済みの[開発用集計](results/transfer/pilot/summary.json)からKを読む。再実行は新しい標本に数えない。
+
+```bash
+git status -sb
+git log -1 --oneline
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python -m unittest discover -s tests
+./scripts/run_jax.sh python scripts/exp09_transfer.py --dry-run
+# 開発版のみ
+./scripts/run_jax.sh python scripts/exp09_transfer.py --pilot
+# 確認版のみ
+./scripts/run_jax.sh python scripts/exp09_transfer.py --confirm
+```
+
+[開発用](results/transfer/pilot/)・[確認用](results/transfer/confirm/)とも、`inputs.npz` の source が元シード、replicate が0始まりの反復番号、seed が評価シード。W・V・Gが実際の重み、foods・noisesが3条件共通の入力。`traces.npz` の `W_eaten` 等を各行で全手合計すれば `paired.csv` の各条件列になる。差を元シードごとに平均してから比較する。開発用はこの平均の前の8枚のばらつきも使う。区間は [transfer.py](../src/fluctlight/transfer.py) の compare で再計算できる。
+
+実験09のリプレイは、保存済みの確認用入力と全履歴からCPUで描画する。追加の学習やシミュレーションは行わない。描画機能を追加した `b6e0970` 以降で、`--seed` に実験07の元シードを渡す。各組で行動が最初に分かれた手を長く表示する。40000〜40002は確認用の先頭3枚。40026は、3条件の総摂取が全て異なりWが最多となる最初の例を事後に選んだ。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+for s in 40000 40001 40002 40026; do
+  ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/transfer/confirm "/tmp/transfer-$s.gif" --transfer --seed "$s"
+done
+```
