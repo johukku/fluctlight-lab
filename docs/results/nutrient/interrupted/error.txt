@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/dragon/research/fluctlight-lab/scripts/exp12_nutrient.py", line 206, in main
+    experiment(out, report)
+  File "/home/dragon/research/fluctlight-lab/scripts/exp12_nutrient.py", line 118, in experiment
+    require(np.array_equal(starts.setdefault(field, init), init), "initial "+field)
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/nutrient_stats.py", line 18, in require
+    raise ValueError(reason)
+ValueError: initial p_eat
