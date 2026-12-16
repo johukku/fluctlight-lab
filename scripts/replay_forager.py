@@ -264,6 +264,9 @@ def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0, *, sub_siz
     for fy, fx in zip(ys.tolist(), xs.tolist()):
         amt = float(grid[fy, fx])
         cx, cy = cell_center(fy, fx)
+        if row.get("two_labels") and amt == 2:
+            rect(cx-5, cy-5, 10, 10, fill="#be94fc", outline="#eedcff", r=2)
+            continue
         rad = 3.6 + 1.7 * math.sqrt(amt)
         circle(cx, cy, rad + 1.8, fill="#3a3522")
         circle(cx, cy, rad, fill=GOLD, outline="#fff0b8")
@@ -309,10 +312,13 @@ def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0, *, sub_siz
     text_fit(gx + 6, cy0 + 58, f"累積摂取 {row['cum_eaten']:.1f}", 14, GOLD if eaten > 0 else TEXT, 190, "lm")
     if eaten > 0.0:
         ev_txt, ev_col = f"+{eaten:g} 摂取", GOLD
+    elif row.get("consumed") == 2:
+        ev_txt, ev_col = "Bを摂食　+0", "#be94fc"
     elif not alive:
         ev_txt, ev_col = "エネルギー枯渇", DEAD
     else:
-        ev_txt, ev_col = f"残存餌 {row['food_total']:.0f}", MUTED
+        label = "残存栄養" if row.get("two_labels") else "残存餌"
+        ev_txt, ev_col = f"{label} {row['food_total']:.0f}", MUTED
     text_fit(gx + GW - 6, cy0 + 58, ev_txt, 13, ev_col, 170, "rm")
 
 
