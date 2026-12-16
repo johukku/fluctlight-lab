@@ -37,7 +37,7 @@ ARMS = s_mod.TRAIN_ARMS
 PILOT_N = 128
 DRY_N = 2
 SNAPSHOT_STEP = 14
-_EVAL_ORIG_KEYS = tuple(k for k in base.SCALAR_KEYS if k != "trace_max")
+_EVAL_ORIG_KEYS = base.SCALAR_KEYS
 
 
 def require(ok: bool, reason: str) -> None:

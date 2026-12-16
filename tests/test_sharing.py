@@ -87,7 +87,7 @@ class TestSharingModel(unittest.TestCase):
             if key == "weights":
                 np.testing.assert_array_equal(ev_s["weights"][:, :6], ev_orig["weights"])
                 np.testing.assert_array_equal(ev_s["weights"][:, 6], ev_s["weights"][:, 0])
-            elif key != "trace_max":
+            else:
                 np.testing.assert_array_equal(ev_s[key], ev_orig[key], err_msg=f"eval S!=orig on {key}")
 
     def test_d_and_h_hand_calculation_three_steps(self):

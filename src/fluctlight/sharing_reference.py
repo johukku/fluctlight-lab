@@ -156,6 +156,9 @@ def check_numpy_sharing(food, noise, res, arm, *, eval_weights=None, tol=5e-5):
             w[6] = w6[0]
             min_clip = int(np.count_nonzero(np.abs(raw_checked) > f32(4.0 + tol)))
             max_clip = int(np.count_nonzero(np.abs(raw_checked) >= f32(4.0 - tol)))
+        elif arm == "eval" and w[0] == w[6]:
+            trace[:6] = f32(0.8) * trace[:6] + score6
+            min_clip = max_clip = 0
         elif arm == "D":
             score7 = np.array(
                 [

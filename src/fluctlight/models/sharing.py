@@ -97,11 +97,23 @@ def rollout(
             raise ValueError("Snapshots require the detached eval arm")
         weights0 = initial_weights(arm)
 
+    if arm == "eval":
+        # A tied policy can use the original six-entry dot product. Selecting
+        # its first coefficient at each step changes float32 rounding on GPU.
+        return jax.lax.cond(
+            weights0[0] == weights0[6],
+            lambda w: _scan(food_arr, noise_arr, arm, w, shared=True),
+            lambda w: _scan(food_arr, noise_arr, arm, w, shared=False),
+            weights0,
+        )
+    return _scan(food_arr, noise_arr, arm, weights0, shared=arm in ("S", "H"))
+
+
+def _scan(food_arr, noise_arr, arm, weights0, *, shared):
     w0 = p.initial(food_arr, jnp.array([8, 8], dtype=jnp.int32))
     baseline0 = jnp.float32(0.0)
     # Keep the original six-component arithmetic in the shared arms. The
     # duplicate slot is materialized only in the history, after the scan.
-    shared = arm in ("S", "H")
     if shared:
         weights0 = weights0[:6]
     trace0 = jnp.zeros_like(weights0)
@@ -160,12 +172,7 @@ def rollout(
 
         if shared:
             trace_live = decay * trace + score6
-            lr = lr_full if arm == "S" else lr6_h
-            delta_live = lr * mod_live * trace_live
-            raw_weights_live = weights + delta_live
-            weights_live = jnp.clip(raw_weights_live, -clip_lim, clip_lim)
-            clipped_live = jnp.count_nonzero(weights_live != raw_weights_live).astype(jnp.int32)
-        elif arm == "D":
+        else:
             # Always decay both approach traces; add score only to the current observed context.
             g_empty = jnp.where(seen_here_live, zero, score6[0])
             g_occ = jnp.where(seen_here_live, score6[0], zero)
@@ -174,19 +181,14 @@ def rollout(
                 dtype=jnp.float32,
             )
             trace_live = decay * trace + score7
-            delta_live = lr_full * mod_live * trace_live
+        if arm != "eval":
+            lr = lr6_h if arm == "H" else lr_full
+            delta_live = lr * mod_live * trace_live
             raw_weights_live = weights + delta_live
             weights_live = jnp.clip(raw_weights_live, -clip_lim, clip_lim)
             clipped_live = jnp.count_nonzero(weights_live != raw_weights_live).astype(jnp.int32)
         else:
-            g_empty = jnp.where(seen_here_live, zero, score6[0])
-            g_occ = jnp.where(seen_here_live, score6[0], zero)
-            score7 = jnp.array(
-                [g_empty, score6[1], score6[2], score6[3], score6[4], score6[5], g_occ],
-                dtype=jnp.float32,
-            )
-            trace_live = decay * trace + score7
-            delta_live = jnp.zeros((N_WEIGHTS,), dtype=jnp.float32)
+            delta_live = jnp.zeros_like(weights)
             raw_weights_live = weights
             weights_live = weights
             clipped_live = jnp.int32(0)
