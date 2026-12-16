@@ -2,13 +2,11 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 import tempfile
 import unittest
 
 import jax
-import jax.numpy as jnp
 import numpy as np
 
 jax.config.update("jax_default_matmul_precision", "highest")
@@ -118,7 +116,6 @@ class TestSharingModel(unittest.TestCase):
             (f32(3.0), f32(3.0), 4, True),
             (f32(0.0), f32(3.0), 1, False),
         ]
-        expected_w = []
         for t, (here_f, right_f, exp_act, eats) in enumerate(step_specs):
             h = max(f32(0.0), f32(1.0) - body / f32(10.0))
             s = min(f32(1.0), reserve / f32(10.0))
@@ -161,7 +158,6 @@ class TestSharingModel(unittest.TestCase):
             )
             e = (f32(0.8) * e + score7).astype(f32)
             w = np.clip(w + (f32(1.5) * mod) * e, f32(-4.0), f32(4.0)).astype(f32)
-            expected_w.append(w.copy())
             body = new_body
 
             self.assertAlmostEqual(float(res_d["reward"][t]), float(reward), places=5)

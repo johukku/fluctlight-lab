@@ -99,7 +99,12 @@ def rollout(
 
     w0 = p.initial(food_arr, jnp.array([8, 8], dtype=jnp.int32))
     baseline0 = jnp.float32(0.0)
-    trace0 = jnp.zeros((N_WEIGHTS,), dtype=jnp.float32)
+    # Keep the original six-component arithmetic in the shared arms. The
+    # duplicate slot is materialized only in the history, after the scan.
+    shared = arm in ("S", "H")
+    if shared:
+        weights0 = weights0[:6]
+    trace0 = jnp.zeros_like(weights0)
 
     decay = jnp.float32(f.TRACE_DECAY)
     zero = jnp.float32(0.0)
@@ -124,8 +129,11 @@ def rollout(
         x6 = f.features(food3, wall3, old_body, old_reserve)
         here_food = food3[1, 1]
         seen_here_live = here_food > zero
-        w_app = jnp.where(seen_here_live, weights[6], weights[0])
-        w_eff6 = weights[:6].at[0].set(w_app)
+        if shared:
+            w_eff6 = weights
+        else:
+            w_app = jnp.where(seen_here_live, weights[6], weights[0])
+            w_eff6 = weights[:6].at[0].set(w_app)
 
         logits = x6 @ w_eff6
         probs = jax.nn.softmax(logits)
@@ -150,20 +158,13 @@ def rollout(
         onehot_a = jax.nn.one_hot(act_live, 5, dtype=jnp.float32)
         score6 = x6.T @ (onehot_a - probs)
 
-        if arm in ("S", "H"):
-            # Direct single-trace update in original 6-feature order; keep wA and wB identical.
-            trace6_live = decay * trace[:6] + score6
-            trace_live = jnp.concatenate([trace6_live, trace6_live[0:1]])
-            if arm == "S":
-                delta6 = lr_full * mod_live * trace6_live
-            else:
-                delta6 = lr6_h * mod_live * trace6_live
-            raw6 = weights[:6] + delta6
-            w6 = jnp.clip(raw6, -clip_lim, clip_lim)
-            delta_live = jnp.concatenate([delta6, delta6[0:1]])
-            raw_weights_live = jnp.concatenate([raw6, raw6[0:1]])
-            weights_live = jnp.concatenate([w6, w6[0:1]])
-            clipped_live = jnp.count_nonzero(w6 != raw6).astype(jnp.int32)
+        if shared:
+            trace_live = decay * trace + score6
+            lr = lr_full if arm == "S" else lr6_h
+            delta_live = lr * mod_live * trace_live
+            raw_weights_live = weights + delta_live
+            weights_live = jnp.clip(raw_weights_live, -clip_lim, clip_lim)
+            clipped_live = jnp.count_nonzero(weights_live != raw_weights_live).astype(jnp.int32)
         elif arm == "D":
             # Always decay both approach traces; add score only to the current observed context.
             g_empty = jnp.where(seen_here_live, zero, score6[0])
@@ -248,4 +249,7 @@ def rollout(
 
     carry = (w0, weights0, baseline0, trace0)
     _, history = jax.lax.scan(step_fn, carry, noise_arr)
+    if shared:
+        w = history["weights"]
+        history["weights"] = jnp.concatenate([w, w[:, :1]], axis=-1)
     return history
