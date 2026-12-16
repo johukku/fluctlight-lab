@@ -1,6 +1,8 @@
 """Phase 1 local-policy forager in pure JAX."""
 from __future__ import annotations
 
+import math
+
 import jax
 import jax.numpy as jnp
 from jax import Array
@@ -20,6 +22,7 @@ BASELINE_LR = 0.1
 TRACE_DECAY = 0.8
 WEIGHT_LR = 1.5
 WEIGHT_CLIP = 4.0
+GAIN_WEIGHT_CLIP = 16.0
 
 _BASE_WEIGHTS = (1.5, 2.5, -3.0, 0.0, 0.0, 0.0)
 
@@ -131,13 +134,27 @@ def rollout(
     watching = observer_holdout is not None
     if watching and (observer_holdout.shape != noise_arr.shape[:1] or observer_holdout.dtype != jnp.bool_):
         raise ValueError("Observer split must be a boolean vector of length T")
+    return _run_policy(
+        w0, weights0, noise_arr, arm, clip_lim=jnp.float32(WEIGHT_CLIP),
+        cut_empty=cut_empty, forced_modulator=forced_modulator,
+        observer_holdout=observer_holdout, log_grid=log_grid,
+    )
+
+
+def _run_policy(
+    w0: p.World, weights0: Array, noise_arr: Array, arm: str, *,
+    clip_lim: Array | None, cut_empty: bool = False,
+    forced_modulator: Array | None = None, observer_holdout: Array | None = None,
+    log_grid: bool = False, log_raw_weights: bool = False,
+) -> dict[str, Array]:
+    """Use one physical and policy update for legacy and gain experiments."""
+    watching = observer_holdout is not None
     baseline0 = jnp.float32(0.0)
     trace0 = jnp.zeros((6,), dtype=jnp.float32)
 
     learns = arm in _LEARNING_ARMS
     decay = jnp.float32(0.0 if arm == "instant" else TRACE_DECAY)
     zero = jnp.float32(0.0)
-    clip_lim = jnp.float32(WEIGHT_CLIP)
 
     def step_fn(
         carry: tuple[p.World, Array, Array, Array, Array | None],
@@ -189,7 +206,8 @@ def rollout(
         if learns:
             delta_live = jnp.float32(WEIGHT_LR) * mod_live * trace_live
             raw_weights_live = weights + delta_live
-            weights_live = jnp.clip(raw_weights_live, -clip_lim, clip_lim)
+            weights_live = (raw_weights_live if clip_lim is None else
+                            jnp.clip(raw_weights_live, -clip_lim, clip_lim))
         else:
             delta_live = jnp.zeros((6,), dtype=jnp.float32)
             raw_weights_live = weights
@@ -251,6 +269,8 @@ def rollout(
             "probe": probe_val,
             "weights": next_weights,
         }
+        if log_raw_weights:
+            out["raw_weights"] = jnp.where(alive_before, raw_weights_live, weights)
         if log_grid:
             out["grid"] = w_step.food
         if watching:
@@ -260,3 +280,64 @@ def rollout(
     carry = (w0, weights0, baseline0, trace0, observer.initial() if watching else None)
     _, history = jax.lax.scan(step_fn, carry, (noise_arr, forced_modulator, observer_holdout))
     return history
+
+
+def _is_bool_like(value: object) -> bool:
+    if isinstance(value, bool):
+        return True
+    dtype = getattr(value, "dtype", None)
+    return getattr(dtype, "kind", None) == "b"
+
+
+def rollout_gain(
+    food: Array,
+    noise: Array,
+    *,
+    gain: float,
+    learn: bool,
+    weight_clip: float | None = GAIN_WEIGHT_CLIP,
+    log_raw_weights: bool = True,
+) -> dict[str, Array]:
+    """Explicit experiment-11 rollout with scaled initial weights and configurable learning clip."""
+    if _is_bool_like(gain):
+        raise ValueError("gain must be a finite positive real number")
+    try:
+        gain_val = float(gain)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("gain must be a finite positive real number") from exc
+    if not math.isfinite(gain_val) or gain_val <= 0.0:
+        raise ValueError(f"gain must be finite and positive, got {gain!r}")
+
+    if not _is_bool_like(learn):
+        raise ValueError(f"learn must be a boolean, got {learn!r}")
+    learns = bool(learn)
+
+    if not _is_bool_like(log_raw_weights):
+        raise ValueError(f"log_raw_weights must be a boolean, got {log_raw_weights!r}")
+    keep_raw = bool(log_raw_weights)
+
+    if weight_clip is None:
+        clip_lim = None
+    else:
+        if _is_bool_like(weight_clip):
+            raise ValueError("weight_clip must be None or a finite positive real number")
+        try:
+            clip_val = float(weight_clip)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("weight_clip must be None or a finite positive real number") from exc
+        if not math.isfinite(clip_val) or clip_val <= 0.0:
+            raise ValueError(f"weight_clip must be finite and positive, got {weight_clip!r}")
+        clip_lim = jnp.float32(clip_val)
+
+    food_arr = jnp.asarray(food, dtype=jnp.float32)
+    noise_arr = jnp.asarray(noise, dtype=jnp.float32)
+    if food_arr.shape != (16, 16) or noise_arr.ndim != 2 or noise_arr.shape[1] != 5:
+        raise ValueError("Expected food[16,16] and noise[T,5]")
+
+    arm = "learn" if learns else "reflex"
+    w0 = p.initial(food_arr, jnp.array([8, 8], dtype=jnp.int32))
+    base_weights = initial_weights(arm)
+    weights0 = base_weights if gain_val == 1.0 else base_weights * jnp.float32(gain_val)
+    return _run_policy(
+        w0, weights0, noise_arr, arm, clip_lim=clip_lim, log_raw_weights=keep_raw,
+    )

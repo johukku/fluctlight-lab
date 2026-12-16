@@ -23,6 +23,8 @@ N_STEPS = 96
 INIT_POS = (8, 8)
 INIT_BODY = 6.0
 INIT_RESERVE = 2.0
+GAIN_CHOICES = ("0.25", "1", "2", "4")
+GAIN_CONFIRM_SEED_BASE = 20_000_000
 REQUIRED_COLS = (
     "seed", "arm", "t", "y", "x", "alive",
     "body", "reserve", "food_total", "action", "eaten", "spent",
@@ -206,7 +208,7 @@ def energy_bar_scale(pairs):
     return max(16.0, peak)
 
 
-def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0):
+def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0, *, sub_size=12, sub_color=MUTED):
     row, grid, trail = state
     alive, y, x = row["alive"], row["y"], row["x"]
     body, reserve, eaten = row["body"], row["reserve"], row["eaten"]
@@ -234,7 +236,7 @@ def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0):
         return gx + (cx + 0.5) * CELL, GY + (cy + 0.5) * CELL
 
     text_fit(gx, 98, title, 18, accent, 150, "lm")
-    text_fit(gx + GW, 98, subtitle, 12, MUTED, 224, "rm")
+    text_fit(gx + GW, 98, subtitle, sub_size, sub_color, 224, "rm")
 
     rect(gx - 6, GY - 6, GW + 12, GW + 12, fill="#0c202e", outline="#204152", r=10, width=2)
 
@@ -314,7 +316,21 @@ def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0):
     text_fit(gx + GW - 6, cy0 + 58, ev_txt, 13, ev_col, 170, "rm")
 
 
-def render_frame(reflex_state, learn_state, seed, bar_scale=16.0, *, readout=False):
+def _action_label(state):
+    row = state[0]
+    a = row["action"]
+    if not a:
+        return "開始"
+    if a == "-1":
+        return "死亡後"
+    if a == "4":
+        return "摂食" if row["eaten"] > 0.0 else "空振り"
+    return ("上へ", "右へ", "下へ", "左へ")[int(a)]
+
+
+def render_frame(reflex_state, learn_state, seed, bar_scale=16.0, *, readout=False, gain=None, first_div=None, end=N_STEPS):
+    if readout and gain is not None:
+        raise ValueError("Cannot combine readout and gain modes")
     t = reflex_state[0]["t"]
     im = Image.new("RGB", (W * S, H * S), BG)
     d = ImageDraw.Draw(im)
@@ -325,29 +341,57 @@ def render_frame(reflex_state, learn_state, seed, bar_scale=16.0, *, readout=Fal
             sz -= 1
         d.text((px * S, py * S), txt, font=font(sz), fill=color, anchor=anchor)
 
-    text_fit(28, 30, "同じ世界、同じ乱数で出発", 21, TEXT, 460, "lm")
-    text_fit(W - 28, 30, f"シード {seed}  ・  ステップ {t:02} / {N_STEPS}", 16, MINT, 320, "rm")
-    subtitle = ("両方とも学習する　／　右は足元が空のときだけ、摂食バイアスを使わない"
-                if readout else "固定反射も最初から餌に反応　／　違いは経験による局所学習のみ")
-    text_fit(28, 56, subtitle, 13, MUTED, W - 56, "lm")
-    d.line((28 * S, 74 * S, (W - 28) * S, 74 * S), fill="#1d3847", width=S)
+    if gain is not None:
+        is_div = first_div is not None and t == first_div
+        text_fit(28, 30, f"実験11　初期反射{gain}倍", 21, TEXT, 460, "lm")
+        text_fit(W - 28, 30, f"シード {seed}  ・  {t:02d} / {N_STEPS} 手", 16, MINT, 340, "rm")
+        text_fit(28, 56, "同一地図・同じ乱数　／　左：固定F　右：生涯更新L", 13, MUTED, 430, "lm")
+        if first_div is None:
+            if t == end:
+                end_note = "終了" if end == N_STEPS else "両個体死亡"
+                div_msg = f"最後まで同じ行動（{end_note}）"
+            else:
+                div_msg = "最後まで同じ行動"
+            div_col, div_sz = MUTED, 14
+        elif is_div:
+            div_msg = f"{first_div}手目　初めて行動が分かれた"
+            div_col, div_sz = GOLD, 15
+        elif t == end:
+            end_note = "終了" if end == N_STEPS else "両個体死亡"
+            div_msg = f"初分岐：{first_div}手目（{end_note}）"
+            div_col, div_sz = MUTED, 14
+        else:
+            div_msg = f"初めて行動が分かれる手：{first_div}手目"
+            div_col, div_sz = (MINT if t > first_div else MUTED), 14
+        text_fit(W - 28, 56, div_msg, div_sz, div_col, 350, "rm")
+        d.line((28 * S, 74 * S, (W - 28) * S, 74 * S), fill="#1d3847", width=S)
 
-    if readout:
-        names = ("上へ", "右へ", "下へ", "左へ", "空振り")
-        def action(state):
-            row = state[0]
-            if not row["action"]:
-                return "開始"
-            if row["action"] == "-1":
-                return "死亡後"
-            return "摂食" if row["eaten"] else names[int(row["action"])]
-        left = ("通常の学習", action(reflex_state))
-        right = ("空マスで読み出し停止", action(learn_state))
+        left_col = GOLD if is_div else (DEAD if reflex_state[0]["action"] == "-1" else TEXT)
+        right_col = GOLD if is_div else (DEAD if learn_state[0]["action"] == "-1" else TEXT)
+        draw_panel(
+            d, GX_LEFT, "F　固定", f"行動　{_action_label(reflex_state)}", SKY,
+            reflex_state, bar_scale=bar_scale, sub_size=15, sub_color=left_col,
+        )
+        draw_panel(
+            d, GX_RIGHT, "L　生涯更新", f"行動　{_action_label(learn_state)}", MINT,
+            learn_state, bar_scale=bar_scale, sub_size=15, sub_color=right_col,
+        )
     else:
-        left = ("固定反射", "最初から餌に反応（学習なし）")
-        right = ("三因子学習", "反射＋局所学習")
-    draw_panel(d, GX_LEFT, *left, SKY, reflex_state, bar_scale=bar_scale)
-    draw_panel(d, GX_RIGHT, *right, MINT, learn_state, bar_scale=bar_scale)
+        text_fit(28, 30, "同じ世界、同じ乱数で出発", 21, TEXT, 460, "lm")
+        text_fit(W - 28, 30, f"シード {seed}  ・  ステップ {t:02} / {N_STEPS}", 16, MINT, 320, "rm")
+        subtitle = ("両方とも学習する　／　右は足元が空のときだけ、摂食バイアスを使わない"
+                    if readout else "固定反射も最初から餌に反応　／　違いは経験による局所学習のみ")
+        text_fit(28, 56, subtitle, 13, MUTED, W - 56, "lm")
+        d.line((28 * S, 74 * S, (W - 28) * S, 74 * S), fill="#1d3847", width=S)
+
+        if readout:
+            left = ("通常の学習", _action_label(reflex_state))
+            right = ("空マスで読み出し停止", _action_label(learn_state))
+        else:
+            left = ("固定反射", "最初から餌に反応（学習なし）")
+            right = ("三因子学習", "反射＋局所学習")
+        draw_panel(d, GX_LEFT, *left, SKY, reflex_state, bar_scale=bar_scale)
+        draw_panel(d, GX_RIGHT, *right, MINT, learn_state, bar_scale=bar_scale)
 
     text_fit(W / 2, 619, "黄：餌　・　緑：個体　・　青枠：3×3視野　・　線：軌跡　・　金輪：摂取", 13, MUTED, W - 40, "mm")
     return im.resize((W, H), Image.Resampling.LANCZOS)
@@ -463,6 +507,229 @@ def load_sharing(run_dir, train_seed):
     return states, eval_seed, tuple(weights), first_divergences(states)
 
 
+def _is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _normalize_gain_arg(gain):
+    if isinstance(gain, bool):
+        raise ValueError(f"Invalid gain: {gain!r}")
+    if isinstance(gain, str):
+        s = gain.strip()
+        if s in GAIN_CHOICES:
+            return s, float(s)
+        raise ValueError(f"Unsupported gain {gain!r}; expected one of {GAIN_CHOICES}")
+    val = float(gain)
+    if not math.isfinite(val):
+        raise ValueError(f"Non-finite gain: {gain!r}")
+    for label in GAIN_CHOICES:
+        if math.isclose(val, float(label), rel_tol=0.0, abs_tol=1e-9):
+            return label, float(label)
+    raise ValueError(f"Unsupported gain {gain!r}; expected one of {GAIN_CHOICES}")
+
+
+def _parse_gain_label(label):
+    if not label:
+        return None
+    if len(label) > 1 and label[0] == "0" and label.isdigit():
+        cand = "0." + label[1:]
+    else:
+        cand = label.replace("p", ".").replace("_", ".")
+    parts = cand.split(".")
+    if not (1 <= len(parts) <= 2) or not all(p.isdigit() for p in parts):
+        return None
+    val = float(cand)
+    return val if math.isfinite(val) else None
+
+
+def _resolve_gain_label(summary, gains, gain_val, trace_keys):
+    g_idx = np.flatnonzero(np.isclose(gains, gain_val, rtol=0.0, atol=1e-6))
+    if len(g_idx) != 1:
+        raise ValueError(f"Expected unique gain {gain_val:g} in inputs.npz gains={gains.tolist()}")
+    gi = int(g_idx[0])
+
+    trace_set = set(trace_keys)
+    f_labels = [
+        k[2:-len("_action")]
+        for k in trace_keys
+        if k.startswith("F_") and k.endswith("_action")
+    ]
+    if not f_labels:
+        raise ValueError("traces.npz missing F_*_action keys")
+
+    parsed_matches = [
+        lbl for lbl in f_labels
+        if (pv := _parse_gain_label(lbl)) is not None
+        and math.isclose(pv, gain_val, rel_tol=0.0, abs_tol=1e-6)
+    ]
+
+    if "gain_labels" in summary:
+        gain_labels = summary["gain_labels"]
+        if (
+            not isinstance(gain_labels, list)
+            or len(gain_labels) != len(gains)
+            or not all(isinstance(x, str) and x for x in gain_labels)
+            or len(set(gain_labels)) != len(gain_labels)
+        ):
+            raise ValueError("Invalid gain_labels in summary.json")
+        label = gain_labels[gi]
+        if label not in f_labels:
+            raise ValueError(f"summary.json gain_labels entry {label!r} not found in traces.npz")
+        if parsed_matches and parsed_matches != [label]:
+            raise ValueError(f"Ambiguous or mismatched trace label for gain {gain_val:g}: {parsed_matches} vs {label!r}")
+    else:
+        if len(parsed_matches) != 1:
+            raise ValueError(f"Could not uniquely resolve trace label for gain {gain_val:g} from {f_labels}")
+        label = parsed_matches[0]
+
+    if f"F_{label}_action" not in trace_set or f"L_{label}_action" not in trace_set:
+        raise ValueError(f"traces.npz missing F_{label}_action or L_{label}_action")
+    return label
+
+
+def first_pair_divergence(pairs):
+    """Return the 1-based step where F and L first choose different actions while both can act."""
+    for t, (left_state, right_state) in enumerate(pairs[1:], 1):
+        a = left_state[0]["action"]
+        b = right_state[0]["action"]
+        if a != b and "-1" not in (a, b):
+            return t
+    return None
+
+
+def load_gain(run_dir, seed, gain):
+    """Select the unique experiment 11 confirmation map for a seed and initial reflex gain."""
+    run_dir = Path(run_dir)
+    if not _is_int(seed):
+        raise ValueError(f"Expected integer seed, got {seed!r}")
+    gain_display, gain_val = _normalize_gain_arg(gain)
+
+    summary_path = run_dir / "summary.json"
+    if not summary_path.is_file():
+        raise ValueError(f"Missing summary.json in {run_dir}")
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    if not isinstance(summary, dict):
+        raise ValueError("summary.json must contain a JSON object")
+
+    exp_id = summary.get("exp_id")
+    n_maps = summary.get("n_maps")
+    if (
+        summary.get("status") != "ok"
+        or summary.get("stage") != "confirm"
+        or not isinstance(exp_id, str)
+        or not exp_id.strip()
+        or not _is_int(n_maps)
+        or not (256 <= n_maps <= 2048 and n_maps % 64 == 0)
+    ):
+        raise ValueError("Expected successful experiment 11 confirmation summary.json")
+    if "steps" in summary and (not _is_int(summary["steps"]) or summary["steps"] != N_STEPS):
+        raise ValueError(f"Expected steps={N_STEPS} in summary.json, got {summary['steps']!r}")
+    if "seed_base" in summary and (
+        not _is_int(summary["seed_base"]) or summary["seed_base"] != GAIN_CONFIRM_SEED_BASE
+    ):
+        raise ValueError(
+            f"Expected seed_base={GAIN_CONFIRM_SEED_BASE} in summary.json, got {summary['seed_base']!r}"
+        )
+
+    inputs_path = run_dir / "inputs.npz"
+    if not inputs_path.is_file():
+        raise ValueError(f"Missing inputs.npz in {run_dir}")
+    with np.load(inputs_path, allow_pickle=False) as data:
+        for req_key in ("seed", "map_index", "gains", "foods"):
+            if req_key not in data.files:
+                raise ValueError(f"inputs.npz missing required key: {req_key}")
+        seeds = np.asarray(data["seed"])
+        map_index = np.asarray(data["map_index"])
+        gains = np.asarray(data["gains"], dtype=np.float64)
+        foods = np.asarray(data["foods"])
+
+        if seeds.ndim != 1 or seeds.shape != (n_maps,) or not np.issubdtype(seeds.dtype, np.integer):
+            raise ValueError(f"inputs.npz seed must be int1d of length {n_maps}, got {seeds.shape} ({seeds.dtype})")
+        if len(np.unique(seeds)) != n_maps:
+            raise ValueError("inputs.npz seed contains duplicate values")
+        if (
+            map_index.ndim != 1
+            or map_index.shape != (n_maps,)
+            or not np.issubdtype(map_index.dtype, np.integer)
+            or not np.array_equal(map_index, np.arange(n_maps, dtype=np.int64))
+        ):
+            raise ValueError(f"inputs.npz map_index must be 0..{n_maps - 1}")
+        if "seed_base" in summary:
+            expected_seeds = np.arange(n_maps, dtype=np.int64) + GAIN_CONFIRM_SEED_BASE
+            if not np.array_equal(seeds.astype(np.int64), expected_seeds):
+                raise ValueError("inputs.npz seed does not match confirm seed_base + map_index")
+        if foods.shape != (n_maps, GRID, GRID):
+            raise ValueError(f"inputs.npz foods expected shape ({n_maps}, {GRID}, {GRID}), got {foods.shape}")
+        if gains.ndim != 1 or gains.size == 0 or not np.all(np.isfinite(gains)):
+            raise ValueError(f"inputs.npz gains must be non-empty finite 1D array, got {gains.shape}")
+        if "gains" in summary:
+            s_gains = np.asarray(summary["gains"], dtype=np.float64)
+            if s_gains.shape != gains.shape or not np.allclose(s_gains, gains, rtol=0.0, atol=1e-6):
+                raise ValueError("summary.json gains and inputs.npz gains disagree")
+
+        idx = np.flatnonzero(seeds == seed)
+        if len(idx) != 1:
+            raise ValueError(f"Expected one map for seed {seed} in inputs.npz")
+        i = int(idx[0])
+        if int(map_index[i]) != i:
+            raise ValueError(f"map_index mismatch at row {i}: {int(map_index[i])}")
+        init_food = np.asarray(foods[i], dtype=np.float64)
+        if not np.all(np.isfinite(init_food)) or np.any(init_food < 0.0):
+            raise ValueError(f"Invalid food values in inputs.npz for seed={seed}")
+
+    traces_path = run_dir / "traces.npz"
+    if not traces_path.is_file():
+        raise ValueError(f"Missing traces.npz in {run_dir}")
+    with np.load(traces_path, allow_pickle=False) as tr:
+        trace_label = _resolve_gain_label(summary, gains, gain_val, tr.files)
+        arms = (f"F_{trace_label}", f"L_{trace_label}")
+        required_fields = (
+            "y", "x", "alive", "body", "reserve", "food_total", "eaten", "spent", "action",
+        )
+        for arm in arms:
+            for field in required_fields:
+                key = f"{arm}_{field}"
+                if key not in tr.files:
+                    raise ValueError(f"traces.npz missing required key: {key}")
+                arr = tr[key]
+                if arr.shape != (n_maps, N_STEPS):
+                    raise ValueError(
+                        f"traces.npz[{key!r}] expected shape ({n_maps}, {N_STEPS}), got {arr.shape}"
+                    )
+
+    pairs = load_npz_states(run_dir, i, arms, food_key="foods")
+
+    paired_path = run_dir / "paired.csv"
+    if paired_path.is_file():
+        with paired_path.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        if len(rows) != n_maps:
+            raise ValueError(f"paired.csv row count {len(rows)} != n_maps {n_maps}")
+        row = rows[i]
+        f_col, l_col = f"F_{trace_label}_intake", f"L_{trace_label}_intake"
+        if any(col not in row for col in ("map_index", "seed", f_col, l_col)):
+            raise ValueError(f"paired.csv missing required columns for gain {gain_display}")
+        if (
+            parse_int(row["map_index"], "map_index") != i
+            or parse_int(row["seed"], "seed") != seed
+            or not math.isclose(
+                pairs[-1][0][0]["cum_eaten"],
+                parse_float(row[f_col], f_col),
+                rel_tol=0.0,
+                abs_tol=1e-4,
+            )
+            or not math.isclose(
+                pairs[-1][1][0]["cum_eaten"],
+                parse_float(row[l_col], l_col),
+                rel_tol=0.0,
+                abs_tol=1e-4,
+            )
+        ):
+            raise ValueError("Replay and paired.csv disagree")
+
+    return pairs, gain_display, first_pair_divergence(pairs)
+
+
 def render_triple(states, header_title, header_sub, specs, codes, bar_scale, events, end):
     width, height = 2 * GX_LEFT + 3 * GW + 2 * 30, 662
     img = Image.new("RGB", (width * S, height * S), BG)
@@ -556,6 +823,7 @@ def main():
     mode.add_argument("--feedback", action="store_true", help="Replay experiment 07 A/B/C/D NPZ logs.")
     mode.add_argument("--transfer", action="store_true", help="Experiment 09 confirmation. --seed is the source seed.")
     mode.add_argument("--sharing", action="store_true", help="Experiment 10 confirmation. --seed is the train seed.")
+    mode.add_argument("--gain", choices=GAIN_CHOICES, help="Experiment 11 confirmation. --seed is the map seed.")
     mode.add_argument("--readout", action="store_true", help="Replay experiment 06 paired NPZ logs.")
     args = parser.parse_args()
 
@@ -563,6 +831,8 @@ def main():
         pairs, eval_seed, gain, events = load_transfer(args.run_dir, args.seed)
     elif args.sharing:
         pairs, eval_seed, weights, events = load_sharing(args.run_dir, args.seed)
+    elif args.gain is not None:
+        pairs, gain_display, first_div = load_gain(args.run_dir, args.seed, args.gain)
     elif args.feedback:
         pairs = load_readout(args.run_dir, args.seed, arms="ABCD")
         gain = json.loads((args.run_dir / "scale.json").read_text())["chosen"]
@@ -575,6 +845,17 @@ def main():
             frames.append(render_transfer(states, args.seed, eval_seed, gain, bar_scale, events, len(pairs)-1))
         elif args.sharing:
             frames.append(render_sharing(states, args.seed, eval_seed, weights, bar_scale, events, len(pairs)-1))
+        elif args.gain is not None:
+            frames.append(
+                render_frame(
+                    *states,
+                    args.seed,
+                    bar_scale=bar_scale,
+                    gain=gain_display,
+                    first_div=first_div,
+                    end=len(pairs) - 1,
+                )
+            )
         elif args.feedback:
             frames.append(render_feedback(states, args.seed, bar_scale, gain))
         else:
@@ -592,6 +873,9 @@ def main():
             durations[t - 1] = max(durations[t - 1], 750)
             durations[t] = 1900
         durations[0], durations[-1] = 1300, 2400
+    if args.gain is not None and first_div is not None and 0 < first_div < len(durations):
+        durations[first_div - 1] = max(durations[first_div - 1], 650)
+        durations[first_div] = max(durations[first_div], 1800)
     if args.readout:
         for t, (a, b) in enumerate(pairs):
             if a[0]["action"] != b[0]["action"]:
