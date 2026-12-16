@@ -14,6 +14,8 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 **0.25倍と1倍では、更新した側が平均でそれぞれ2.13、2.12多く食べました。** 餌1個の摂取量は3です。2倍と4倍では平均差の区間全体が餌1個分未満に収まりました。4倍の区間下限は事前の計算で+0.00586、[再抽出のばらつきを除いた検算](docs/REPRODUCE.md#gain-audit)では−0.00879です。4倍で利益があるか、1倍より利益が小さいかは、どちらも断定できません。
 
+**査読後の補足**　4倍では、同じ乱数で固定と更新の行動が初めて分かれた715地図のうち、703地図で足元と上下左右に餌がありませんでした。この一手の違いは摂食の重みで説明できます。空振りを避けた後に総摂取が増えた例も、減った例もあります。[分岐と重みの再集計](docs/RESULTS.md#gain-review)を追記し、平均利益の判定は維持しました。
+
 ![初期倍率別の勝敗と総摂取量の平均差](docs/results/gain/confirm/intake.png)
 
 [事前計画](docs/experiments/phase1-gain.md) · [全地図の記録](docs/results/gain/confirm/paired.csv) · [摂取量の推移と重み](docs/results/gain/confirm/mechanics.png) · [保存履歴からの全12例と再生手順](docs/REPRODUCE.md#gain-replay)
