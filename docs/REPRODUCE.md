@@ -276,3 +276,25 @@ export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ```
 
 [確認用](results/sharing/confirm/)の `inputs.npz` の `snapshot_D` は `traces.npz` の `train_D_weights[:,13,:]` に一致する。第0列は足元が空の接近、第6列は餌上の接近。SとHは両列同値。各条件の `eval_D_eaten` 等を手方向に合計し、[各組の表](results/sharing/confirm/paired.csv)と照合する。D−S、D−Hを組ごとに作り、[compare](../src/fluctlight/sharing.py)で同じ行を再抽出する。行動列の一致は `eval_D_action` 等を死亡後の−1も含め全96列で比較する。係数の図は保存集計から凡例の位置と見出しを調整して再描画した。
+
+<a id="sharing-replay"></a>
+### 実験10のリプレイ
+
+左からS（共有）、H（接近の学習率だけ半分）、D（分離）。14手後の重みを移した評価用複製の履歴を同時に再生する。足元が空のときと餌の上にいるときの接近係数を各列の上に表示し、各ペアの行動が初めて分かれる手で一時停止する。組番号は確認用CSVの0始まりの番号。先頭3組に加えて勝敗の例を事後に2組選んだ。結果の判定には全256組を使った。
+
+| 組 | 選び方 | S 共有 | H 共有・半速 | D 分離 | 最初の分岐 |
+|---:|---|---:|---:|---:|---|
+| [0](figures/sharing-14000000.gif) | 先頭 | 24 | 24 | 24 | なし |
+| [1](figures/sharing-14000001.gif) | 2番目・未摂食 | 0 | 0 | 0 | なし |
+| [2](figures/sharing-14000002.gif) | 3番目 | 9 | 9 | 9 | なし |
+| [12](figures/sharing-14000012.gif) | 3条件の摂取量が全て異なりDが最多の最初の組 | 27 | 33 | 54 | 11手目にS、33手目にHとDが分岐 |
+| [36](figures/sharing-14000036.gif) | Dが両対照を下回る最初の組 | 27 | 27 | 24 | 7手目にDが分岐 |
+
+入力は `exp10_confirm_20261216_183005`（`61a40d7`）の保存履歴。学習seedを指定する。評価seedは同じ行の `eval_seed`。最初のフレームは行動前、以後は各手の終了時点で、全員死亡または96手で終了する。リプレイにGPUは使わない。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+for s in 14000000 14000001 14000002 14000012 14000036; do
+  ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/sharing/confirm "/tmp/sharing-$s.gif" --sharing --seed "$s"
+done
+```

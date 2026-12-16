@@ -99,5 +99,6 @@ Stage 0 の初回では、次の行き過ぎがあった。同じことを繰り
 - このプロジェクトの実験実行と GitHub への push は Linux 側で行う。マージ時は PR と各コミットの履歴が残るマージコミットを使う。
 - 研究の段階（Phase 0、Phase 1 など）や、ひとまとまりの見直しごとに、main から新しいブランチ（例：`phase0/world-invariants`）を切って作業する。main へ直接 commit しない。
 - 段階を終えたら GitHub に PR を出す。説明文は `.github/pull_request_template.md` の形に従う。PR はオーナーや別の AI が進捗を確かめ、意見を言う場になる。
+- 実験のリプレイGIFと比較図はPR本文に埋め込み、READMEにも載せる。保存履歴の出所、例の選び方、再生手順を記録し、表示とリンクを確かめる。
 - PR のマージ、ブランチの削除、force push は、オーナーの明示の指示があるときだけ行う。
 - 本文の数字は、commit 済みの状態から実行した run（exp_id・commit）のものだけを使う。
