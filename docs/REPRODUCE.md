@@ -19,6 +19,69 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="paid-cue"></a>
+## 実験14　有料観察と記号の利用
+
+[計画](experiments/phase1-paid-cue.md) · [結果](RESULTS.md#paid-cue) · [開発設定](results/paid-cue/pilot/prediction.md) · [確認設定](results/paid-cue/confirm/prediction.md)
+
+WSL2ネイティブでJAX環境を使用。開発は `795b4d6`、確認は開発データ込みの `78b90db`。各版の清潔なcheckoutで該当する段階だけ実行する。再実行では新しい台帳行が追加される。最初の確認と合算しない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp14_paid_cue.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests -p test_paid_cue.py
+# 開発版
+./scripts/run_jax.sh python scripts/exp14_paid_cue.py --stage pilot
+# 確認版
+./scripts/run_jax.sh python scripts/exp14_paid_cue.py --stage confirm
+```
+
+### 保存した履歴だけで主比較を再計算
+
+[入力](results/paid-cue/confirm/inputs.npz)には栄養側target、対応符号code、記号signal・random、二択乱数noiseとseedがある。各tracesファイルは世界名＋項目名で組×室の順。lookは1が観察、0が直行、−1が未到達。sideは右1・左0・未選択−1。extraは実際の追加支出。重みは室の終了時点。以下は新規の実験を伴わない。
+
+```bash
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+p = Path('docs/results/paid-cue/confirm')
+t = np.genfromtxt(p/'paired.csv', names=True, delimiter=',')
+with np.load(p/'inputs.npz') as f:
+    code = f['code']
+q = []
+with np.load(p/'traces_learn.npz') as f:
+    a,b = f['signal_look'],f['random_look']
+    for k in ('signal','random'):
+        w = f[k+'_weights'][:,3].astype(float)
+        q.append(np.mean([1/(1+np.exp(-y*(w[:,1]+y*code*w[:,2]))) for y in (-1,1)],axis=0))
+common = (a>=0)&(b>=0)
+delta = np.where(common,a-b,0).sum(1)
+x = np.column_stack([(q[0]-q[1])*100,delta*100/32])
+np.testing.assert_allclose(x,np.c_[t['use_pt'],t['look_pt']],rtol=0,atol=1e-12)
+rng = np.random.default_rng(140918)
+boot = np.concatenate([x[rng.integers(len(t),size=(500,len(t)))].mean(1) for _ in range(40)])
+print(x.mean(0),x.std(0,ddof=1),np.quantile(boot,[.0125,.9875],axis=0))
+print((x>0).sum(0),(x==0).sum(0),(x<0).sum(0))
+print(np.flatnonzero(delta>0)[0],np.flatnonzero(delta<0)[0])
+PY
+```
+
+<a id="paid-cue-replay"></a>
+### 実験14のリプレイ
+
+[保存履歴](results/paid-cue/confirm/traces_learn.npz)の先頭[組0](figures/paid-cue-0.gif)、主比較の観察差が正になる最初の[組31](figures/paid-cue-31.gif)、負になる最初の[組137](figures/paid-cue-137.gif)を採用。各室の摂食前と後を表示する。観察が分かれると一時停止。栄養側は摂食後の解説用で、個体は見られない。表示の身体＋貯蔵は摂食前なら入室・観察費用を引いた値、摂食後なら室の終了値。棒の上限は70。フォントとPillowの版が違えば描画は変わりうる。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+d=docs/results/paid-cue/confirm
+./scripts/run_jax.sh python scripts/replay_paid_cue.py "$d" /tmp/paid-cue.gif --index 0 --dry-run
+for i in 0 31 137; do
+  ./scripts/run_jax.sh python scripts/replay_paid_cue.py "$d" "/tmp/paid-cue-$i.gif" --index "$i"
+  cmp "/tmp/paid-cue-$i.gif" "docs/figures/paid-cue-$i.gif"
+done
+```
+
 [ラッパー](../scripts/run_jax.sh) が `src/` を Python の検索先に追加し、JAX 読み込み前に `XLA_PYTHON_CLIENT_PREALLOCATE=false` を設定します。依存関係は [JAX 用の定義](../envs/jax/pyproject.toml) と [固定したバージョン](../envs/jax/uv.lock) を参照してください。
 
 ## 2　短い動作確認

@@ -6,7 +6,7 @@
 
 この文書を研究の目的・原則・実験計画の正本とする。第1章は研究の原点、第2章は検証する問い、第3章は研究の制約、第4章は仮説とモデルである。「魂」は研究の動機を表す言葉であり、検査に合格した個体に意識があるという結論は出さない。
 
-本線は JAX の小さな格子世界から始める。旧 Stage 0 は予備実験。新 [Phase 0 の初回実験](docs/RESULTS.md#phase0) では、位置と摂食要求を固定した10世界で、満腹の基準を変えても身体・貯蔵・死亡時点が一致した。P0-05〜07 は模擬試験。[P8 の確認](docs/experiments/phase1-first-steps.md) を経て [Phase 1 の指定経路](docs/RESULTS.md#phase1) で移動と摂食を検査した。[実験05](docs/RESULTS.md#forager)の摂取量改善は当時の追加検査で再現しなかった。その後、[実験11](docs/RESULTS.md#gain)では初期反射0.25倍と1倍で生涯更新の平均利益を確認した。[実験12](docs/RESULTS.md#nutrient)では、14手の経験と栄養対応が一致する別地図で種類別更新型の摂取が増えた。生涯途中の規則変更への再適応、好奇心による探索と繁殖は未検証。
+本線は JAX の小さな格子世界から始める。旧 Stage 0 は予備実験。新 [Phase 0 の初回実験](docs/RESULTS.md#phase0) では、位置と摂食要求を固定した10世界で、満腹の基準を変えても身体・貯蔵・死亡時点が一致した。P0-05〜07 は模擬試験。[P8 の確認](docs/experiments/phase1-first-steps.md) を経て [Phase 1 の指定経路](docs/RESULTS.md#phase1) で移動と摂食を検査した。[実験05](docs/RESULTS.md#forager)の摂取量改善は当時の追加検査で再現しなかった。その後、[実験11](docs/RESULTS.md#gain)では初期反射0.25倍と1倍で生涯更新の平均利益を確認した。[実験12](docs/RESULTS.md#nutrient)では、14手の経験と栄養対応が一致する別地図で種類別更新型の摂取が増えた。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)で餌の見た目が反転した後の更新を検査。[実験14](docs/RESULTS.md#paid-cue)では有用な予告で有料観察が相対的に増えたが、直行のみより32室通過数が少なかった。好奇心による探索と繁殖は未検証。
 
 ## 読み方
 
