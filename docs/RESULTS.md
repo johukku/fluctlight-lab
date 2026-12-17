@@ -18,7 +18,7 @@
 
 [09](#transfer-review)・[10](#sharing-review)・[11](#gain-review)には独立査読後の検算を収録。12は[確認中断](results/nutrient/interrupted/summary.json)後に同じ1,856組で再開し、主比較を一度だけ集計した。実験12の独立査読は未実施。
 
-以降は[実験13の反転](https://github.com/johukku/fluctlight-lab/pull/17)と[実験14の有料観察](#paid-cue)（[PR #18](https://github.com/johukku/fluctlight-lab/pull/18)）を別ブランチで記録。
+以降は[実験13の反転](https://github.com/johukku/fluctlight-lab/pull/17)と[実験14の有料観察](#paid-cue)（[PR #18](https://github.com/johukku/fluctlight-lab/pull/18)）を別ブランチで記録。 [実験15A・15B](#dual)（[PR #19](https://github.com/johukku/fluctlight-lab/pull/19)）は実験14の版を土台にした。[再現手順](REPRODUCE.md#dual)。
 
 ## 01　T字迷路で、なぜ古い選択を繰り返すのか
 
