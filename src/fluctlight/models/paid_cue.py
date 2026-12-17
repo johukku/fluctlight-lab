@@ -1,4 +1,4 @@
-"""A finite sequence of forks with optional costly observations (experiment 14)."""
+"""A finite sequence of forks with optional costly observations (experiments 14-15A)."""
 from __future__ import annotations
 
 import jax
@@ -8,6 +8,7 @@ from fluctlight.dynamics import phase1 as p
 from fluctlight.models import forager as f
 
 MODES = ("learn", "blind", "fixed", "free", "direct")
+GATES = ("off", "hunger", "constant")
 
 
 def choose(weights, features, noise):
@@ -22,9 +23,25 @@ def drive(body):
     return jnp.square(jnp.maximum(0., 1. - body / 10.))
 
 
-def rollout(target, cue, noise, mode):
+def gate_features(body, gate):
+    """Entrance-gate feature vector for a single pre-gate scalar body."""
+    if not isinstance(gate, str) or gate not in GATES:
+        raise ValueError(f"unknown gate: {gate!r}")
+    b = jnp.asarray(body, dtype=jnp.float32)
+    if b.ndim != 0:
+        raise ValueError("body must be a scalar")
+    if gate == "off":
+        return jnp.array([1., 0., 0.], dtype=jnp.float32)
+    h = (jnp.float32(.4) if gate == "constant"
+         else jnp.maximum(jnp.float32(0.), jnp.float32(1.) - b / jnp.float32(10.)))
+    return jnp.stack([jnp.float32(1.), jnp.float32(0.), jnp.float32(0.), h])
+
+
+def rollout(target, cue, noise, mode, *, gate="off"):
     if mode not in MODES or target.ndim != 1 or not 1 <= len(target) <= 32:
         raise ValueError("unknown policy or invalid room count")
+    if not isinstance(gate, str) or gate not in GATES:
+        raise ValueError(f"unknown gate: {gate!r}")
     if cue.shape != target.shape or noise.shape != (len(target), 2):
         raise ValueError("invalid cue/noise shape")
     # Column 0 is an empty passage for entry and inspection. The two other
@@ -33,7 +50,7 @@ def rollout(target, cue, noise, mode):
     food = jnp.zeros((len(target), 3), jnp.float32)
     food = food.at[idx, jnp.where(target == 1, 2, 1)].set(3.)
     world = p.initial(food, jnp.array([0, 0]))
-    zeros = jnp.zeros(3, jnp.float32)
+    zeros = jnp.zeros(3 if gate == "off" else 4, jnp.float32)
     start = (world, zeros, zeros, jnp.float32(0.))
 
     def advance(state, room, slot, score, active):
@@ -59,7 +76,7 @@ def rollout(target, cue, noise, mode):
     def room_step(state, inputs):
         room, symbol, draws = inputs
         entered = state[0].alive[0]
-        look, pl, score = choose(state[1], jnp.array([1., 0., 0.]), draws[0])
+        look, pl, score = choose(state[1], gate_features(state[0].body[0], gate), draws[0])
         if mode == "direct":
             look, pl, score = jnp.int32(0), jnp.float32(0.), zeros
         state, _, s1, c1, ok1 = advance(state, room, 0, score, entered)
@@ -67,7 +84,9 @@ def rollout(target, cue, noise, mode):
         state, _, s2, c2, ok2 = advance(state, room, 0, zeros, paid)
         can_eat = state[0].alive[0]
         seen = jnp.where(can_eat & (look == 1) & (mode != "blind"), symbol, 0)
-        side, pr, score = choose(state[1], jnp.array([0., 1., seen]), draws[1])
+        eat_feat = (jnp.array([0., 1., seen], jnp.float32) if gate == "off"
+                    else jnp.array([0., 1., seen, 0.], jnp.float32))
+        side, pr, score = choose(state[1], eat_feat, draws[1])
         state, eaten, s3, c3, ok3 = advance(state, room, 1 + side, score, can_eat)
         w, weights, trace, base = state
         result = dict(look=jnp.where(entered, look, -1), side=jnp.where(can_eat, side, -1),

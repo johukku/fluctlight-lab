@@ -1,4 +1,4 @@
-"""Independent pure-NumPy vectorized reference checker for experiment 14."""
+"""Independent pure-NumPy vectorized reference checker for experiments 14-15A."""
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -7,11 +7,13 @@ import math
 import numpy as np
 
 _MODES = ("learn", "blind", "fixed", "free", "direct")
+_GATES = ("off", "hunger", "constant")
 _INT_KEYS = ("look", "side", "seen")
 _VEC_KEYS = ("weights", "trace")
 _FLOAT_KEYS = ("body", "reserve", "eaten", "spent", "food_total", "baseline", "p_look", "p_right") + _VEC_KEYS
 _F32 = np.float32
 _ZERO, _ONE, _TEN, _COST, _CLIP = _F32(0.0), _F32(1.0), _F32(10.0), _F32(0.5625), _F32(16.0)
+_CONST_GATE = _F32(0.4)
 _State = tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]
 
 
@@ -64,11 +66,13 @@ def _validate_pm1(arr: np.ndarray, name: str) -> np.ndarray:
 
 def check_batch(
     target: np.ndarray, cue: np.ndarray, noise: np.ndarray, mode: str,
-    res: Mapping[str, np.ndarray], *, tol: float = 5e-5,
+    res: Mapping[str, np.ndarray], *, tol: float = 5e-5, gate: str = "off",
 ) -> float:
     """Independently rebuild N trajectories in pure NumPy and return max abs float error."""
     if not isinstance(mode, str) or mode not in _MODES:
         raise ValueError(f"Unknown mode: {mode!r}. Expected one of {_MODES}.")
+    if not isinstance(gate, str) or gate not in _GATES:
+        raise ValueError(f"Unknown gate: {gate!r}. Expected one of {_GATES}.")
     if isinstance(tol, (bool, np.bool_)) or not isinstance(tol, (int, float, np.integer, np.floating)):
         raise ValueError(f"tol must be finite and non-negative, got {tol!r}")
     tol_val = float(tol)
@@ -88,12 +92,13 @@ def check_batch(
     if not np.isfinite(noise_arr).all():
         raise ValueError("noise contains non-finite values")
 
+    dim = 3 if gate == "off" else 4
     got: dict[str, np.ndarray] = {}
     for key in (*_INT_KEYS, "alive", *_FLOAT_KEYS):
         if key not in res:
             raise ValueError(f"Missing required key {key!r}")
         arr = np.asarray(res[key])
-        exp_shape = (n, n_rooms, 3) if key in _VEC_KEYS else (n, n_rooms)
+        exp_shape = (n, n_rooms, dim) if key in _VEC_KEYS else (n, n_rooms)
         if arr.shape != exp_shape:
             raise ValueError(f"Unexpected shape for {key}: {arr.shape} != {exp_shape}")
         if key in _INT_KEYS and not np.issubdtype(arr.dtype, np.integer):
@@ -107,10 +112,10 @@ def check_batch(
         got[key] = arr
 
     is_fixed = mode == "fixed"
-    z1, z3 = np.zeros(n, dtype=_F32), np.zeros((n, 3), dtype=_F32)
+    z1, zv = np.zeros(n, dtype=_F32), np.zeros((n, dim), dtype=_F32)
     st: _State = (
         np.full(n, _F32(6.0), dtype=_F32), np.full(n, _F32(2.0), dtype=_F32),
-        np.ones(n, dtype=bool), z3.copy(), z1.copy(), z3.copy(),
+        np.ones(n, dtype=bool), zv.copy(), z1.copy(), zv.copy(),
     )
     food_total = np.full(n, _F32(3.0 * n_rooms), dtype=_F32)
     cum_eaten, cum_spent = np.zeros(n, dtype=np.float64), np.zeros(n, dtype=np.float64)
@@ -119,14 +124,22 @@ def check_batch(
     for r in range(n_rooms):
         alive_gate = st[2].copy()
         if mode == "direct":
-            p_look, look, score1 = z1, np.where(alive_gate, np.int32(0), np.int32(-1)), z3
+            p_look, look, score1 = z1, np.where(alive_gate, np.int32(0), np.int32(-1)), zv
         else:
-            p_look = np.where(alive_gate, _sigmoid(st[3][:, 0]), _ZERO)
-            look = np.where(alive_gate, (st[3][:, 0] + noise_arr[:, r, 0] > _ZERO).astype(np.int32), np.int32(-1))
-            score1 = np.zeros((n, 3), dtype=_F32)
-            score1[:, 0] = np.where(alive_gate, look.astype(_F32) - p_look, _ZERO)
+            if gate == "off":
+                logit_look = st[3][:, 0]
+            else:
+                h = _CONST_GATE if gate == "constant" else np.maximum(_ZERO, _ONE - st[0] / _TEN)
+                logit_look = st[3][:, 0] + st[3][:, 3] * h
+            p_look = np.where(alive_gate, _sigmoid(logit_look), _ZERO)
+            look = np.where(alive_gate, (logit_look + noise_arr[:, r, 0] > _ZERO).astype(np.int32), np.int32(-1))
+            diff1 = look.astype(_F32) - p_look
+            score1 = np.zeros((n, dim), dtype=_F32)
+            score1[:, 0] = np.where(alive_gate, diff1, _ZERO)
+            if gate != "off":
+                score1[:, 3] = np.where(alive_gate, diff1 * h, _ZERO)
         st, sp1 = _step(st, alive_gate, z1, score1, is_fixed)
-        st, sp2 = _step(st, st[2] & (look == 1) & (mode != "free"), z1, z3, is_fixed)
+        st, sp2 = _step(st, st[2] & (look == 1) & (mode != "free"), z1, zv, is_fixed)
 
         alive_choice = st[2].copy()
         seen = np.where(alive_choice & (look == 1) & (mode != "blind"), cue_arr[:, r], np.int32(0))
@@ -135,7 +148,7 @@ def check_batch(
         p_right = np.where(alive_choice, _sigmoid(logit), _ZERO)
         side = np.where(alive_choice, (logit + noise_arr[:, r, 1] > _ZERO).astype(np.int32), np.int32(-1))
         diff = side.astype(_F32) - p_right
-        score3 = np.zeros((n, 3), dtype=_F32)
+        score3 = np.zeros((n, dim), dtype=_F32)
         score3[:, 1], score3[:, 2] = np.where(alive_choice, diff, _ZERO), np.where(alive_choice, diff * seen_f, _ZERO)
         eaten = np.where(alive_choice & ((2 * side - 1) == target_arr[:, r]), _F32(3.0), _ZERO)
         food_total = food_total - eaten
@@ -158,6 +171,9 @@ def check_batch(
             _check(bool(np.all(got["p_right"][~alive_choice, r] == _ZERO)), f"r={r}: dead p_right")
         if mode == "direct":
             _check(bool(np.all(got["p_look"][:, r] == _ZERO)), f"r={r}: direct p_look nonzero")
+            if gate != "off":
+                _check(bool(np.all(got["weights"][:, r, 3] == _ZERO)), f"r={r}: direct gate weight nonzero")
+                _check(bool(np.all(got["trace"][:, r, 3] == _ZERO)), f"r={r}: direct gate trace nonzero")
         if is_fixed:
             _check(bool(np.all(got["weights"][:, r] == _ZERO)), f"r={r}: fixed weights mutated")
         for k, exp in (("p_look", p_look), ("p_right", p_right), ("baseline", baseline), ("weights", w), ("trace", trace)):

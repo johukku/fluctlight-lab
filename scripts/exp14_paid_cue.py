@@ -40,17 +40,17 @@ def stage_design(stage, report):
     return sizing["n"]
 
 
-@partial(jax.jit, static_argnums=(3,))
-def batch(target, cue, noise, mode):
-    return jax.vmap(lambda t, c, z: rollout(t, c, z, mode))(target, cue, noise)
+@partial(jax.jit, static_argnums=(3, 4))
+def batch(target, cue, noise, mode, gate="off"):
+    return jax.vmap(lambda t, c, z: rollout(t, c, z, mode, gate=gate))(target, cue, noise)
 
 
-def run_cell(data, world, mode):
+def run_cell(data, world, mode, *, gate="off"):
     target, cue, noise = data["target"], data[world], data["noise"]
     parts = []
     for i in range(0, len(target), 256):
         sl = slice(i, i+256)
-        parts.append(jax.device_get(batch(target[sl], cue[sl], noise[sl], mode)))
+        parts.append(jax.device_get(batch(target[sl], cue[sl], noise[sl], mode, gate)))
     res = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
     require(all(np.isfinite(v).all() for v in res.values()) and res["finite"].all(), "nonfinite")
     require(np.abs(res["trace"]).max() <= 5.001, "trace bound")
@@ -63,7 +63,7 @@ def run_cell(data, world, mode):
     require(np.array_equal(res["extra"], extra), "incorrect observation fee")
     for k in ("weights", "baseline", "trace", "body", "reserve", "food_total"):
         require((np.diff(res[k], axis=1)[~res["alive"][:, :-1]] == 0).all(), "dead drift "+k)
-    err = check_batch(target, cue, noise, mode, res)
+    err = check_batch(target, cue, noise, mode, res, gate=gate)
     require(np.isfinite(err) and err <= 5e-5, "independent reference mismatch")
     return res, float(err)
 
@@ -72,7 +72,7 @@ def describe(key, res, cols, code):
     look = res["look"]
     paid = look == 1
     y = res["eaten"].sum(1, dtype=float)
-    q = probe(res["weights"][:, 3], code)
+    q = probe(res["weights"][:, 3, :3], code)
     cols[key+"_q"] = q
     cols[key+"_intake"] = y
     cols[key+"_alive"] = res["alive"][:, -1].astype(int)
