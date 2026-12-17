@@ -314,6 +314,8 @@ def draw_panel(d, gx, title, subtitle, accent, state, bar_scale=16.0, *, sub_siz
         ev_txt, ev_col = f"+{eaten:g} 摂取", GOLD
     elif row.get("consumed") == 2:
         ev_txt, ev_col = "Bを摂食　+0", "#be94fc"
+    elif row.get("consumed") == 1:
+        ev_txt, ev_col = "Aを摂食　+0", GOLD
     elif not alive:
         ev_txt, ev_col = "エネルギー枯渇", DEAD
     else:
