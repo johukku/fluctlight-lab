@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 import replay_forager as r
 
 
-def history(initial, cols):
+def history(initial, cols, *, season=False):
     grid = initial.copy()
     trail = [(8, 8)]
     states = []
@@ -20,6 +20,9 @@ def history(initial, cols):
             row = dict(action="", alive=True, body=6., reserve=2., eaten=0., y=8, x=8,
                        food_total=int((grid == 1).sum()*3), consumed=0)
         else:
+            if season and t == 15:
+                grid = np.choose(grid, [0, 2, 1])
+            nutritious = 2 if season and t > 14 else 1
             row = {k: v[t-1].item() for k, v in cols.items()}
             y, x = row["y"], row["x"]
             if not (0 <= y < 16 and 0 <= x < 16):
@@ -30,11 +33,11 @@ def history(initial, cols):
                 if (y, x) != trail[-1]:
                     trail.append((y, x))
             expected = grid[y, x] if row["action"] == 4 else 0
-            if row["consumed"] != expected or row["eaten"] != (3 if expected == 1 else 0):
+            if row["consumed"] != expected or row["eaten"] != (3 if expected == nutritious else 0):
                 raise ValueError("consumption")
             if expected:
                 grid[y, x] = 0
-            if row["food_total"] != 3 * (grid == 1).sum():
+            if row["food_total"] != 3 * (grid == nutritious).sum():
                 raise ValueError("remaining nutrition")
             total += row["eaten"]
             row["action"] = str(row["action"])

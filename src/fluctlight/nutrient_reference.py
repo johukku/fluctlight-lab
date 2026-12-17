@@ -47,6 +47,7 @@ def check_batch(
     res: Mapping[str, np.ndarray],
     *,
     eval_weights: np.ndarray | None = None,
+    season: tuple[int, bool, str] | None = None,
     tol: float = 5e-5,
 ) -> float:
     """Independently rebuild N trajectories in pure NumPy and return max absolute float error."""
@@ -93,6 +94,15 @@ def check_batch(
     ):
         raise ValueError(f"Expected finite noise[{n_worlds}, T>=1, 5]")
     steps = int(noise_arr.shape[1])
+    cut, flip, mode = steps, False, "full"
+    if season is not None:
+        if not isinstance(season, tuple) or len(season) != 3:
+            raise ValueError("invalid season")
+        cut, flip, mode = season
+        if (type(cut) is not int or not 0 < cut < steps or type(flip) is not bool
+                or not isinstance(mode, str) or mode not in ("full", "hold", "common")
+                or arm != "D" or eval_weights is not None):
+            raise ValueError("invalid season conditions")
 
     n_weights = 10 if arm == "D" else 6
     if eval_weights is None:
@@ -167,6 +177,8 @@ def check_batch(
     got_consumed = np.asarray(res["consumed"])
 
     for t in range(steps):
+        if t == cut and flip:
+            label_grid = np.array([0, 2, 1], dtype=np.int32)[label_grid]
         alive_before = alive.copy()
         dead = np.flatnonzero(~alive_before)
         if dead.size > 0:
@@ -320,6 +332,13 @@ def check_batch(
 
             if is_learn:
                 delta = (f32(1.5) * mod)[:, None] * trace_new
+                if t >= cut:
+                    if mode == "hold":
+                        delta.fill(0)
+                    elif mode == "common":
+                        for left, right in ((0, 6), (1, 7), (4, 8), (5, 9)):
+                            delta[:, left] = (delta[:, left] + delta[:, right]) / 2
+                            delta[:, right] = delta[:, left]
                 raw_w = wl + delta
                 w_new = np.clip(raw_w, -clip_lim, clip_lim)
                 min_clip = np.count_nonzero(np.abs(raw_w) > f32(clip_val + tol_val), axis=1)
