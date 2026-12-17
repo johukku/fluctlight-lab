@@ -19,6 +19,126 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="dual"></a>
+## 実験15A・15B　空腹と予測の上達
+
+[計画](experiments/phase1-dual.md) · [結果と判定](RESULTS.md#dual) · [15A確認の設定](results/dual/a/confirm/prediction.md) · [15B探索の設定](results/dual/b/explore/prediction.md)
+
+WSL2のホーム配下の作業場所で、開発は `143f464`、本実行は開発記録を含む `f3dba1b` の未変更の状態から、該当する段階の行だけを使う。開発で各128組、本実行は各512組。GPU使用量を別々に測るため実行は一つずつ行う。各再実行では台帳に行が増える。保存済みデータだけを確認する場合は下の検算に進む。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp15_dual.py a --dry-run
+./scripts/run_jax.sh python scripts/exp15_dual.py b --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests
+# 開発版
+./scripts/run_jax.sh python scripts/exp15_dual.py a --stage pilot
+./scripts/run_jax.sh python scripts/exp15_dual.py b --stage pilot
+# 本実行版
+./scripts/run_jax.sh python scripts/exp15_dual.py a --stage confirm
+./scripts/run_jax.sh python scripts/exp15_dual.py b --stage explore
+```
+
+### 保存値から主比較を再計算する
+
+本実行後に記録を収録した版（`6ef0362` 以降）で実行する。[A](results/dual/a/confirm/paired.csv)・[B](results/dual/b/explore/paired.csv)とも独立単位はCSVの1行。両主差の区間は各97.5%。最後にBの危険ありの生存差も、事後の95%区間として別に計算する。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+for key in ('a/pilot', 'b/pilot', 'a/confirm', 'b/explore'):
+    p = Path('docs/results/dual') / key
+    s = json.loads((p/'summary.json').read_text())
+    t = np.genfromtxt(p/'paired.csv', delimiter=',', names=True)
+    n = len(t)
+    if key.startswith('a'):
+        x = 100*np.column_stack([
+            t['hunger_signal_high'] - t['hunger_signal_low']
+            - t['off_signal_high'] + t['off_signal_low'],
+            t['hunger_signal_alive'] - t['off_signal_alive']])
+    else:
+        x = 100*np.column_stack([
+            (t['progress_equal_U'] - t['progress_equal_'+ref]
+             - t['off_equal_U'] + t['off_equal_'+ref])/64 for ref in 'NK'])
+    rng = np.random.default_rng(s['bootstrap_seed'])
+    means = np.concatenate([x[rng.integers(0,n,(500,n))].mean(1)
+                            for _ in range(40)])
+    ci = np.quantile(means, [.0125,.9875], axis=0).T
+    np.testing.assert_array_equal(x, np.column_stack([t[k] for k in s['primary']]))
+    np.testing.assert_allclose(ci, [r['ci'] for r in s['primary'].values()],
+                               rtol=0, atol=1e-12)
+    print(key, x.mean(0), x.std(0,ddof=1), ci)
+    if key == 'b/explore':
+        for mode in ('progress','error'):
+            x = 100*(t[mode+'_risk_alive']-t['off_risk_alive'])
+            rng = np.random.default_rng(151515)
+            means = np.concatenate([x[rng.integers(0,n,(500,n))].mean(1)
+                                    for _ in range(40)])
+            print(mode, np.quantile(means,[.025,.975]))
+PY
+```
+
+### 習得時点の選び方を検査する
+
+等量世界でのU到達室番号は1始まり。まず到達室を前に含む事前指定の8室ずつ、次に同じ組で到達室を除いた7室ずつを集計する。後者と選択確率の集計は事後検算。出力は各条件の16室ごとの訪問数・平均選択確率と、訪問指標・選択確率それぞれについて対象組数、前後の合計、後−前の平均と標本SD（pt）、正・同・負の数。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+from pathlib import Path
+p=Path('docs/results/dual/b/explore')
+t=np.genfromtxt(p/'paired.csv',delimiter=',',names=True)
+z=np.load(p/'inputs.npz')
+i=np.arange(len(t))
+for mode in ('progress','off','fixed','error'):
+ d=np.load(p/f'traces_{mode}.npz')
+ u=z['roles'][i[:,None],d['equal_gate']]==1
+ prob=d['equal_probs'][i,:,np.argmax(z['roles']==1,axis=1)].astype(float)
+ print(mode,'counts',u.reshape(-1,4,16).sum((0,2)),'p',prob.reshape(-1,4,16).mean((0,2)))
+ h=t[mode+'_equal_mastered'].astype(int)
+ ok=(h>=8)&(h<=56)
+ assert np.all(u.cumsum(1)[i[ok],h[ok]-1]==6)
+ for v in (u,prob):
+  block=v[i[ok,None],h[ok,None]+np.arange(-8,8)]
+  for a,b in ((block[:,:8],block[:,8:]),(block[:,:7],block[:,8:15])):
+   diff=100*(b.mean(1)-a.mean(1))
+   print(len(diff), a.sum(), b.sum(), diff.mean(), diff.std(ddof=1),
+         (diff>0).sum(),(diff==0).sum(),(diff<0).sum())
+PY
+```
+
+<a id="dual-replay"></a>
+### 保存した各室の履歴からGIFを作る
+
+`69be49e` 以降に再生コード、`01696d0` 以降に比較用GIFがある。各条件の `traces_*.npz` と組ごとの `inputs.npz` を使う。1コマは1室の終了時点。残量は身体＋貯蔵。死亡後の空欄は未行動を表す。選択基準は事前計画で固定。組番号は0始まりで、先頭と、生死が割れた両方向の最初の組を選ぶ。
+
+- [15A・予告あり](results/dual/a/confirm)。身体入力あり、なしの順。[先頭0](figures/dual-a-0.gif)、[入力ありだけ生存177](figures/dual-a-177.gif)、[入力なしだけ生存278](figures/dual-a-278.gif)。
+- [15B・危険あり](results/dual/b/explore)。進捗あり、なし、誤差報酬の順。[先頭0](figures/dual-b-0.gif)が最初の進捗ありだけ生存の組を兼ねる。[組21](figures/dual-b-21.gif)は最初の進捗あり死亡・なし生存。誤差報酬の生死は選出に使わない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+for row in "a confirm 0 177 278" "b explore 0 21"; do
+  set -- $row
+  s=$1
+  root=docs/results/dual/$1/$2
+  shift 2
+  ./scripts/run_jax.sh python scripts/replay_dual.py "$root" "$out/dry.gif" --index 0 --dry-run
+  for i in "$@"; do
+    ./scripts/run_jax.sh python scripts/replay_dual.py "$root" "$out/dual-$s-$i.gif" --index "$i"
+    cmp "$out/dual-$s-$i.gif" "docs/figures/dual-$s-$i.gif"
+  done
+done
+```
+
+同じ環境では5本とも再生成したバイト列が一致した。フォント等が異なる環境では表示も照合する。
+
 <a id="paid-cue"></a>
 ## 実験14　有料観察と記号の利用
 
