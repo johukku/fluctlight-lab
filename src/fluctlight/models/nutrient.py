@@ -105,6 +105,7 @@ def rollout(
     arm: str,
     *,
     eval_weights: Array | None = None,
+    season: tuple[int, bool, str] | None = None,
 ) -> dict[str, Array]:
     """Run a single-world T-step rollout on a 16x16 two-label grid (0=empty, 1=A, 2=B)."""
     _validate_arm(arm)
@@ -118,6 +119,15 @@ def rollout(
     noise_arr = jnp.asarray(noise, dtype=jnp.float32)
     if noise_arr.ndim != 2 or noise_arr.shape[1] != 5:
         raise ValueError("Expected noise[T, 5]")
+
+    if season is not None:
+        if not isinstance(season, tuple) or len(season) != 3:
+            raise ValueError("season must be (cut, flip, mode)")
+        cut, flip, mode = season
+        if (arm != "D" or eval_weights is not None or type(cut) is not int
+                or not 1 <= cut < len(noise_arr) or type(flip) is not bool
+                or not isinstance(mode, str) or mode not in ("full", "hold", "common")):
+            raise ValueError("invalid season or incompatible policy")
 
     n_weights = weight_dim(arm)
     if eval_weights is not None:
@@ -144,9 +154,16 @@ def rollout(
 
     def step_fn(
         carry: tuple[p.World, Array, Array, Array, Array],
-        noise_t: Array,
+        inputs,
     ) -> tuple[tuple[p.World, Array, Array, Array, Array], dict[str, Array]]:
         w, label_grid, weights, baseline, trace = carry
+        if season is None:
+            noise_t = inputs
+        else:
+            noise_t, t = inputs
+            if flip:
+                # Only the external appearance changes. Physical stores stay in place.
+                label_grid = jnp.where((t == cut) & (label_grid > 0), 3 - label_grid, label_grid)
         alive_before = w.alive[0]
 
         # Expose only local 3x3 labels, walls, body, and reserve; never physical w.food or nutrient.
@@ -181,6 +198,12 @@ def rollout(
 
         if learns:
             delta_live = weight_lr * mod_live * trace_live
+            if season is not None and mode == "hold":
+                delta_live = jnp.where(t >= cut, zero, delta_live)
+            if season is not None and mode == "common":
+                # Project increments, retaining the preference acquired before the switch.
+                twin = delta_live[jnp.array([6, 7, 2, 3, 8, 9, 0, 1, 4, 5])]
+                delta_live = jnp.where(t >= cut, (delta_live + twin) * .5, delta_live)
             raw_weights_live = weights + delta_live
             weights_live = jnp.clip(raw_weights_live, -clip_lim, clip_lim)
             clipped_live = jnp.count_nonzero(weights_live != raw_weights_live).astype(jnp.int32)
@@ -247,5 +270,6 @@ def rollout(
         return (w_step, next_labels, next_weights, next_baseline, next_trace), out
 
     carry0 = (w0, labels0, weights0, baseline0, trace0)
-    _, history = jax.lax.scan(step_fn, carry0, noise_arr)
+    xs = noise_arr if season is None else (noise_arr, jnp.arange(len(noise_arr)))
+    _, history = jax.lax.scan(step_fn, carry0, xs)
     return history
