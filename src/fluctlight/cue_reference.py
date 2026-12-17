@@ -56,10 +56,8 @@ def _step(
 
 def _validate_pm1(arr: np.ndarray, name: str) -> np.ndarray:
     raw = np.asarray(arr)
-    if (
-        raw.ndim != 2 or raw.shape[0] < 1 or not (1 <= raw.shape[1] <= 32)
-        or not np.issubdtype(raw.dtype, np.integer) or not bool(np.all((raw == 1) | (raw == -1)))
-    ):
+    ok = raw.ndim == 2 and raw.shape[0] >= 1 and 1 <= raw.shape[1] <= 32
+    if not (ok and np.issubdtype(raw.dtype, np.integer) and bool(np.all((raw == 1) | (raw == -1)))):
         raise ValueError(f"Expected integer {name}[N>=1, 1<=R<=32] with values in {{-1, +1}}")
     return raw.astype(np.int32, copy=False)
 
@@ -74,10 +72,8 @@ def check_batch(
     if isinstance(tol, (bool, np.bool_)) or not isinstance(tol, (int, float, np.integer, np.floating)):
         raise ValueError(f"tol must be finite and non-negative, got {tol!r}")
     tol_val = float(tol)
-    if not math.isfinite(tol_val) or tol_val < 0.0:
-        raise ValueError(f"tol must be finite and non-negative, got {tol!r}")
-    if not isinstance(res, Mapping):
-        raise ValueError("res must be a mapping")
+    if not math.isfinite(tol_val) or tol_val < 0.0 or not isinstance(res, Mapping):
+        raise ValueError("Invalid tol or non-mapping res")
 
     target_arr, cue_arr = _validate_pm1(target, "target"), _validate_pm1(cue, "cue")
     if cue_arr.shape != target_arr.shape:
@@ -85,9 +81,8 @@ def check_batch(
     n, n_rooms = target_arr.shape
 
     noise_raw = np.asarray(noise)
-    if noise_raw.shape != (n, n_rooms, 2) or not (
-        np.issubdtype(noise_raw.dtype, np.floating) or np.issubdtype(noise_raw.dtype, np.integer)
-    ):
+    is_real = np.issubdtype(noise_raw.dtype, np.floating) or np.issubdtype(noise_raw.dtype, np.integer)
+    if noise_raw.shape != (n, n_rooms, 2) or not is_real:
         raise ValueError(f"Expected real noise[{n}, {n_rooms}, 2]")
     noise_arr = np.asarray(noise_raw, dtype=_F32)
     if not np.isfinite(noise_arr).all():
@@ -172,7 +167,7 @@ def check_batch(
 
         cum_eaten += got["eaten"][:, r].astype(np.float64)
         cum_spent += got["spent"][:, r].astype(np.float64)
-        b64, s64, f64 = got["body"][:, r].astype(np.float64), got["reserve"][:, r].astype(np.float64), got["food_total"][:, r].astype(np.float64)
+        b64, s64, f64 = (got[k][:, r].astype(np.float64) for k in ("body", "reserve", "food_total"))
         _check(np.array_equal(f64 + b64 + s64 + cum_spent, init_energy), f"r={r}: world energy imbalance")
         _check(np.array_equal(b64 + s64, 8.0 + cum_eaten - cum_spent), f"r={r}: agent energy imbalance")
         _check(np.array_equal(f64, 3.0 * n_rooms - cum_eaten), f"r={r}: food conservation imbalance")
