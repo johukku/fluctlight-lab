@@ -15,7 +15,7 @@
 | [10　接近係数の共有](#sharing) | `exp10_confirm_20261216_183005` | `61a40d7` | [#14](https://github.com/johukku/fluctlight-lab/pull/14) | [手順](REPRODUCE.md#sharing) |
 | [11　初期反射の倍率](#gain) | `exp11_confirm_20261216_234231` | `bb2b2f8` | [#15](https://github.com/johukku/fluctlight-lab/pull/15) | [手順](REPRODUCE.md#gain) |
 | [12　栄養対応の転移](#nutrient) | `exp12_confirm_20261217_005531` | `560b270` | [#16](https://github.com/johukku/fluctlight-lab/pull/16) | [手順](REPRODUCE.md#nutrient) |
-| [13　生涯中の反転](#season) | `exp13_confirm_20261218_005709` | `2efff5e` | [実行版](https://github.com/johukku/fluctlight-lab/commit/2efff5e) | [手順](REPRODUCE.md#season) |
+| [13　生涯中の反転](#season) | `exp13_confirm_20261218_005709` | `2efff5e` | [#17](https://github.com/johukku/fluctlight-lab/pull/17) | [手順](REPRODUCE.md#season) |
 
 [09](#transfer-review)・[10](#sharing-review)・[11](#gain-review)には独立査読後の検算を収録。12は[確認中断](results/nutrient/interrupted/summary.json)後に同じ1,856組で再開し、主比較を一度だけ集計した。実験12の独立査読は未実施。
 
