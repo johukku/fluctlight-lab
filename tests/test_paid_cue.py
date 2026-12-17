@@ -60,8 +60,8 @@ class PaidCue(unittest.TestCase):
         data = inputs("pilot", 2)
         data["target"].fill(-1)
         data["noise"].fill(40.)
-        # 3 three-step rooms, then 2 two-step rooms, then a 2-step room = 13 steps.
-        data["noise"][:, 3:6, 0] = -40.
+        # One three-step room plus five two-step rooms leaves 0.6875 at gate 7.
+        data["noise"][:, 1:6, 0] = -40.
         res = simulate(data)
         np.testing.assert_array_equal(res["look"][:, 6], 1)
         np.testing.assert_array_equal(res["extra"][:, 6], .125)

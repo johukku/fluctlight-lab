@@ -47,12 +47,9 @@ def _step(
     w_new = w if is_fixed else np.clip(w + (_F32(1.5) * mod)[:, None] * trace_new, -_CLIP, _CLIP)
     act2 = active[:, None]
     nxt = (
-        np.where(active, b_new, body),
-        np.where(active, s_new, reserve),
-        np.where(active, ~died, alive),
-        np.where(act2, w_new, w),
-        np.where(active, base_new, baseline),
-        np.where(act2, trace_new, trace),
+        np.where(active, b_new, body), np.where(active, s_new, reserve),
+        np.where(active, ~died, alive), np.where(act2, w_new, w),
+        np.where(active, base_new, baseline), np.where(act2, trace_new, trace),
     )
     return nxt, np.where(active, spent, _ZERO)
 
@@ -60,24 +57,16 @@ def _step(
 def _validate_pm1(arr: np.ndarray, name: str) -> np.ndarray:
     raw = np.asarray(arr)
     if (
-        raw.ndim != 2
-        or raw.shape[0] < 1
-        or not (1 <= raw.shape[1] <= 32)
-        or not np.issubdtype(raw.dtype, np.integer)
-        or not bool(np.all((raw == 1) | (raw == -1)))
+        raw.ndim != 2 or raw.shape[0] < 1 or not (1 <= raw.shape[1] <= 32)
+        or not np.issubdtype(raw.dtype, np.integer) or not bool(np.all((raw == 1) | (raw == -1)))
     ):
         raise ValueError(f"Expected integer {name}[N>=1, 1<=R<=32] with values in {{-1, +1}}")
     return raw.astype(np.int32, copy=False)
 
 
 def check_batch(
-    target: np.ndarray,
-    cue: np.ndarray,
-    noise: np.ndarray,
-    mode: str,
-    res: Mapping[str, np.ndarray],
-    *,
-    tol: float = 5e-5,
+    target: np.ndarray, cue: np.ndarray, noise: np.ndarray, mode: str,
+    res: Mapping[str, np.ndarray], *, tol: float = 5e-5,
 ) -> float:
     """Independently rebuild N trajectories in pure NumPy and return max abs float error."""
     if not isinstance(mode, str) or mode not in _MODES:
@@ -123,16 +112,12 @@ def check_batch(
         got[key] = arr
 
     is_fixed = mode == "fixed"
+    z1, z3 = np.zeros(n, dtype=_F32), np.zeros((n, 3), dtype=_F32)
     st: _State = (
-        np.full(n, _F32(6.0), dtype=_F32),
-        np.full(n, _F32(2.0), dtype=_F32),
-        np.ones(n, dtype=bool),
-        np.zeros((n, 3), dtype=_F32),
-        np.zeros(n, dtype=_F32),
-        np.zeros((n, 3), dtype=_F32),
+        np.full(n, _F32(6.0), dtype=_F32), np.full(n, _F32(2.0), dtype=_F32),
+        np.ones(n, dtype=bool), z3.copy(), z1.copy(), z3.copy(),
     )
     food_total = np.full(n, _F32(3.0 * n_rooms), dtype=_F32)
-    z1, z3 = np.zeros(n, dtype=_F32), np.zeros((n, 3), dtype=_F32)
     cum_eaten, cum_spent = np.zeros(n, dtype=np.float64), np.zeros(n, dtype=np.float64)
     init_energy, max_err = np.full(n, 3.0 * n_rooms + 8.0), 0.0
 
