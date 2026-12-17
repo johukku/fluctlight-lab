@@ -28,3 +28,5 @@ exp14_pilot_20261218_011703,2026-12-18T01:17:03+09:00,795b4d6,exp14_paid_cue_jax
 exp14_confirm_20261218_011723,2026-12-18T01:17:23+09:00,78b90db,exp14_paid_cue_jax,ok,world=32000000+i (confirm;N=512),float32,True,192.0,4.8382,host_peak_rss_mib=859.43;summary=runs/exp14_confirm_20261218_011723/summary.json
 exp15a_pilot_20261218_024722,2026-12-18T02:47:22+09:00,143f464,exp15a_jax,ok,world=34000000+i (pilot;N=128),float32,True,160.0,5.1347,host_peak_rss_mib=872.96;summary=runs/exp15a_pilot_20261218_024722/summary.json
 exp15b_pilot_20261218_024728,2026-12-18T02:47:28+09:00,143f464,exp15b_jax,ok,world=37000000+i (pilot;N=128),float32,True,96.12,6.5409,host_peak_rss_mib=886.56;summary=runs/exp15b_pilot_20261218_024728/summary.json
+exp15a_confirm_20261218_024754,2026-12-18T02:47:54+09:00,f3dba1b,exp15a_jax,ok,world=35000000+i (confirm;N=512),float32,True,160.0,5.3169,host_peak_rss_mib=865.96;summary=runs/exp15a_confirm_20261218_024754/summary.json
+exp15b_explore_20261218_024801,2026-12-18T02:48:01+09:00,f3dba1b,exp15b_jax,ok,world=38000000+i (explore;N=512),float32,True,96.25,7.5272,host_peak_rss_mib=911.74;summary=runs/exp15b_explore_20261218_024801/summary.json

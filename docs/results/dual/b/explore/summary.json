@@ -1,0 +1,1143 @@
+{
+  "stage": "explore",
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "study": "b",
+  "seed_base": 38000000,
+  "bootstrap_seed": 150002,
+  "draws": 20000,
+  "god_experiment": false,
+  "status": "ok",
+  "exp_id": "exp15b_explore_20261218_024801",
+  "git_commit": "f3dba1b303568ec809a2da52087610196ba93998",
+  "timestamp": "2026-12-18T02:48:01+09:00",
+  "rooms": 64,
+  "max_steps": 128,
+  "modes": [
+    "progress",
+    "off",
+    "error",
+    "fixed"
+  ],
+  "design": {
+    "sds": [
+      10.60565666591722,
+      10.214221369276997
+    ],
+    "raw_n": 256,
+    "n": 512,
+    "halfwidths_pt": [
+      1.0545935269790216,
+      1.0156704180126057
+    ],
+    "precision_shortfall": false
+  },
+  "pilot_id": "exp15b_pilot_20261218_024728",
+  "pilot_commit": "143f4646b4d1f498d4ac5144d6d9ee2cac2243bc",
+  "n": 512,
+  "cells": {
+    "progress_equal": {
+      "steps": 65536,
+      "clips": 0,
+      "survived": 512,
+      "intake": {
+        "n": 512,
+        "mean": 72.0,
+        "sd": 0.0,
+        "median": 72.0,
+        "positive": 512,
+        "tied": 0,
+        "negative": 0
+      },
+      "no_intake": 0,
+      "hungry": 0,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 20.19921875,
+          "sd": 3.851875718514374,
+          "median": 20.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2600,
+          2602,
+          2532,
+          2608
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 512,
+        "eligible": 500,
+        "before": 1776,
+        "after": 1497,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 23.935546875,
+          "sd": 4.128293157833593,
+          "median": 24.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2979,
+          3054,
+          3111,
+          3111
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.40901411656523123,
+          "sd": 0.13610158976274575,
+          "median": 0.33333316445350647,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 2.204903488279425e-05,
+          "sd": 0.00014686129277430271,
+          "median": 1.7899385653663558e-06,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 19.865234375,
+          "sd": 4.013602403109283,
+          "median": 20.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2613,
+          2536,
+          2549,
+          2473
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": -0.09740468386735301,
+          "sd": 0.30735928060181067,
+          "median": -0.05842479318380356,
+          "positive": 218,
+          "tied": 0,
+          "negative": 294
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.1568447258942518,
+          "sd": 0.18773900285266998,
+          "median": 1.0786259343002311,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    },
+    "progress_risk": {
+      "steps": 58389,
+      "clips": 0,
+      "survived": 392,
+      "intake": {
+        "n": 512,
+        "mean": 65.160400390625,
+        "sd": 21.130275959372067,
+        "median": 73.625,
+        "positive": 512,
+        "tied": 0,
+        "negative": 0
+      },
+      "no_intake": 0,
+      "hungry": 7420,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 18.1015625,
+          "sd": 6.522986414308438,
+          "median": 18.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2649,
+          2471,
+          2163,
+          1985
+        ],
+        "hungry": 2657,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 499,
+        "eligible": 464,
+        "before": 1648,
+        "after": 1414,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 22.41015625,
+          "sd": 9.19476869769488,
+          "median": 23.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2930,
+          2924,
+          2813,
+          2807
+        ],
+        "hungry": 2591,
+        "progress": {
+          "n": 512,
+          "mean": 0.40640328713925555,
+          "sd": 0.1329263025337689,
+          "median": 0.3333333134651184,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.007282822294556145,
+          "sd": 0.03340239582087601,
+          "median": 3.1821130050957436e-06,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 16.57421875,
+          "sd": 6.229652543844274,
+          "median": 16.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2601,
+          2272,
+          1973,
+          1640
+        ],
+        "hungry": 2172,
+        "progress": {
+          "n": 512,
+          "mean": -0.09076926679699682,
+          "sd": 0.2922671019378449,
+          "median": -0.05618247389793396,
+          "positive": 222,
+          "tied": 0,
+          "negative": 290
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.146874689068913,
+          "sd": 0.17046605549298777,
+          "median": 1.0734648443684032,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    },
+    "off_equal": {
+      "steps": 65536,
+      "clips": 0,
+      "survived": 512,
+      "intake": {
+        "n": 512,
+        "mean": 72.0,
+        "sd": 0.0,
+        "median": 72.0,
+        "positive": 512,
+        "tied": 0,
+        "negative": 0
+      },
+      "no_intake": 0,
+      "hungry": 0,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 21.349609375,
+          "sd": 2.3301058331099793,
+          "median": 21.5,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2685,
+          2754,
+          2723,
+          2769
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 512,
+        "eligible": 507,
+        "before": 1661,
+        "after": 1320,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 21.328125,
+          "sd": 2.371089323339878,
+          "median": 21.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2745,
+          2697,
+          2705,
+          2773
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.40244474372593686,
+          "sd": 0.12259824690386278,
+          "median": 0.3333323001861572,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.9623915544129955e-05,
+          "sd": 3.735610138720061e-05,
+          "median": 1.0056922494783294e-05,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 21.322265625,
+          "sd": 2.3969265104355144,
+          "median": 21.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2762,
+          2741,
+          2764,
+          2650
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": -0.06317452595976647,
+          "sd": 0.29133256871193314,
+          "median": -0.03257173299789429,
+          "positive": 229,
+          "tied": 0,
+          "negative": 283
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.144665106987643,
+          "sd": 0.17031510545048173,
+          "median": 1.080660584338578,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    },
+    "off_risk": {
+      "steps": 58614,
+      "clips": 0,
+      "survived": 389,
+      "intake": {
+        "n": 512,
+        "mean": 64.201416015625,
+        "sd": 19.87512511983601,
+        "median": 72.375,
+        "positive": 512,
+        "tied": 0,
+        "negative": 0
+      },
+      "no_intake": 0,
+      "hungry": 8502,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 19.390625,
+          "sd": 6.3121469888311825,
+          "median": 20.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2723,
+          2705,
+          2349,
+          2151
+        ],
+        "hungry": 3245,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 503,
+        "eligible": 471,
+        "before": 1560,
+        "after": 1248,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 20.076171875,
+          "sd": 7.540630881027403,
+          "median": 21.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2712,
+          2564,
+          2490,
+          2513
+        ],
+        "hungry": 2694,
+        "progress": {
+          "n": 512,
+          "mean": 0.40035578154493123,
+          "sd": 0.1207355729923273,
+          "median": 0.33333325386047363,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.006079052716389581,
+          "sd": 0.02847448803765209,
+          "median": 1.0056922494783294e-05,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 17.83984375,
+          "sd": 5.938508643341779,
+          "median": 18.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2747,
+          2506,
+          2126,
+          1755
+        ],
+        "hungry": 2563,
+        "progress": {
+          "n": 512,
+          "mean": -0.06464120613236446,
+          "sd": 0.28738250035088886,
+          "median": -0.02562984824180603,
+          "positive": 238,
+          "tied": 0,
+          "negative": 274
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.1341532124686013,
+          "sd": 0.16056092045938541,
+          "median": 1.0631446390916217,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    },
+    "error_equal": {
+      "steps": 65536,
+      "clips": 0,
+      "survived": 512,
+      "intake": {
+        "n": 512,
+        "mean": 72.0,
+        "sd": 0.0,
+        "median": 72.0,
+        "positive": 512,
+        "tied": 0,
+        "negative": 0
+      },
+      "no_intake": 0,
+      "hungry": 0,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 5.001953125,
+          "sd": 3.006515445010404,
+          "median": 4.0,
+          "positive": 509,
+          "tied": 3,
+          "negative": 0
+        },
+        "blocks": [
+          1465,
+          573,
+          310,
+          213
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 357,
+        "eligible": 316,
+        "before": 1099,
+        "after": 580,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 8.4296875,
+          "sd": 5.542129828258095,
+          "median": 8.0,
+          "positive": 504,
+          "tied": 8,
+          "negative": 0
+        },
+        "blocks": [
+          2571,
+          936,
+          481,
+          328
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.4017225092393346,
+          "sd": 0.2168158788441017,
+          "median": 0.3331452012062073,
+          "positive": 478,
+          "tied": 34,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.14009993779704316,
+          "sd": 0.2664205813133597,
+          "median": 0.017817948013544083,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 50.568359375,
+          "sd": 6.910612874211038,
+          "median": 51.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          4156,
+          6683,
+          7401,
+          7651
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": -0.07299632366630249,
+          "sd": 0.3594786902246707,
+          "median": -0.01845008134841919,
+          "positive": 246,
+          "tied": 0,
+          "negative": 266
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.1579817160034513,
+          "sd": 0.18923837520424433,
+          "median": 1.0868740898553644,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    },
+    "error_risk": {
+      "steps": 48290,
+      "clips": 0,
+      "survived": 218,
+      "intake": {
+        "n": 512,
+        "mean": 48.83544921875,
+        "sd": 25.254793061837628,
+        "median": 54.25,
+        "positive": 510,
+        "tied": 2,
+        "negative": 0
+      },
+      "no_intake": 2,
+      "hungry": 7903,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 4.482421875,
+          "sd": 2.945639849513693,
+          "median": 4.0,
+          "positive": 494,
+          "tied": 18,
+          "negative": 0
+        },
+        "blocks": [
+          1478,
+          508,
+          212,
+          97
+        ],
+        "hungry": 626,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 309,
+        "eligible": 240,
+        "before": 905,
+        "after": 488,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 7.408203125,
+          "sd": 4.883312682306964,
+          "median": 7.0,
+          "positive": 497,
+          "tied": 15,
+          "negative": 0
+        },
+        "blocks": [
+          2513,
+          827,
+          306,
+          147
+        ],
+        "hungry": 990,
+        "progress": {
+          "n": 512,
+          "mean": 0.38347929070005193,
+          "sd": 0.22484803767227166,
+          "median": 0.33227625489234924,
+          "positive": 463,
+          "tied": 49,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.18224294217587095,
+          "sd": 0.30246113604481967,
+          "median": 0.03167635202407837,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 35.427734375,
+          "sd": 17.158711546647286,
+          "median": 40.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          4040,
+          5438,
+          4810,
+          3851
+        ],
+        "hungry": 6287,
+        "progress": {
+          "n": 512,
+          "mean": -0.09823699718981516,
+          "sd": 0.38591554585907495,
+          "median": -0.02737891674041748,
+          "positive": 234,
+          "tied": 6,
+          "negative": 272
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.1804622431027556,
+          "sd": 0.19210344550021308,
+          "median": 1.1052360747132326,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    },
+    "fixed_equal": {
+      "steps": 65536,
+      "clips": 0,
+      "survived": 512,
+      "intake": {
+        "n": 512,
+        "mean": 72.0,
+        "sd": 0.0,
+        "median": 72.0,
+        "positive": 512,
+        "tied": 0,
+        "negative": 0
+      },
+      "no_intake": 0,
+      "hungry": 0,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 21.169921875,
+          "sd": 3.6506484952888303,
+          "median": 21.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2670,
+          2743,
+          2682,
+          2744
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 512,
+        "eligible": 506,
+        "before": 1650,
+        "after": 1338,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 21.4140625,
+          "sd": 3.747463264631845,
+          "median": 21.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2767,
+          2704,
+          2722,
+          2771
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": 0.40442897053435445,
+          "sd": 0.1260399383298536,
+          "median": 0.33333298563957214,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 7.604882876888208e-05,
+          "sd": 0.00035633881506794385,
+          "median": 1.0056922494783294e-05,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 21.416015625,
+          "sd": 3.732333119172984,
+          "median": 21.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2755,
+          2745,
+          2788,
+          2677
+        ],
+        "hungry": 0,
+        "progress": {
+          "n": 512,
+          "mean": -0.06197576619160827,
+          "sd": 0.2925352874218575,
+          "median": -0.019921213388442993,
+          "positive": 238,
+          "tied": 0,
+          "negative": 274
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.1417625550150898,
+          "sd": 0.1704949219231281,
+          "median": 1.0721746591687662,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    },
+    "fixed_risk": {
+      "steps": 51365,
+      "clips": 0,
+      "survived": 246,
+      "intake": {
+        "n": 512,
+        "mean": 52.014892578125,
+        "sd": 22.686858445440773,
+        "median": 61.125,
+        "positive": 512,
+        "tied": 0,
+        "negative": 0
+      },
+      "no_intake": 0,
+      "hungry": 8947,
+      "K": {
+        "count": {
+          "n": 512,
+          "mean": 16.630859375,
+          "sd": 6.779333222885405,
+          "median": 18.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2658,
+          2400,
+          1931,
+          1526
+        ],
+        "hungry": 2961,
+        "progress": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 512,
+          "negative": 0
+        }
+      },
+      "mastery": {
+        "reached": 493,
+        "eligible": 436,
+        "before": 1426,
+        "after": 1150,
+        "lost": 0,
+        "regained": 0
+      },
+      "U": {
+        "count": {
+          "n": 512,
+          "mean": 16.876953125,
+          "sd": 6.3645372753796225,
+          "median": 18.0,
+          "positive": 511,
+          "tied": 1,
+          "negative": 0
+        },
+        "blocks": [
+          2753,
+          2376,
+          1920,
+          1592
+        ],
+        "hungry": 2993,
+        "progress": {
+          "n": 512,
+          "mean": 0.40021548606455326,
+          "sd": 0.12873606164669352,
+          "median": 0.33333146572113037,
+          "positive": 511,
+          "tied": 1,
+          "negative": 0
+        },
+        "loss": {
+          "n": 512,
+          "mean": 0.012716500027234963,
+          "sd": 0.059317249357653375,
+          "median": 5.65049908942683e-05,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      },
+      "N": {
+        "count": {
+          "n": 512,
+          "mean": 16.8046875,
+          "sd": 6.481717288030769,
+          "median": 17.0,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        },
+        "blocks": [
+          2740,
+          2423,
+          1959,
+          1482
+        ],
+        "hungry": 2993,
+        "progress": {
+          "n": 512,
+          "mean": -0.0464102743571857,
+          "sd": 0.29077888329679735,
+          "median": 0.00023213401436805725,
+          "positive": 257,
+          "tied": 0,
+          "negative": 255
+        },
+        "loss": {
+          "n": 512,
+          "mean": 1.1385332235388406,
+          "sd": 0.17164379410057745,
+          "median": 1.064394288110572,
+          "positive": 512,
+          "tied": 0,
+          "negative": 0
+        }
+      }
+    }
+  },
+  "max_error": 1.4156103134155273e-05,
+  "primary": {
+    "vs_noise_pt": {
+      "n": 512,
+      "mean": 6.3507080078125,
+      "sd": 10.344813371822704,
+      "median": 6.25,
+      "positive": 361,
+      "tied": 41,
+      "negative": 110,
+      "ci": [
+        5.3192138671875,
+        7.373046875
+      ],
+      "normal": [
+        5.325983679194519,
+        7.375432336430481
+      ],
+      "direction_met": true,
+      "verdict": "positive"
+    },
+    "vs_known_pt": {
+      "n": 512,
+      "mean": 5.87158203125,
+      "sd": 9.306452131927847,
+      "median": 4.6875,
+      "positive": 374,
+      "tied": 36,
+      "negative": 102,
+      "ci": [
+        4.9652099609375,
+        6.7901611328125
+      ],
+      "normal": [
+        4.949714466323128,
+        6.793449596176872
+      ],
+      "direction_met": true,
+      "verdict": "positive"
+    }
+  },
+  "duration_sec": 7.5272,
+  "peak_vram_mib": 96.25,
+  "peak_rss_mib": 911.74
+}
