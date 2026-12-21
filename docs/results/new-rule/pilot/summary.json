@@ -1,0 +1,1689 @@
+{
+  "stage": "pilot",
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "seed_base": 40000000,
+  "bootstrap_seed": 160001,
+  "draws": 20000,
+  "god_experiment": false,
+  "status": "ok",
+  "rooms": 256,
+  "switch_room": 129,
+  "modes": [
+    "first",
+    "sparse",
+    "recent",
+    "off",
+    "fixed"
+  ],
+  "worlds": [
+    "same",
+    "rule",
+    "noise"
+  ],
+  "exp_id": "exp16_pilot_20261222_001247",
+  "git_commit": "c99ebd332d5bb037e4d256debcee215dea97d4d6",
+  "timestamp": "2026-12-22T00:12:47+09:00",
+  "n": 256,
+  "cells": {
+    "first_same": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5154,
+          5057,
+          5107,
+          5040
+        ],
+        "U": [
+          6110,
+          6174,
+          6232,
+          6067
+        ],
+        "N": [
+          5120,
+          5153,
+          5045,
+          5277
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 39.63671875,
+        "sd": 16.63320737628642,
+        "median": 37.5,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 48.04296875,
+        "sd": 19.11436451362702,
+        "median": 46.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.31359795207720254,
+        "sd": 0.13621004966663902,
+        "median": 0.2936253647203557,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 5.083057696975146e-09,
+        "sd": 4.1308816054064734e-08,
+        "median": 3.197442310920451e-12,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "first_rule": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5154,
+          5057,
+          4795,
+          4634
+        ],
+        "U": [
+          6110,
+          6174,
+          6398,
+          6239
+        ],
+        "N": [
+          5120,
+          5153,
+          5191,
+          5511
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 36.83203125,
+        "sd": 16.45716690455893,
+        "median": 34.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 49.36328125,
+        "sd": 19.923305384058906,
+        "median": 46.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.2914444786624131,
+        "sd": 0.1335982857707007,
+        "median": 0.2678209348814562,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": -0.33173082990442115,
+        "sd": 0.0047285231314095864,
+        "median": -0.3332956658477997,
+        "positive": 0,
+        "tied": 0,
+        "negative": 256
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 5.8443919331699345e-05,
+        "sd": 0.0003879069104744788,
+        "median": 3.1928379939927254e-09,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 5.083057696975146e-09,
+        "sd": 4.1308816054064734e-08,
+        "median": 3.197442310920451e-12,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "first_noise": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5154,
+          5057,
+          5071,
+          5028
+        ],
+        "U": [
+          6110,
+          6174,
+          6240,
+          6021
+        ],
+        "N": [
+          5120,
+          5153,
+          5073,
+          5335
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 0,
+      "K": {
+        "n": 256,
+        "mean": 39.44921875,
+        "sd": 17.051403236344843,
+        "median": 37.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 47.89453125,
+        "sd": 19.39639670839942,
+        "median": 46.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.3107220041264327,
+        "sd": 0.1386656409585501,
+        "median": 0.28649143979419023,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": -0.046790124877091444,
+        "sd": 0.05489698245824072,
+        "median": -0.02642171550542116,
+        "positive": 0,
+        "tied": 0,
+        "negative": 256
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 1.1403703744300793,
+        "sd": 0.16469094150000135,
+        "median": 1.079265172806926,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 5.083057696975146e-09,
+        "sd": 4.1308816054064734e-08,
+        "median": 3.197442310920451e-12,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "sparse_same": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5213,
+          5124,
+          5141,
+          5100
+        ],
+        "U": [
+          6084,
+          6106,
+          6110,
+          5867
+        ],
+        "N": [
+          5087,
+          5154,
+          5133,
+          5417
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 40.00390625,
+        "sd": 15.352204426720089,
+        "median": 39.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 46.78515625,
+        "sd": 15.988130841928566,
+        "median": 45.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.31556180210463936,
+        "sd": 0.12234952890499048,
+        "median": 0.3073077700100839,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 7.706932287507295e-06,
+        "sd": 1.9166423189823244e-05,
+        "median": 1.7899385653663558e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "sparse_rule": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5213,
+          5124,
+          4906,
+          4674
+        ],
+        "U": [
+          6084,
+          6106,
+          6254,
+          6117
+        ],
+        "N": [
+          5087,
+          5154,
+          5224,
+          5593
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 254,
+      "K": {
+        "n": 256,
+        "mean": 37.421875,
+        "sd": 15.13370961353054,
+        "median": 36.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 48.32421875,
+        "sd": 16.74562744727534,
+        "median": 47.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.2950650279714182,
+        "sd": 0.12006420359056502,
+        "median": 0.2800948054064065,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": -0.319827431120113,
+        "sd": 0.02395534813657993,
+        "median": -0.32958541566040367,
+        "positive": 0,
+        "tied": 0,
+        "negative": 256
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 0.0020620445605249865,
+        "sd": 0.009730415619213133,
+        "median": 3.1784393414113765e-05,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 7.706932287507295e-06,
+        "sd": 1.9166423189823244e-05,
+        "median": 1.7899385653663558e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "sparse_noise": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5213,
+          5124,
+          5100,
+          5083
+        ],
+        "U": [
+          6084,
+          6106,
+          6134,
+          5859
+        ],
+        "N": [
+          5087,
+          5154,
+          5150,
+          5442
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 0,
+      "K": {
+        "n": 256,
+        "mean": 39.77734375,
+        "sd": 15.399555454972859,
+        "median": 39.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 46.84765625,
+        "sd": 16.25061791811586,
+        "median": 46.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.3128272766265354,
+        "sd": 0.12254746937539067,
+        "median": 0.30379308259580284,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": -0.04674824363348762,
+        "sd": 0.060101550576990306,
+        "median": -0.02240956388413906,
+        "positive": 0,
+        "tied": 0,
+        "negative": 256
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 1.1402447326119285,
+        "sd": 0.18030464677277216,
+        "median": 1.0672286850268589,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 7.706932287507295e-06,
+        "sd": 1.9166423189823244e-05,
+        "median": 1.7899385653663558e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "recent_same": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5154,
+          4918,
+          4908,
+          4849
+        ],
+        "U": [
+          6054,
+          6082,
+          6237,
+          6088
+        ],
+        "N": [
+          5176,
+          5384,
+          5239,
+          5447
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 38.11328125,
+        "sd": 14.703036213553268,
+        "median": 37.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 48.14453125,
+        "sd": 16.46310817433342,
+        "median": 48.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.30092261495565253,
+        "sd": 0.11769527863819469,
+        "median": 0.28455392294563353,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 3.543468885068568e-05,
+        "sd": 0.00035508697537799333,
+        "median": 1.7899385653663558e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "recent_rule": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5154,
+          4918,
+          5196,
+          5294
+        ],
+        "U": [
+          6054,
+          6082,
+          6054,
+          5865
+        ],
+        "N": [
+          5176,
+          5384,
+          5134,
+          5225
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 255,
+      "K": {
+        "n": 256,
+        "mean": 40.9765625,
+        "sd": 15.39134712026438,
+        "median": 39.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 46.55859375,
+        "sd": 16.0192434637832,
+        "median": 47.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.32430125616269834,
+        "sd": 0.12319686993004904,
+        "median": 0.3089787510689348,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.2570565235596738,
+        "sd": 0.08319694947511659,
+        "median": 0.33250750704610255,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.2578125073341653,
+        "sd": 0.08312883620648465,
+        "median": 0.3333333134651184,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 0.002267945542481886,
+        "sd": 0.02027775507442415,
+        "median": 1.787897332405919e-05,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 3.543468885068568e-05,
+        "sd": 0.00035508697537799333,
+        "median": 1.7899385653663558e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "recent_noise": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5154,
+          4918,
+          4988,
+          5055
+        ],
+        "U": [
+          6054,
+          6082,
+          6210,
+          6002
+        ],
+        "N": [
+          5176,
+          5384,
+          5186,
+          5327
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 0,
+      "K": {
+        "n": 256,
+        "mean": 39.23046875,
+        "sd": 16.523471403745404,
+        "median": 37.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 47.703125,
+        "sd": 17.997106248876047,
+        "median": 47.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.3107538880605034,
+        "sd": 0.13440891526398305,
+        "median": 0.2938775341026485,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": -0.05341774956787049,
+        "sd": 0.7203765826690498,
+        "median": -0.12298072222620249,
+        "positive": 115,
+        "tied": 0,
+        "negative": 141
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.3417082424275577,
+        "sd": 0.7308822489073055,
+        "median": 0.2867034077644348,
+        "positive": 172,
+        "tied": 0,
+        "negative": 84
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 1.1455535930772625,
+        "sd": 0.1631541327545576,
+        "median": 1.0823107134671552,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 3.543468885068568e-05,
+        "sd": 0.00035508697537799333,
+        "median": 1.7899385653663558e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "off_same": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5504,
+          5365,
+          5469,
+          5444
+        ],
+        "U": [
+          5459,
+          5487,
+          5516,
+          5364
+        ],
+        "N": [
+          5421,
+          5532,
+          5399,
+          5576
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 42.62890625,
+        "sd": 9.602643854433946,
+        "median": 42.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 42.5,
+        "sd": 9.716773449788247,
+        "median": 41.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.33532248583605906,
+        "sd": 0.08161078076146173,
+        "median": 0.325311808148399,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 7.045327638802168e-06,
+        "sd": 6.328776147646366e-06,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "off_rule": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5504,
+          5365,
+          5469,
+          5444
+        ],
+        "U": [
+          5459,
+          5487,
+          5516,
+          5364
+        ],
+        "N": [
+          5421,
+          5532,
+          5399,
+          5576
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 42.62890625,
+        "sd": 9.602643854433946,
+        "median": 42.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 42.5,
+        "sd": 9.716773449788247,
+        "median": 41.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.33532248583605906,
+        "sd": 0.08161078076146173,
+        "median": 0.325311808148399,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.2571386549472172,
+        "sd": 0.08319377616160917,
+        "median": 0.3332738159915607,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.2571614650078118,
+        "sd": 0.08318767585101026,
+        "median": 0.333333283662796,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 6.842628176756405e-05,
+        "sd": 0.00021157372233615872,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 7.045327638802168e-06,
+        "sd": 6.328776147646366e-06,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "off_noise": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5504,
+          5365,
+          5469,
+          5444
+        ],
+        "U": [
+          5459,
+          5487,
+          5516,
+          5364
+        ],
+        "N": [
+          5421,
+          5532,
+          5399,
+          5576
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 0,
+      "K": {
+        "n": 256,
+        "mean": 42.62890625,
+        "sd": 9.602643854433946,
+        "median": 42.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 42.5,
+        "sd": 9.716773449788247,
+        "median": 41.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.33532248583605906,
+        "sd": 0.08161078076146173,
+        "median": 0.325311808148399,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.07260445206111399,
+        "sd": 0.8146443848046954,
+        "median": -0.0037890663370490074,
+        "positive": 128,
+        "tied": 0,
+        "negative": 128
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.4534549360978417,
+        "sd": 0.8557485848569345,
+        "median": 0.4454818665981293,
+        "positive": 176,
+        "tied": 0,
+        "negative": 80
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 1.1444461450621275,
+        "sd": 0.1863696854383383,
+        "median": 1.0693789716298459,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 7.045327638802168e-06,
+        "sd": 6.328776147646366e-06,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "fixed_same": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5503,
+          5395,
+          5466,
+          5391
+        ],
+        "U": [
+          5435,
+          5490,
+          5538,
+          5488
+        ],
+        "N": [
+          5446,
+          5499,
+          5380,
+          5505
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 42.41015625,
+        "sd": 5.126606336018965,
+        "median": 42.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 43.0703125,
+        "sd": 5.486787829529634,
+        "median": 43.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.3333333432674408,
+        "sd": 0.0,
+        "median": 0.3333333432674408,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 1.681509255331559e-05,
+        "sd": 4.344154917454169e-05,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "fixed_rule": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5503,
+          5395,
+          5466,
+          5391
+        ],
+        "U": [
+          5435,
+          5490,
+          5538,
+          5488
+        ],
+        "N": [
+          5446,
+          5499,
+          5380,
+          5505
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 256,
+      "K": {
+        "n": 256,
+        "mean": 42.41015625,
+        "sd": 5.126606336018965,
+        "median": 42.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 43.0703125,
+        "sd": 5.486787829529634,
+        "median": 43.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.3333333432674408,
+        "sd": 0.0,
+        "median": 0.3333333432674408,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": 0.24869322257488372,
+        "sd": 0.08348578677935693,
+        "median": 0.16666656010752945,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.24869792157551274,
+        "sd": 0.08348638099380325,
+        "median": 0.16666674613952637,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 1.4096792653545132e-05,
+        "sd": 2.956925010386972e-05,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 1.681509255331559e-05,
+        "sd": 4.344154917454169e-05,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "fixed_noise": {
+      "survived": 256,
+      "clips": 0,
+      "steps": 131072,
+      "intake": {
+        "n": 256,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "blocks": {
+        "K": [
+          5503,
+          5395,
+          5466,
+          5391
+        ],
+        "U": [
+          5435,
+          5490,
+          5538,
+          5488
+        ],
+        "N": [
+          5446,
+          5499,
+          5380,
+          5505
+        ]
+      },
+      "u_learned": 256,
+      "k_learned": 0,
+      "K": {
+        "n": 256,
+        "mean": 42.41015625,
+        "sd": 5.126606336018965,
+        "median": 42.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "U": {
+        "n": 256,
+        "mean": 43.0703125,
+        "sd": 5.486787829529634,
+        "median": 43.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprob": {
+        "n": 256,
+        "mean": 0.3333333432674408,
+        "sd": 0.0,
+        "median": 0.3333333432674408,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Kprogress": {
+        "n": 256,
+        "mean": -0.012831941571675998,
+        "sd": 0.8113448185079148,
+        "median": 0.00199104193598032,
+        "positive": 128,
+        "tied": 0,
+        "negative": 128
+      },
+      "Kchange": {
+        "n": 256,
+        "mean": 0.350852798379492,
+        "sd": 0.8424447000359983,
+        "median": 0.26203184574842453,
+        "positive": 167,
+        "tied": 0,
+        "negative": 89
+      },
+      "Kloss": {
+        "n": 256,
+        "mean": 1.138578687520293,
+        "sd": 0.1769959390551121,
+        "median": 1.0741298003664679,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "Uloss": {
+        "n": 256,
+        "mean": 1.681509255331559e-05,
+        "sd": 4.344154917454169e-05,
+        "median": 5.6570897868368775e-06,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    }
+  },
+  "max_error": 2.384185791015625e-07,
+  "primary": {
+    "vs_same_pt": {
+      "n": 256,
+      "mean": 2.2369384765625,
+      "sd": 3.8961925806942457,
+      "median": 1.5625,
+      "positive": 189,
+      "tied": 26,
+      "negative": 41,
+      "ci": [
+        1.702880859375,
+        2.789306640625
+      ],
+      "normal": [
+        1.6911305984144949,
+        2.782746354710505
+      ],
+      "direction_met": true,
+      "verdict": "positive"
+    },
+    "vs_noise_pt": {
+      "n": 256,
+      "mean": 1.3641357421875,
+      "sd": 6.904754035309256,
+      "median": 1.5625,
+      "positive": 152,
+      "tied": 17,
+      "negative": 87,
+      "ci": [
+        0.4058837890625,
+        2.33154296875
+      ],
+      "normal": [
+        0.39686601126611465,
+        2.3314054731088856
+      ],
+      "direction_met": true,
+      "verdict": "positive"
+    }
+  },
+  "auxiliary": {
+    "first_vs_same_pt": {
+      "n": 256,
+      "mean": -2.191162109375,
+      "sd": 2.403862678390484,
+      "median": -1.5625,
+      "positive": 13,
+      "tied": 21,
+      "negative": 222
+    },
+    "sparse_vs_same_pt": {
+      "n": 256,
+      "mean": -2.0172119140625,
+      "sd": 2.7926336349200747,
+      "median": -1.5625,
+      "positive": 28,
+      "tied": 23,
+      "negative": 205
+    },
+    "recent_vs_same_pt": {
+      "n": 256,
+      "mean": 2.2369384765625,
+      "sd": 3.8961925806942457,
+      "median": 1.5625,
+      "positive": 189,
+      "tied": 26,
+      "negative": 41
+    },
+    "off_vs_same_pt": {
+      "n": 256,
+      "mean": 0.0,
+      "sd": 0.0,
+      "median": 0.0,
+      "positive": 0,
+      "tied": 256,
+      "negative": 0
+    },
+    "fixed_vs_same_pt": {
+      "n": 256,
+      "mean": 0.0,
+      "sd": 0.0,
+      "median": 0.0,
+      "positive": 0,
+      "tied": 256,
+      "negative": 0
+    },
+    "refresh_vs_same_pt": {
+      "n": 256,
+      "mean": 4.254150390625,
+      "sd": 4.829654730366226,
+      "median": 3.90625,
+      "positive": 212,
+      "tied": 15,
+      "negative": 29
+    },
+    "first_vs_noise_pt": {
+      "n": 256,
+      "mean": -2.044677734375,
+      "sd": 3.038195584223059,
+      "median": -1.5625,
+      "positive": 37,
+      "tied": 37,
+      "negative": 182
+    },
+    "sparse_vs_noise_pt": {
+      "n": 256,
+      "mean": -1.8402099609375,
+      "sd": 2.7277591286313685,
+      "median": -1.5625,
+      "positive": 25,
+      "tied": 41,
+      "negative": 190
+    },
+    "recent_vs_noise_pt": {
+      "n": 256,
+      "mean": 1.3641357421875,
+      "sd": 6.904754035309256,
+      "median": 1.5625,
+      "positive": 152,
+      "tied": 17,
+      "negative": 87
+    },
+    "off_vs_noise_pt": {
+      "n": 256,
+      "mean": 0.0,
+      "sd": 0.0,
+      "median": 0.0,
+      "positive": 0,
+      "tied": 256,
+      "negative": 0
+    },
+    "fixed_vs_noise_pt": {
+      "n": 256,
+      "mean": 0.0,
+      "sd": 0.0,
+      "median": 0.0,
+      "positive": 0,
+      "tied": 256,
+      "negative": 0
+    },
+    "refresh_vs_noise_pt": {
+      "n": 256,
+      "mean": 3.204345703125,
+      "sd": 7.511250652966345,
+      "median": 3.125,
+      "positive": 172,
+      "tied": 14,
+      "negative": 70
+    }
+  },
+  "design": {
+    "sds": [
+      3.8961925806942457,
+      6.904754035309256
+    ],
+    "raw_n": 7680,
+    "n": 7680,
+    "halfwidths_pt": [
+      0.10003277647642995,
+      0.1772760721482985
+    ],
+    "precision_shortfall": false
+  },
+  "examples": [
+    0,
+    3
+  ],
+  "duration_sec": 6.7982,
+  "peak_vram_mib": 97.0,
+  "peak_rss_mib": 896.84
+}
