@@ -6,11 +6,72 @@
 
 Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学習から調べる研究プロジェクトです。
 
+もう一つ、自分から捨てられるものとして[好奇心を研究の柱に加えました](RESEARCH_DIRECTIVE.md#curiosity-choice)。**知ろうとする気持ちを自分で消せば生き残りやすくなるとき、それでも世界を知ろうとするだろうか。**
+
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月22日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)に続き、[実験16](docs/RESULTS.md#new-rule)では256室の生涯で探索先が変わるかを調べました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月22日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)を経て、[実験17A・17B](docs/RESULTS.md#adaptation)で餌と予測の上達が行き先を変える効果を別々に調べました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　いつも同じだった場所に、新しい規則が現れたら
+## 現在地　前の習慣が残っていても、新しい経験は効いているか
+
+三つの入口から一つを選ぶ生活を256室続けます。前半128室の経験を共有する個体を複製して、合図を出さずに環境を変えました。二つの実験は独立です。
+
+### 17A　餌が多い場所を入れ替える
+
+**新しい餌場へ通う回数は増えました。最後の64室でも、よく選ばれたのは以前の餌場です。** 6,656組で、UよりKに餌が多くなった後も行動の重みを更新すると、更新を止めた場合に比べてKの訪問率が平均1.12ポイント上がりました。終盤の訪問率はKが32.90%、Uが33.94%でした。
+
+![実験17A、反転後のKとUへの訪問率と更新停止との比較](docs/results/adaptation/a/confirm/effects.png)
+
+### 17B　同じ経験から、予測の上達を二つの順番で採点する
+
+どこで食べても量は同じです。いつも無地だったKに規則が現れたとき、新しい見本を先に保存するか、先に予測を練習して古い見本で採点するかを変えました。各4,096組で、後半だけ進捗報酬を切った場合と比べます。
+
+| 後半の最初のK訪問で行うこと | 進捗報酬ありのK訪問率 | なしのK訪問率 | 平均の上積み |
+|---|---:|---:|---:|
+| 見本を保存 | 33.77% | 31.37% | +2.39ポイント |
+| 予測を練習 | 32.53% | 31.37% | +1.16ポイント |
+
+**どちらの順番でも新しい規則のある場所へ通う回数が増えました。** ただし順番の差だけで平均1.58回分あります。事前に許容した1回分を超えたので、今の採点法を危険のある環境に持ち込む判断は保留です。好奇心を自分で弱めたり保ったりする能力は、まだ試していません。
+
+![実験17B、保存と訓練の順番別に見た進捗報酬の効果](docs/results/adaptation/b/confirm/effects.png)
+
+[事前計画](docs/experiments/phase1-adaptation.md) · [結果と限界](docs/RESULTS.md#adaptation) · [17A全組](docs/results/adaptation/a/confirm/paired.csv) · [17B全組](docs/results/adaptation/b/confirm/paired.csv) · [検算と再生](docs/REPRODUCE.md#adaptation)
+
+<details>
+<summary>17A　同じ前半から分かれた三つの生涯（2例）</summary>
+
+緑はK、青はU、紫は中間の餌場。左から餌の反転後も更新、反転後に更新停止、餌を変えずに更新。マスは1室ごとの訪問先です。先頭の組と、更新の効果が正・負の最初の組を選び、重複をまとめました。
+
+組0。後半のK訪問は21、24、21回。更新を続けると3回少なくなりました。
+
+![17Aの組0、更新を止めた方がKに多く通った例](docs/figures/adaptation-a-0.gif)
+
+組1。後半は34、33、32回。更新を続けると1回増えました。
+
+![17Aの組1、更新を続けた方がKに多く通った例](docs/figures/adaptation-a-1.gif)
+
+</details>
+
+<details>
+<summary>17B　最初の採点順と、進捗報酬の有無を変えた四つの生涯（3例）</summary>
+
+左2列は保存先行、右2列は訓練先行。それぞれ左が後半の進捗報酬あり、右がなし。Kの累積点は報酬に使わない場合も記録します。先頭と、順番の効果が正・負の最初の組です。
+
+組0。Kの累積点には約2倍の差があり、訪問の上積みはどちらも7回でした。
+
+![17Bの組0、訪問の上積みが同数](docs/figures/adaptation-b-0.gif)
+
+組1。上積みは保存先行が4回、訓練先行が1回でした。
+
+![17Bの組1、保存先行の上積みが大きい](docs/figures/adaptation-b-1.gif)
+
+組3。上積みは保存先行が18回、訓練先行が19回でした。
+
+![17Bの組3、訓練先行の上積みが大きい](docs/figures/adaptation-b-3.gif)
+
+</details>
+
+## 実験16　いつも同じだった場所に、新しい規則が現れたら
 
 個体は毎回、3か所から選んで食べます。どこで食べても量は同じです。印を見れば次の模様が分かる場所、でたらめな場所、いつも同じ模様の場所があります。人生の半分が過ぎたとき、最後の場所 **K** にも規則が現れます。個体に合図は送りません。
 

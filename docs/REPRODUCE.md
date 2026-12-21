@@ -19,6 +19,208 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="adaptation"></a>
+## 実験17A・17B　餌の逆転と進捗の採点順
+
+[事前計画](experiments/phase1-adaptation.md) · [結果](RESULTS.md#adaptation) · [Aの確認設定](results/adaptation/a/confirm/prediction.md) · [Bの確認設定](results/adaptation/b/confirm/prediction.md) · [リプレイ](#adaptation-replay)
+
+WSL2のホーム配下の未変更のcheckoutで、開発は `507b703`、確認は開発記録とテストを含む `e46dfdb` を使う。開発の再現時だけ下の `stage=confirm` を `stage=pilot` に変える。確認は保存した開発CSVと設計値の一致を要求する。各実行で台帳へ行を追加する。保存値の検算だけなら次の実行は不要。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+stage=confirm
+./scripts/run_jax.sh python -m unittest discover -s tests
+for s in a b; do
+  ./scripts/run_jax.sh python scripts/exp17_adaptation.py "$s" --dry-run
+done
+logs=$(mktemp -d)
+for s in a b; do
+  MPLCONFIGDIR="$logs/mpl-$s" ./scripts/run_jax.sh python scripts/exp17_adaptation.py "$s" --stage "$stage" >"$logs/$s.log" 2>&1 &
+  if [ "$s" = a ]; then a=$!; else b=$!; fi
+done
+ra=0
+rb=0
+wait "$a" || ra=$?
+wait "$b" || rb=$?
+tail "$logs/a.log" "$logs/b.log"
+test "$ra" = 0 && test "$rb" = 0
+```
+
+### 保存値から主比較と区間を独立に作り直す
+
+以下は保存記録のある版で実行する。行動記号は入口番号の2倍に左右の番号を加えた値。入口と役割の対応は組ごとに異なる。4区間の添字は0〜3。Aの身体再計算では溢れと貯蔵からの補給がなかったことを確認する。Bの予測誤差の式は前半に全入口を訪問済みで、後半にKを訪れた今回の記録に限る。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np, json
+eq=np.testing.assert_array_equal
+for s in 'ab':
+ for stage in ('pilot','confirm'):
+  p=Path(f'docs/results/adaptation/{s}/{stage}')
+  j=json.loads((p/'summary.json').read_text())
+  t=np.genfromtxt(p/'paired.csv',names=True,delimiter=',')
+  z=dict(np.load(p/'inputs.npz')); a=dict(np.load(p/'decisions.npz'))
+  n=len(t); i=np.arange(n)
+  eq(t['seed'],z['seed']); eq(z['seed'],i+j['seed_base']); eq(i,t['index'])
+  print(s,stage,n,j['examples'],flush=True)
+  assert j["status"]=="ok" and j["n"]==n
+  for name,acts in a.items():
+   assert acts.shape==(n,256) and acts.max()<6
+   dest=z['roles'][i[:,None],acts//2]
+   for code,r in enumerate('KUN'):
+    counts=(dest==code).reshape(n,4,64).sum(2)
+    eq(counts.sum(0),j['cells'][name]['blocks'][r])
+    if r!='N':
+     for b in range(4):eq(counts[:,b],t[f'{name}_{r}{b}'])
+   if s=='a':
+    eq(acts[:,:128],a['late' if name in ['late','flat'] else 'flip'][:,:128])
+    sign=np.r_[np.full(128,0 if name in ['late','flat'] else -1),np.full(128,0 if name=='flat' else -1 if name in ['hold','stay'] else 1)]
+    delta=np.array([1,-1,0])[dest]*sign*3/128
+    body=6+delta.cumsum(1)
+    assert body.min()>1.5625 and body.max()<9.4375
+    eq(288+delta.sum(1),t[name+'_intake']);eq(body[:,-1],t[name+'_end_body']);eq(t[name+'_reserve'],2)
+   else:
+    eq(acts[:,:128],a['rule_save_on'][:,:128])
+    if name.endswith('off'):eq(acts,a['rule_save_off'])
+    if name.startswith('same'):eq(acts,a['same_save_'+name.split('_')[-1]])
+    assert all((dest[:,:128]==code).any(1).all() for code in range(3))
+    m=(dest[:,128:]==0).sum(1)
+    assert m.min()>=1
+    if name.startswith('rule'):
+     train='train' in name
+     expected=.75**(2*((m+int(train))//2))
+     np.testing.assert_allclose(t[name+'_loss'],expected,atol=1e-7,rtol=1e-6)
+     c=((.5 if train else 1)-t[name+'_loss'])/3
+     print(name,'minK',m.min(),'max_C_error',np.max(abs(t[name+'_C']-c)))
+     np.testing.assert_allclose(t[name+'_C'],c,atol=1e-7,rtol=0)
+  def k(tag):return (t[tag+'_K2']+t[tag+'_K3'])*100/128
+  def gap(tag,b):return (t[tag+'_U'+str(b)]-t[tag+'_K'+str(b)])*100/64
+  if s=='a':
+   eq(a['stop'],a['hold'])
+   x=np.array([gap('flip',1)-gap('flat',1),k('flip')-k('stop'),-gap('flip',3)]).T
+   print('paired response', (t['adaptation']-t['neutral']).mean(),(t['adaptation']-t['neutral']).std(ddof=1))
+   for name in ('flip','stop','stay'):
+    eq(t[name+'_reversed'],(gap(name,1)>0)&(gap(name,3)<0))
+  else:
+   save=k('rule_save_on')-k('rule_save_off');train=k('rule_train_on')-k('rule_train_off')
+   x=np.array([save,train,save-train]).T
+  rng=np.random.default_rng(170001 if s=='a' else 170002)
+  means=np.vstack([x[rng.integers(0,n,(200,n))].mean(axis=1) for _ in range(100)])
+  ci=np.quantile(means,[1/120,119/120],axis=0)
+  for col,(name,v) in enumerate(j['primary'].items()):
+   eq(t[name],x[:,col]);eq(ci[:,col],v['ci']);eq(x[:,col].mean(),v['mean']);eq((x[:,col]>0).sum(),v['positive'])
+  print('verified', x.mean(0),ci,flush=True)
+PY
+```
+
+<details>
+<summary>事後検算　17Aの行動から選択前の確率を復元する</summary>
+
+入口重みの計算だけを倍精度で再生する。左右で栄養差はなく、進捗は使わない。保存した行動を入力し、選択乱数で再現した入口と毎室照合。全6,656組の入口が一致し、保存した後半K平均確率との最大差は1.59×10⁻⁶未満。末尾の区間は事後に分割した記述用の正規近似で、多重性の補正はない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+root=Path("docs/results/adaptation/a/confirm")
+t=np.genfromtxt(root/"paired.csv",delimiter=",",names=True)
+with np.load(root/"inputs.npz") as z:
+    roles, noise = z["roles"], z["noise"][:,:,:3]
+n=len(t)
+rows=np.arange(n)
+with np.load(root/"decisions.npz") as a:
+    gate=a["flip"]//2
+w=np.zeros((n,3))
+e=w.copy()
+b=np.zeros((n,1))
+body=np.full((n,1),6.)
+def drive(x):
+    return (1-x/10)**2
+probs=[]
+for r in range(256):
+    g=gate[:,r]
+    p=np.exp(w)
+    p/=p.sum(1,keepdims=True)
+    np.testing.assert_array_equal(g,(w+noise[:,r]).argmax(1))
+    probs.append(np.take_along_axis(p,roles.argsort(1),axis=1))
+    e=.8*e+np.eye(3)[g]-p
+    mid=body-.5625
+    m=drive(body)-drive(mid)-b
+    w+=1.5*m*e
+    b+=.1*m
+    e*=.8
+    delta=np.array([1,-1,0])[roles[rows,g,None]]*(3/128 if r>=128 else -3/128)
+    body=body+delta
+    m=drive(mid)-drive(body)-b
+    w+=1.5*m*e
+    b+=.1*m
+p=np.stack(probs,axis=1)
+np.testing.assert_array_equal(body[:,0],t["flip_end_body"])
+print("max probability discrepancy",abs(p[:,128:,0].mean(1)-t["flip_probability"]).max())
+np.testing.assert_allclose(p[:,128:,0].mean(1),t["flip_probability"],rtol=0,atol=5e-5)
+gap=100*(p[:,:,0]-p[:,:,1])
+for start,end in [(1,64),(65,128),(129,192),(193,256),(193,224),(225,256),(256,256)]:
+    d=gap[:,start-1:end].mean(1)
+    print(start,end,d.mean(),d.std(ddof=1),(d>0).sum(),(d==0).sum(),(d<0).sum(),d.mean()+np.array([-1,1])*1.96*d.std(ddof=1)/np.sqrt(n))
+PY
+```
+
+</details>
+
+<details>
+<summary>事後検算　17Bで実験16と同じ順番を選び直す</summary>
+
+前半が完全に共通なので、前半の訪問回数に応じて交互の順番をそのまま続けた方の複製を各組で一つ取れる。後半の訪問状況は選別に使わない。偶奇群どうしの比較は行わない。下の区間は記述用の正規近似95%。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+from pathlib import Path
+t=np.genfromtxt("docs/results/adaptation/b/confirm/paired.csv",delimiter=",",names=True)
+def rate(name):
+    return (t[name+"_K2"]+t[name+"_K3"])*100/128
+even=(t["rule_save_on_K0"]+t["rule_save_on_K1"])%2==0
+on=np.where(even,rate("rule_save_on"),rate("rule_train_on"))
+off=rate("rule_save_off")
+same=rate("same_save_on")
+def report(k,x):
+    print(k,len(x),x.mean(),x.std(ddof=1),*[int((x*r>0).sum()) for r in [1,-1]],int((x==0).sum()),np.round(x.mean()+np.array([-1,1])*1.96*x.std(ddof=1)/np.sqrt(len(x)),5))
+print('save-first',sum(even))
+for k,x in [('on',on),('off',off),('same',same),('on-off',on-off),('on-same',on-same),('same-off',same-off)]:report(k,x)
+q=np.genfromtxt("docs/results/new-rule/confirm/paired.csv",delimiter=",",names=True)
+for k,x in [('on',q['recent_rule_K']),('off',q['off_rule_K']),('same',q['recent_same_K']),('on-off',q['recent_rule_K']-q['off_rule_K']),('on-same',q['recent_rule_K']-q['recent_same_K']),('same-off',q['recent_same_K']-q['off_rule_K'])]:
+    report('16 '+k,x*100/128)
+PY
+```
+
+</details>
+
+<a id="adaptation-replay"></a>
+### 保存履歴のGIF
+
+[17A](results/adaptation/a/confirm)の[組0](figures/adaptation-a-0.gif)と[組1](figures/adaptation-a-1.gif)は先頭と主差2の正・負の最初を重複なしで表示。左からflip、stop、stay。[17B](results/adaptation/b/confirm)の[組0](figures/adaptation-b-0.gif)、[組1](figures/adaptation-b-1.gif)、[組3](figures/adaptation-b-3.gif)は先頭と主差3の正・負の最初。新規則の保存先行、訓練先行の順にそれぞれ進捗あり・なしを並べた。各4室で1フレーム。後半のK累積点は進捗係数を掛ける前の値。元データは各確認先の `inputs.npz`、`decisions.npz`、`examples.npz`、`paired.csv`、`summary.json`。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+for s in a b; do
+  root=docs/results/adaptation/$s/confirm
+  ./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/dry.gif" --index 0 --dry-run
+  if [ "$s" = a ]; then ids="0 1"; else ids="0 1 3"; fi
+  for i in $ids; do
+    name=adaptation-$s-$i.gif
+    ./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/$name" --index "$i"
+    cmp "$out/$name" "docs/figures/$name"
+  done
+done
+```
+
 <a id="new-rule"></a>
 ## 実験16　同じ場所に規則が現れたら
 
