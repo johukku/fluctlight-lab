@@ -20,6 +20,8 @@
 
 以降は[実験13の反転](https://github.com/johukku/fluctlight-lab/pull/17)と[実験14の有料観察](#paid-cue)（[PR #18](https://github.com/johukku/fluctlight-lab/pull/18)）を別ブランチで記録。 [実験15A・15B](#dual)（[PR #19](https://github.com/johukku/fluctlight-lab/pull/19)）は実験14の版を土台にした。[再現手順](REPRODUCE.md#dual)。
 
+[実験16](#new-rule)（[PR #20](https://github.com/johukku/fluctlight-lab/pull/20)）は実験15Bの上に記録。確認版 `6708e8f` の[再現手順](REPRODUCE.md#new-rule)。
+
 ## 01　T字迷路で、なぜ古い選択を繰り返すのか
 
 **以前の予想を次の試行へ引き継ぐと、当たりが変わった直後の成績が落ちました。** 観測モデルの学習だけを止めても、この遅れは残りました。
