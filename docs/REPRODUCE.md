@@ -19,6 +19,127 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="new-rule"></a>
+## 実験16　同じ場所に規則が現れたら
+
+[計画](experiments/phase1-new-rule.md) · [結果](RESULTS.md#new-rule) · [開発設定](results/new-rule/pilot/prediction.md) · [確認設定](results/new-rule/confirm/prediction.md)
+
+WSL2のホーム配下のJAX環境で実行する。開発を再現する場合は `c99ebd3`、確認は開発記録を含む `6708e8f` の未変更のcheckoutで該当の段階だけ実行する。各実行で新しい台帳行を追加する。保存値だけの検算なら以下の再実行は不要。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp16_new_rule.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests
+# 開発版だけ
+./scripts/run_jax.sh python scripts/exp16_new_rule.py --stage pilot
+# 確認版だけ
+./scripts/run_jax.sh python scripts/exp16_new_rule.py --stage confirm
+```
+
+### 保存した意思決定から訪問数と予測器を復元する
+
+以下は `a848e5f` 以降。各組の15経路を保存した [decisions.npz](results/new-rule/confirm/decisions.npz) の値は「入口番号×2＋左右の選択」で、いずれも0始まり。[inputs.npz](results/new-rule/confirm/inputs.npz) のrolesで入口をK・U・N（0・1・2）に対応させる。行動を再抽選せず、保存行動と世界から予測係数と評価例を再構成して前半Uと後半Kの外部誤差、Kの進捗合計、後半K・Uの選択数を照合する。実行時の[各室の検査](../src/fluctlight/rule_reference.py)と相補的に使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+from fluctlight.rule_archive import check_decisions
+for stage in ('pilot','confirm'):
+    root = Path("docs/results/new-rule") / stage
+    rows = np.genfromtxt(root/"paired.csv", names=True, delimiter=",")
+    with np.load(root/"inputs.npz") as z, np.load(root/"decisions.npz") as a:
+        print(stage, check_decisions(dict(z), dict(a), rows))
+PY
+```
+
+### 主比較と事後の直接比較
+
+paired.csvの各行を単位に、2本の主要な差の差を同時に再抽出する。後者の新規則の世界で進捗ありとなしを直接比べた95%区間は事後検算である。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+p=Path("docs/results/new-rule/confirm")
+s=json.loads((p/"summary.json").read_text())
+t=np.genfromtxt(p/"paired.csv",names=True,delimiter=",")
+n=len(t)
+x=100*np.column_stack([t["recent_rule_K"]-t["recent_"+w+"_K"]
+                       -t["off_rule_K"]+t["off_"+w+"_K"] for w in ("same","noise")])/128
+rng=np.random.default_rng(160001)
+b=np.concatenate([x[rng.integers(0,n,(200,n))].mean(1) for _ in range(100)])
+ci=np.quantile(b,[.0125,.9875],axis=0).T
+np.testing.assert_allclose(ci,[d["ci"] for d in s["primary"].values()],rtol=0,atol=1e-12)
+print("primary",x.mean(0),x.std(0,ddof=1),ci)
+d=100*(t["recent_rule_K"]-t["off_rule_K"])/128
+rng=np.random.default_rng(161601)
+b=np.concatenate([d[rng.integers(0,n,(100,n))].mean(1) for _ in range(200)])
+print("post hoc", d.mean(),d.std(ddof=1),np.quantile(b,[.025,.975]))
+PY
+```
+
+[訪問の偶奇から進捗の合計を求める式](THEORY.md#rule-parity)の事後検算。offも予測器を動かし、進捗は記録する。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+from pathlib import Path
+p=Path('docs/results/new-rule/confirm')
+t=np.genfromtxt(p/'paired.csv',names=True,delimiter=',')
+with np.load(p/'inputs.npz') as z, np.load(p/'decisions.npz') as a:
+    for mode in ['recent','first','sparse','off']:
+        key = mode+'_rule'
+        role = z['roles'][np.arange(len(t))[:,None],a[key][:,:128]//2]
+        assert all((role==j).any(1).all() for j in range(3))
+        visits=(role==0).sum(1)
+        loss=t[key+'_Kloss']
+        if mode in ('recent','off'):
+            theory=(1.-0.5*(visits%2)-loss)/3
+        else:
+            theory=-(1-np.sqrt(loss))**2/3
+        error=abs(theory-t[key+'_Kprogress'])
+        print(key,len(t),error.max())
+        assert error.max() < 5e-5
+PY
+```
+
+<a id="new-rule-replay"></a>
+### リプレイと追加の比較図
+
+[確認記録](results/new-rule/confirm)の全行動と、選出組の [examples.npz](results/new-rule/confirm/examples.npz) を使う。選び方は事前指定の先頭と主差1が正・負のそれぞれ最初の組。進捗なしの世界差は全組0。[組0](figures/new-rule-0.gif)は先頭かつ負の最初、[組1](figures/new-rule-1.gif)は正の最初。3列ともrecentで、左から変化なし、新規則、雑音。4室ごとに描画し、下段に全256室の選択を表示する。曲線は選択前のKの確率、予測誤差は各室後のKの外部期待二乗誤差。後半の比較対象を変えるため、129室目には行動が同じでも誤差が異なりうる。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+root=docs/results/new-rule/confirm
+./scripts/run_jax.sh python scripts/replay_new_rule.py "$root" "$out/dry.gif" --index 0 --dry-run
+for i in 0 1; do
+  ./scripts/run_jax.sh python scripts/replay_new_rule.py "$root" "$out/new-rule-$i.gif" --index "$i"
+  cmp "$out/new-rule-$i.gif" "docs/figures/new-rule-$i.gif"
+done
+```
+
+追加の比較図は `c220f11` 以降で描画できる。主比較図は各実行で作成される。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python - <<'PY'
+import json
+from pathlib import Path
+from fluctlight.rule_plot import plot_contrast
+s = json.loads(Path('docs/results/new-rule/confirm/summary.json').read_text())
+plot_contrast(s, '/tmp/new-rule-contrast.png')
+PY
+```
+
 <a id="dual"></a>
 ## 実験15A・15B　空腹と予測の上達
 
