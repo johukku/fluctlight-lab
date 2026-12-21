@@ -1,4 +1,4 @@
-"""Experiment 15B: three repeatedly accessible gates, with disjoint cue transitions."""
+"""Three repeatedly accessible gates, with disjoint cue transitions (15B and 16)."""
 import jax
 import jax.numpy as jnp
 
@@ -10,23 +10,32 @@ MODES = ("progress", "off", "error", "fixed")
 ECOLOGIES = ("equal", "risk")
 
 
-def predict(theta, held, visits, gate, x, y):
-    """One post-action update. The first observation at each gate is never trained on."""
+def validation(count, schedule):
+    if schedule == "first":
+        return count == 0
+    if schedule in ("sparse", "recent"):
+        return count % 2 == 0
+    raise ValueError("unknown validation schedule")
+
+
+def predict(theta, held, visits, gate, x, y, schedule="first"):
+    """Keep validation observations disjoint from training, per gate."""
     product = (x*y).astype(jnp.float32)
     old = theta[gate]
-    first = visits[gate] == 0
-    new = jnp.where(first, old, old + .25*(product-old))
+    reserved = validation(visits[gate], schedule)
+    replace = reserved & ((visits[gate] == 0) | (schedule == "recent"))
+    new = jnp.where(reserved, old, old + .25*(product-old))
     v = held[gate]
     gain = ((v-old)**2 - (v-new)**2) / jnp.maximum(1, (visits > 0).sum())
-    return (theta.at[gate].set(new), held.at[gate].set(jnp.where(first, product, v)),
-            visits.at[gate].add(1), gain, (product-old)**2)
+    return (theta.at[gate].set(new), held.at[gate].set(jnp.where(replace, product, v)),
+            visits.at[gate].add(1), jnp.where(reserved, 0., gain), (product-old)**2)
 
 
-def rollout(roles, marks, outcomes, noise, ecology, mode):
+def rollout(roles, marks, outcomes, noise, ecology, mode, *, schedule="first"):
     if mode not in MODES or ecology not in ECOLOGIES:
         raise ValueError("bad zone condition")
     n = len(marks)
-    if (not 1 <= n <= 64 or roles.shape != (3,) or marks.shape != (n,)
+    if (not 1 <= n <= 256 or roles.shape != (3,) or marks.shape != (n,)
             or outcomes.shape != (n, 3) or noise.shape != (n, 4)):
         raise ValueError("invalid zone inputs")
     # Pair of slots per gate, preceded by an empty passage. The actor cannot see this array.
@@ -66,10 +75,10 @@ def rollout(roles, marks, outcomes, noise, ecology, mode):
         eat_score = z6.at[3+g].set((side-jax.nn.sigmoid(logit))*x)
         # The visible outcome y arrives only after the side decision.
         y = labels[g]
-        candidate = predict(theta, held, visits, g, x, y)
+        candidate = predict(theta, held, visits, g, x, y, schedule)
         old_loss = (held-theta)**2
         old_loss = jnp.sum(jnp.where(visits > 0, old_loss, 0.))/jnp.maximum(1,(visits>0).sum())
-        first = active & (visits[g] == 0)
+        reserved = active & validation(visits[g], schedule)
         theta, held, visits, progress, error = jax.tree.map(
             lambda a,b: jnp.where(active, a, b), candidate, (theta, held, visits, 0., 0.))
         loss = jnp.sum(jnp.where(visits>0, (held-theta)**2, 0.))/jnp.maximum(1,(visits>0).sum())
@@ -80,7 +89,7 @@ def rollout(roles, marks, outcomes, noise, ecology, mode):
                       seen=jnp.where(active,y,0), alive=w.alive[0], body=w.body[0],
                       reserve=w.reserve[0], eaten=eaten, spent=cost1+cost2, food_total=w.food.sum(),
                       baseline=base, weights=weights, trace=trace, visits=visits, theta=theta, held=held,
-                      progress=progress, error=error, loss=loss, change=jnp.where(first,loss-old_loss,0.),
+                      progress=progress, error=error, loss=loss, change=jnp.where(reserved,loss-old_loss,0.),
                       probs=jnp.where(entered,probs,z3), clips=c1+c2, finite=ok1 & ok2)
         return (*state, theta, held, visits), result
 
