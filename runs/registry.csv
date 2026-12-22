@@ -36,3 +36,4 @@ exp17a_pilot_20261222_010556,2026-12-22T01:05:56+09:00,507b703,exp17a_jax,ok,wor
 exp17b_pilot_20261222_010556,2026-12-22T01:05:56+09:00,507b703,exp17b_jax,ok,world=46000000+i (pilot;N=256),float32,True,97.0,6.9772,host_peak_rss_mib=887.48;summary=runs/exp17b_pilot_20261222_010556/summary.json
 exp17b_confirm_20261222_010900,2026-12-22T01:09:00+09:00,e46dfdb,exp17b_jax,ok,world=47000000+i (confirm;N=4096),float32,True,323.11,23.3875,host_peak_rss_mib=1597.98;summary=runs/exp17b_confirm_20261222_010900/summary.json
 exp17a_confirm_20261222_010900,2026-12-22T01:09:00+09:00,e46dfdb,exp17a_jax,ok,world=44000000+i (confirm;N=6656),float32,True,514.86,27.5143,host_peak_rss_mib=2219.14;summary=runs/exp17a_confirm_20261222_010900/summary.json
+exp18_pilot_20261223_000339,2026-12-23T00:03:39+09:00,e36d7fe,exp18_jax,ok,world=49000000+i (pilot;N=512),float32,True,98.0,10.0806,host_peak_rss_mib=940.07;summary=runs/exp18_pilot_20261223_000339/summary.json
