@@ -24,6 +24,8 @@
 
 [実験17A・17B](#adaptation)（[PR #21](https://github.com/johukku/fluctlight-lab/pull/21)）は実験16の上で並行実行。確認版 `e46dfdb` の[再現手順](REPRODUCE.md#adaptation)と[保存履歴の再生](REPRODUCE.md#adaptation-replay)。
 
+[実験18](#scoring)（[PR #22](https://github.com/johukku/fluctlight-lab/pull/22)）は実験17Bの採点順の差を分解した。確認版 `a2d3e50` の[再現手順](REPRODUCE.md#scoring)と[保存履歴の再生](REPRODUCE.md#scoring-replay)。
+
 ## 01　T字迷路で、なぜ古い選択を繰り返すのか
 
 **以前の予想を次の試行へ引き継ぐと、当たりが変わった直後の成績が落ちました。** 観測モデルの学習だけを止めても、この遅れは残りました。
