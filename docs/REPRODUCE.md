@@ -19,6 +19,145 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="scoring"></a>
+## 実験18　最初の訓練をどの見本で採点するか
+
+[計画](experiments/phase1-scoring.md) · [開発設定](results/scoring/pilot/prediction.md) · [確認設定](results/scoring/confirm/prediction.md) · [結果](RESULTS.md#scoring) · [リプレイ](#scoring-replay)
+
+WSL2ホーム配下。開発を再現するなら `e36d7fe` で下のstageをpilotに変える。確認は開発の全記録を含む `a2d3e50` を使う。確認数を決めるときは、開発の訪問数から4差と設計値を作り直し、記録との一致を要求する。実行すると台帳に追記される。保存値の検算だけなら次のブロックを飛ばす。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+stage=confirm
+git status -sb
+git log -1 --oneline
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_scoring*.py'
+./scripts/run_jax.sh python scripts/exp18_scoring.py --dry-run
+./scripts/run_jax.sh python scripts/exp18_scoring.py --stage "$stage"
+```
+
+### 保存された入出力と主比較の検算
+
+以下は確認記録を収録した版で実行する。Pはsave、Qはold、Rはtrain。各室の行動を2で整数除算すると物理的な入口、余りが左右になる。組ごとにrolesで入口をK・U・Nへ戻す。paired.csvのCは現在の見本での進捗、scoreは採点値、adjustmentはその差。いずれも後半のKだけの合計で、係数を掛ける前の値。first_trainingの0は後半のKで訓練しなかった組。PとQが同じ行動をする期間を、Pの訓練の有無にかかわらず照合する。以下の回数式は今回の全入口訪問済みの標本で使える。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import json
+import numpy as np
+eq=np.testing.assert_array_equal
+for stage in ('pilot','confirm'):
+    p=Path('docs/results/scoring')/stage
+    s=json.loads((p/'summary.json').read_text())
+    t=np.genfromtxt(p/'paired.csv',delimiter=',',names=True)
+    n=len(t)
+    with np.load(p/'inputs.npz') as z:
+        roles=z['roles']
+        eq(z['seed'],t['seed'])
+        eq(z['seed'],np.arange(n)+s['seed_base'])
+    with np.load(p/'decisions.npz') as rec:
+        acts=dict(rec)
+    rates={}
+    for name,u in acts.items():
+        assert u.shape==(n,256) and u.max()<6
+        eq(u[:,:128],acts['rule_save_on'][:,:128])
+        if name.endswith('_off'):eq(u,acts['rule_save_off'])
+        if name.startswith('same_') and name.endswith('_on'):eq(u,acts['same_save_on'])
+        dest=roles[np.arange(n)[:,None],u//2]
+        for c,role in enumerate("KU"):
+            count=(dest==c).reshape(n,4,64).sum(2)
+            for j in range(4):eq(count[:,j],t[f'{name}_{role}{j}'])
+            eq(count.sum(0),s['cells'][name]['blocks'][role])
+        k=dest==0
+        m=k[:,128:].sum(1)
+        rates[name]=100*m/128
+        before=k[:,:128].any(1)
+        train=('_train_' in name)&before
+        q=(m+train)//2
+        if '_save_' in name:
+            mask=k[:,128:].cumsum(1)-k[:,128:]<2
+            eq(u[:,128:][mask],acts[name.replace('_save_', '_old_')][:,128:][mask])
+        if name.startswith('rule'):
+            np.testing.assert_allclose((9/16)**q,t[name+'_loss'],atol=1e-7,rtol=1e-6)
+            assert all((dest[:,:128]==c).any(1).all() for c in range(3))
+            old=(q>0)&before&('_save_' not in name)
+            expected=(1-(9/16)**q)/3-old/6
+            np.testing.assert_allclose(t[name+'_score'],expected,atol=1e-7,rtol=0)
+        else: eq(t[name+'_score'],0)
+    P,Q,R=[rates['rule_'+mode+'_on'] for mode in ('save','old','train')]
+    X=np.column_stack((P-Q,Q-R,P-2*Q+R,P-R))
+    rng=np.random.default_rng(180001)
+    samples=np.vstack([X[rng.integers(0,n,(100,n))].mean(axis=1) for _ in range(200)])
+    ci=np.quantile(samples,[.00625,.99375],axis=0)
+    for j,key in enumerate("ABDG"):
+        v=s['primary'][key]
+        eq(t[key],X[:,j])
+        eq(ci[:,j],v['ci'])
+        eq(v['mean'],X[:,j].mean())
+        eq([v['positive'],v['tied'],v['negative']],[(X[:,j]*r>0).sum() if r else (X[:,j]==0).sum() for r in [1,0,-1]])
+        half=2.498*X[:,j].std(ddof=1)/np.sqrt(n)
+        np.testing.assert_allclose(v['normal'],v['mean']+np.array([-half,half]),atol=1e-12)
+    print(stage,n,X.mean(0),ci,flush=True)
+PY
+```
+
+<details>
+<summary>事後検算　PとQで初回の採点が分かれた直後の1室と、後半32室ごとの訪問率</summary>
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+root=Path("docs/results/scoring/confirm")
+t=np.genfromtxt(root/"paired.csv",names=True,delimiter=",")
+with np.load(root/"inputs.npz") as f:
+    roles=f["roles"]
+names=["rule_"+s+"_on" for s in ["save","old","train"]]
+with np.load(root/"decisions.npz") as f:
+    p,q,r=[f[key] for key in names]
+n=len(t)
+i=np.arange(n)
+a,b,c=[roles[i[:,None],x//2] for x in (p,q,r)]
+event=t["rule_save_on_first_training"].astype(int)
+np.testing.assert_array_equal(event,t['rule_old_on_first_training'])
+assert (event>=130).all()
+print('events',event.min(),event.max(),event.mean())
+j=np.arange(256)
+assert np.all((p==q)|(j>=event[:,None]))
+for key,x,y in [('P-Q',a,b),('Q-R',b,c),('P-R',a,c)]:
+    print(key,'gate equal',int((x==y).all(1).sum()))
+    print('blocks',[( (x[:,start:start+32]==0).mean()-(y[:,start:start+32]==0).mean() )*100 for start in range(128,256,32)])
+    if key=='P-Q':
+        for gap in [0,1,2,4,8,16]:
+            ii=i[event+gap<256]
+            response=100*((x[ii,event[ii]+gap]==0).astype(float)-(y[ii,event[ii]+gap]==0))
+            print(gap,len(ii),response.mean(),response.std(ddof=1),int((response>0).sum()),int((response==0).sum()),int((response<0).sum()))
+print('P > Q in score', (t['rule_save_on_score']>t['rule_old_on_score']).sum())
+PY
+```
+
+</details>
+
+<a id="scoring-replay"></a>
+### GIFの再生と検査
+
+[確認記録](results/scoring/confirm)のinputs.npz、decisions.npz、examples.npz、paired.csv、summary.jsonを使用。先頭と、主比較Dの正・負の最初を重複なしで取り出す。左からP、Q、R。マスは1室の行き先、線はその室で選ぶ前のK確率。4室おきの描画に各条件で最初に点が変わる室を加える。累積点は行動更新に渡す採点値の係数適用前の合計。ファイルの一致には同じフォントと描画環境が必要。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+root=docs/results/scoring/confirm
+./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/dry.gif" --index 0 --dry-run
+for i in $(python3 -c "import json;print(*json.load(open('$root/summary.json'))['examples'])"); do
+  ./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/scoring-$i.gif" --index "$i"
+done
+for f in "$out"/scoring-*.gif; do cmp "$f" "docs/figures/$(basename "$f")"; done
+```
+
 <a id="adaptation"></a>
 ## 実験17A・17B　餌の逆転と進捗の採点順
 
