@@ -196,7 +196,7 @@ def main():
     def peak():
         return round(device.memory_stats()["peak_bytes_in_use"]/2**20, 2)
 
-    report = dict(stage=stage, dtype="float32", tf32_disabled=jax.config.jax_default_matmul_precision == "highest",
+    report = dict(study="18", stage=stage, dtype="float32", tf32_disabled=jax.config.jax_default_matmul_precision == "highest",
                   jax=jax.__version__, numpy=np.__version__, device=device.device_kind,
                   seed_base=BASE[stage], bootstrap_seed=SEED, draws=20000, god_experiment=False,
                   status="failed", rooms=256, switch_room=129, conditions=CELLS)
