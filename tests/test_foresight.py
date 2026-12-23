@@ -307,6 +307,75 @@ class Statistics(unittest.TestCase):
         np.testing.assert_array_equal(st.score(delta, t["predict_plus"], t["predict_minus"]), t["predict_score"])
 
 
+class Judgement(unittest.TestCase):
+    """Hand-worked cases for the functions that turn arrays into verdicts (added after the review)."""
+    def values(self):
+        zero, n = np.zeros(4), 4
+        v = {f"{k}_{part}": zero.copy() for k in st.ARMS for part in ("score", "gain", "lived")}
+        v.update({f"{k}_{part}": np.zeros(n, int) for k in st.ARMS for part in ("plus", "minus")})
+        v.update({f"{k}_{part}_right": np.zeros(n, bool) for k in st.ARMS for part in ("plus", "minus")})
+        v.update(delta=np.array([.01, -.02, .0005, .03]), guessed=np.array([.01, .02, .0005, .03]),
+                 usable=np.array([True, True, False, True]), error=np.full(n, .2), error_plain=np.full(n, .1))
+        return v
+
+    def test_judge_reads_the_right_arrays(self):
+        v = self.values()
+        v["predict_score"], v["update_score"] = np.array([1., 1, 0, -1]), np.array([1., 0, 0, -1])
+        v["recent_score"], v["predict_gain"] = np.array([-1., -1, 0, 1]), np.array([4., 2, 0, -2])
+        j = st.judge(v)
+        half, rival = np.sqrt(np.log(40)/2), np.sqrt(2*np.log(80))        # n=4: widths 2 and 4
+        self.assertAlmostEqual(j["primary"]["mean"], .25)
+        self.assertAlmostEqual(j["primary"]["lower"], .25-half)
+        self.assertAlmostEqual(j["primary"]["upper"], .25+half)
+        self.assertAlmostEqual(j["rivals"]["update"]["lower"], .25-rival)
+        self.assertAlmostEqual(j["rivals"]["recent"]["mean"], .5)
+        self.assertEqual(j["primary"]["verdict"], "hold")
+        self.assertFalse(any(j["beats"].values()) or j["beats_all"])
+        self.assertEqual(j["direction"], dict(right=2, n=3))             # the small third pair is left out
+        self.assertFalse(j["error"]["improved"])
+        self.assertAlmostEqual(j["error"]["ratio"], 2.)
+        self.assertAlmostEqual(j["gain"]["mean"], 1.)
+
+    def test_a_large_clean_sample_is_supported_and_one_failed_rival_blocks_the_extra_claim(self):
+        v = {k: np.tile(a, 2500) for k, a in self.values().items()}
+        v["predict_score"][:] = 1
+        self.assertTrue(st.judge(v)["beats_all"])
+        v["update_score"][:] = 1
+        j = st.judge(v)
+        self.assertEqual((j["primary"]["verdict"], j["beats"]["update"], j["beats_all"]), ("support", False, False))
+        v["predict_score"][:] = 0
+        self.assertEqual(st.judge(v)["primary"]["verdict"], "reject")
+
+    def test_errors_compare_each_guess_with_its_own_branch(self):
+        w = np.zeros((1, 2, 6))
+        w[0, 0, :3] = np.log([.5, .3, .2])                               # ON
+        w[0, 1, :3] = np.log([.2, .3, .5])                               # OFF
+        end = np.broadcast_to(np.array([6.125, 5.875]), (1, 2, 3, 2))
+        fork = dict(real=dict(life=dict(weights=w), end_body=end, room=dict(body=np.array([[[7., 6.], [5., 4.]]]))),
+                    choice=np.zeros((1, 2, len(st.ARMS)), int),
+                    view=dict(plain=np.tile([.2, .3, .5], (1, 2, 1)), guess=np.tile([.4, .3, .3], (1, 2, 1))))
+        fork["choice"][0, 0] = 1                                         # pass in the first world only
+        v = st.evaluate(fork, np.array([[1, -1, 0]]))
+        self.assertAlmostEqual(v["error"][0], (.01+.01)/3/2)
+        self.assertAlmostEqual(v["error_plain"][0], (.09+.09)/3/2)
+        self.assertAlmostEqual(v["delta"][0], .5+.1-(.2+.25))
+        self.assertAlmostEqual(v["predict_lived"][0], (.3**2+.6**2)/2)   # ON body 7, then OFF body 4
+
+    def test_frequencies_use_the_matching_branch_and_flag_a_mismatch(self):
+        n = 900
+        p = np.empty((n, 2, 3))
+        p[:, 0], p[:, 1] = (1/3, 1/3, 1/3), (.8, .1, .1)
+        gate = np.zeros((n, 2, 2), int)
+        gate[:, 0] = (np.arange(n) % 3)[:, None]
+        gate[:, 1] = np.where(np.arange(n) % 10 < 8, 0, np.where(np.arange(n) % 10 == 8, 1, 2))[:, None]
+        fork, cue = dict(real=dict(room=dict(gate=gate))), np.tile([1, -1, 0], (n, 1))
+        good = st.frequencies(fork, p, cue, np.arange(n)//30 % 2)
+        self.assertLess(max(abs(good[f"{b}_gate{g}"]["z"]) for b in ("on", "off") for g in range(3)), 1e-9)
+        bad = st.frequencies(fork, p[:, ::-1], cue, np.arange(n)//30 % 2)
+        self.assertAlmostEqual(bad["on_gate0"]["z"], (300-720)/np.sqrt(n*.8*.2))
+        self.assertGreater(abs(bad["on_gate0"]["z"]), 5)
+
+
 class Receipt(unittest.TestCase):
     head, plan = "a"*40, "b"*40
 

@@ -166,6 +166,13 @@ class RecordTest(unittest.TestCase):
             for k, v in got.items():
                 self.assertEqual(v["verdict"], s["owner_judgement"][k]["verdict"])
                 self.assertAlmostEqual(v["value"], s["owner_judgement"][k]["value"], places=12)
+            with np.load(root/"lasting.npz") as z:
+                keep = {w: {k: z[f"{w}/{k}"][z["ready"]].astype(float) for k in keys}
+                        for w, keys in dict(flat=["weights"], deaf=["weights"], hold=["rich"], swap=["rich"]).items()}
+            got = st.judge_lasting(keep["flat"]["weights"][:, 0], keep, deep.remaining(.1, .8, 9))
+            for k, v in got.items():
+                self.assertEqual(v["verdict"], s["lasting_judgement"][k]["verdict"])
+                self.assertAlmostEqual(v["value"], s["lasting_judgement"][k]["value"], places=5)
 
 
 if __name__ == "__main__":
