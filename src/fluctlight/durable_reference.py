@@ -66,7 +66,7 @@ def history(z, seen, meals, first=32, sync=True):
         me.learn(active, gain+.5*point)
         for k, mine in dict(weights=me.w, trace=me.e, base=me.r).items():
             worst = max(worst, float(np.abs(mine-seen[k][:, t]).max()))
-        if sync:
+        if sync and (t+1) % sync == 0:                      # True: every room; 64: at the end of every period
             me.w, me.e, me.r = (seen[k][:, t].astype(float) for k in ("weights", "trace", "base"))
     kept.gain, kept.point, kept.active, kept.gate = extra["gain"], extra["point"], active_at, gate_at
     return dict(state=kept, ready=ready, at=at, near=me.near, worst=worst, note=note)

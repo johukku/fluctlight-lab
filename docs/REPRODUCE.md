@@ -6,7 +6,7 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜20Cの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜21Cの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -20,6 +20,48 @@ git log -1 --oneline
 nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
+
+<a id="anomaly"></a>
+## 実験21・21B・21C　異変をどう受け止めるか
+
+[Astraの原案](experiments/phase1-anomaly.md) · [点検・変更の説明・実行の記録](experiments/phase1-anomaly-execution.md) · 確認の実行前記録：[21・21B](results/anomaly/token/confirm/prediction.md)・[21C](results/anomaly/own/confirm/prediction.md) · [結果](RESULTS.md#anomaly)
+
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+for p in token own; do ./scripts/run_jax.sh python scripts/exp21.py --part $p --dry-run; done
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_anomaly.py'
+```
+
+`token` が21と21B（同じ実行を別々に採点）、`own` が21C。`--dry-run` は計画外の種で8組を動かし、参照計算との照合とピークVRAMを表示する。何も保存しない。
+
+**実験コードを読み込まない別集計。** 札・真の確率・72の規則の予想を全組で作り直し、109の選び方の摂取量、21の8項目、21Bの6項目、21Cの13項目の値・区間・判定、提案ファイルのSHA-256を照合する。`--replay 6` は、21と21Cの6区画ずつを種から作り直し、行動・摂取・終わりの重みのSHA-256を保存値と比べる（GPU、合わせて約30秒）。
+
+```bash
+./scripts/run_jax.sh python scripts/check_anomaly.py
+./scripts/run_jax.sh python scripts/check_anomaly.py --replay 6
+```
+
+再生は、暮らしを本番と同じ組数で計算する（21は512組ずつ）。組数を変えると最後の桁が変わり、まれに僅差の選択が分かれて別の一生になる。JAXの版やGPUが違う場合も、SHA-256は変わりうる。空腹の合計は、同じ環境でも最後の一桁が変わることがあるので、SHA-256に含めていない。
+
+**図とリプレイ。** 図は保存記録だけを読む。リプレイは、選んだ一組の一生を種から動かし直し、摂取量と重みが保存値と一致しなければ止まる（GPU）。例を選ぶ規則は `replay_anomaly.py` の冒頭にある。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/anomaly
+./scripts/run_jax.sh python scripts/plot_anomaly.py $R /tmp/comparison.png
+./scripts/run_jax.sh python scripts/replay_anomaly.py $R/own/confirm /tmp/win.gif --example win
+./scripts/run_jax.sh python scripts/replay_anomaly.py $R/own/confirm /tmp/loss.gif --example loss
+```
+
+**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はA・B・C。
+
+- `token/confirm/decisions.npz`　評価未来の乱数を使う前に書いた提案。`guess_` は次の期の予想（＋1・−1）、`act_` は点を通すかどうか。[組, 世界]。
+- `token/confirm/units.npz`　food は128未来の合計［組, 状態, 通す・止める, 次期＋・−］。状態の初めの三つが自然な暮らし（A・B・C）、残り四つが受け手（一度・二度とその反転）。chance は次期が＋になる真の確率、tokens は二枚の札の合計［組, 世界, 一度・二度］、true と seen は40期の符号（後の8期が直前の経験）。
+- `own/confirm/units.npz`　total・last・lived は生涯の摂取量・生き延びた期数・生きた室数［組, 世界, 条件］。条件の順は `summary.json` の `lives`。own_weights は「異変なし・一度・二度」の重み、after は重みを交換した後の16期の摂取量［組, 自分の重み・交換した重み, 世界］。
+- `*/confirm/digest.txt`　区画ごとの行動・摂取と終わりの重みのSHA-256。行動列そのものは、先頭の少数の組だけを `checked.npz` に残した。
 
 <a id="durable-change"></a>
 ## 実験20・20B・20C　変化の起き方と、学びの残り方
