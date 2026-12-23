@@ -1,0 +1,873 @@
+{
+  "study": "19",
+  "stage": "confirm",
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "seed_base": 122000000,
+  "n": 8192,
+  "god_experiment": true,
+  "intervention": "gates assigned in rooms 1-12; one point of room 12 blocked in a copy",
+  "arms": [
+    "predict",
+    "cut",
+    "swap",
+    "update",
+    "recent",
+    "against",
+    "point",
+    "place",
+    "on",
+    "off"
+  ],
+  "half_width": {
+    "primary": 0.030010087228747522,
+    "rivals": 0.06541653373134128
+  },
+  "plan_commit": "5505ed524c4f9a2bd94d8caa0f084cce98268322",
+  "plan_sha256": "095fd8a1c40509b0fea7ba53a03ad6f09674cd55486e997945709f3e24121eda",
+  "status": "ok",
+  "seeds": {
+    "past_blocks": 31,
+    "new_ranges": [
+      [
+        120000000,
+        120000002
+      ],
+      [
+        121000000,
+        121000256
+      ],
+      [
+        122000000,
+        122008192
+      ]
+    ],
+    "states_compared": 0
+  },
+  "development": {
+    "exp_id": "exp19_dev_20261223_204507",
+    "git_commit": "4bd865e82f9e8850c4282c1aef392870367f64ca",
+    "usable": 242,
+    "n": 256
+  },
+  "exp_id": "exp19_confirm_20261223_205003",
+  "git_commit": "1a0edc26c159de0e186cf6a4c9f606537aef0558",
+  "timestamp": "2026-12-23T20:50:03+09:00",
+  "started_utc": "2026-12-23T11:50:03+00:00",
+  "receipt": {
+    "repo": "johukku/fluctlight-lab",
+    "ref": "refs/heads/codex/phase1-foresight",
+    "execution": {
+      "id": 56179307629,
+      "activity_type": "push",
+      "timestamp": "2026-12-23T11:49:44Z",
+      "ref": "refs/heads/codex/phase1-foresight",
+      "before": "5505ed524c4f9a2bd94d8caa0f084cce98268322",
+      "after": "1a0edc26c159de0e186cf6a4c9f606537aef0558"
+    },
+    "plan": {
+      "id": 56171342567,
+      "activity_type": "branch_creation",
+      "timestamp": "2026-12-23T11:00:52Z",
+      "ref": "refs/heads/codex/phase1-foresight",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "5505ed524c4f9a2bd94d8caa0f084cce98268322"
+    },
+    "plan_commit": "5505ed524c4f9a2bd94d8caa0f084cce98268322",
+    "plan_path": "docs/experiments/phase1-foresight.md",
+    "plan_blob": "bcdc42d95e2caceeb7cbe78924f5ccd7e08a180f",
+    "plan_sha256": "095fd8a1c40509b0fea7ba53a03ad6f09674cd55486e997945709f3e24121eda",
+    "files_compared": 446,
+    "checked_github_utc": "2026-12-23T11:49:51+00:00",
+    "checked_local_utc": "2026-12-23T11:50:03+00:00"
+  },
+  "checks": {
+    "clips": 0,
+    "rounded_guesses": {
+      "given": 0,
+      "free": 0
+    },
+    "reference_max_error": 3.4626014433492003e-07,
+    "reference_ties": {
+      "given side": 0,
+      "given predict": 1,
+      "given swap": 0,
+      "given update": 0,
+      "given test gate": 0,
+      "given test side": 0,
+      "free gate": 0,
+      "free side": 0,
+      "free predict": 0,
+      "free swap": 0,
+      "free update": 0,
+      "free test gate": 0,
+      "free test side": 0
+    },
+    "frequencies": {
+      "given": {
+        "on_gate0": {
+          "observed": 0.3271484375,
+          "expected": 0.3324905398553839,
+          "z": -1.0292574872648697
+        },
+        "on_gate1": {
+          "observed": 0.3306884765625,
+          "expected": 0.3335762598581712,
+          "z": -0.555876214860495
+        },
+        "on_gate2": {
+          "observed": 0.3421630859375,
+          "expected": 0.3339332002864449,
+          "z": 1.583857951243763
+        },
+        "on_rich": {
+          "observed": 0.5076904296875,
+          "expected": 0.4992952827785394,
+          "z": 1.5221420226202265
+        },
+        "off_gate0": {
+          "observed": 0.3287353515625,
+          "expected": 0.3324356619092019,
+          "z": -0.713148157728951
+        },
+        "off_gate1": {
+          "observed": 0.3292236328125,
+          "expected": 0.33355517903949666,
+          "z": -0.8340017074029341
+        },
+        "off_gate2": {
+          "observed": 0.342041015625,
+          "expected": 0.33400915905130146,
+          "z": 1.546015882373507
+        },
+        "off_rich": {
+          "observed": 0.508056640625,
+          "expected": 0.49936532438892006,
+          "z": 1.576352327613674
+        }
+      },
+      "free": {
+        "on_gate0": {
+          "observed": 0.3262702702702703,
+          "expected": 0.3334635493016252,
+          "z": -1.040636784019735
+        },
+        "on_gate1": {
+          "observed": 0.3295135135135135,
+          "expected": 0.3335267926850066,
+          "z": -0.5804480254682732
+        },
+        "on_gate2": {
+          "observed": 0.34421621621621623,
+          "expected": 0.33300965801336824,
+          "z": 1.62160245055058
+        },
+        "on_rich": {
+          "observed": 0.5107027027027027,
+          "expected": 0.499553256585077,
+          "z": 1.5196067088484582
+        },
+        "off_gate0": {
+          "observed": 0.3264864864864865,
+          "expected": 0.3334868736879918,
+          "z": -1.0124428565669576
+        },
+        "off_gate1": {
+          "observed": 0.33254054054054055,
+          "expected": 0.3333656181228216,
+          "z": -0.11932082606678922
+        },
+        "off_gate2": {
+          "observed": 0.34097297297297297,
+          "expected": 0.3331475081891866,
+          "z": 1.1320023901460834
+        },
+        "off_rich": {
+          "observed": 0.5094054054054054,
+          "expected": 0.499396589844221,
+          "z": 1.364433169411143
+        }
+      }
+    }
+  },
+  "judgement": {
+    "primary": {
+      "n": 8192,
+      "mean": 0.9405517578125,
+      "sd": 0.23647616154531806,
+      "median": 1.0,
+      "positive": 7705,
+      "tied": 487,
+      "negative": 0,
+      "half": 0.030010087228747522,
+      "lower": 0.9105416705837525,
+      "upper": 0.9705618450412475,
+      "constant": false,
+      "verdict": "support"
+    },
+    "rivals": {
+      "update": {
+        "n": 8192,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 8192,
+        "negative": 0,
+        "half": 0.06541653373134128,
+        "lower": -0.06541653373134128,
+        "upper": 0.06541653373134128,
+        "constant": true
+      },
+      "recent": {
+        "n": 8192,
+        "mean": 0.23974609375,
+        "sd": 0.6496656984184263,
+        "median": 0.0,
+        "positive": 982,
+        "tied": 7210,
+        "negative": 0,
+        "half": 0.06541653373134128,
+        "lower": 0.17432956001865874,
+        "upper": 0.30516262748134126,
+        "constant": false
+      },
+      "against": {
+        "n": 8192,
+        "mean": 1.641357421875,
+        "sd": 0.7672890747098238,
+        "median": 2.0,
+        "positive": 6723,
+        "tied": 1469,
+        "negative": 0,
+        "half": 0.06541653373134128,
+        "lower": 1.5759408881436587,
+        "upper": 1.7067739556063413,
+        "constant": false
+      },
+      "cut": {
+        "n": 8192,
+        "mean": 0.9405517578125,
+        "sd": 0.23647616154531806,
+        "median": 1.0,
+        "positive": 7705,
+        "tied": 487,
+        "negative": 0,
+        "half": 0.06541653373134128,
+        "lower": 0.8751352240811587,
+        "upper": 1.0059682915438413,
+        "constant": false
+      }
+    },
+    "beats": {
+      "update": false,
+      "recent": true,
+      "against": true,
+      "cut": true
+    },
+    "beats_all": false,
+    "gain": {
+      "n": 8192,
+      "mean": 0.00010006850054371237,
+      "sd": 6.720768005070948e-05,
+      "median": 8.978620303082274e-05,
+      "positive": 8191,
+      "tied": 0,
+      "negative": 1,
+      "normal95": [
+        9.861313521858818e-05,
+        0.00010152386586883656
+      ],
+      "hoeffding": 0.00030010087228747525,
+      "positive_mean": true
+    },
+    "error": {
+      "model": {
+        "n": 8192,
+        "mean": 1.5686778096857538e-08,
+        "sd": 3.040999039841388e-08,
+        "median": 2.0974577275298703e-09,
+        "positive": 8192,
+        "tied": 0,
+        "negative": 0
+      },
+      "plain": {
+        "n": 8192,
+        "mean": 4.9364841645834444e-05,
+        "sd": 5.435553928639902e-05,
+        "median": 2.7807594885148818e-05,
+        "positive": 8192,
+        "tied": 0,
+        "negative": 0
+      },
+      "improvement": {
+        "n": 8192,
+        "mean": 4.934915486773759e-05,
+        "sd": 5.432812500794684e-05,
+        "median": 2.7806163757782167e-05,
+        "positive": 8192,
+        "tied": 0,
+        "negative": 0
+      },
+      "ratio": 0.0003177722762568861,
+      "improved": true
+    },
+    "direction": {
+      "right": 7705,
+      "n": 7705
+    },
+    "usable": {
+      "count": 7705,
+      "fraction": 0.9405517578125
+    },
+    "delta": {
+      "n": 8192,
+      "mean": -7.004161038067399e-05,
+      "sd": 0.012054587899039324,
+      "median": -0.00015201650571895764,
+      "positive": 4065,
+      "tied": 0,
+      "negative": 4127
+    },
+    "size": {
+      "n": 8192,
+      "mean": 0.010006850123247039,
+      "sd": 0.006720767902509169,
+      "median": 0.00897862030308004,
+      "positive": 8192,
+      "tied": 0,
+      "negative": 0
+    },
+    "arms": {
+      "predict": {
+        "score": {
+          "n": 8192,
+          "mean": 0.9405517578125,
+          "sd": 0.23647616154531806,
+          "median": 1.0,
+          "positive": 7705,
+          "tied": 487,
+          "negative": 0
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": 0.00010006850054371237,
+          "sd": 6.720768005070948e-05,
+          "median": 8.978620303082274e-05,
+          "positive": 8191,
+          "tied": 0,
+          "negative": 1
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.15993164062499998,
+          "sd": 0.006057820922505205,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 7705,
+        "minus_right": 7705,
+        "same_both": 1
+      },
+      "cut": {
+        "score": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": -3.7269449679189215e-19,
+          "sd": 2.0064585408683967e-17,
+          "median": 0.0,
+          "positive": 1235,
+          "tied": 5620,
+          "negative": 1337
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.16003295898437497,
+          "sd": 0.006001011961157569,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 3849,
+        "minus_right": 3856,
+        "same_both": 8192
+      },
+      "swap": {
+        "score": {
+          "n": 8192,
+          "mean": -0.9405517578125,
+          "sd": 0.23647616154531806,
+          "median": -1.0,
+          "positive": 0,
+          "tied": 487,
+          "negative": 7705
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": -0.00010006850123247065,
+          "sd": 6.720767902509204e-05,
+          "median": -8.978620303079499e-05,
+          "positive": 0,
+          "tied": 0,
+          "negative": 8192
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.16014160156249999,
+          "sd": 0.006053905110282115,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 0,
+        "minus_right": 0,
+        "same_both": 0
+      },
+      "update": {
+        "score": {
+          "n": 8192,
+          "mean": 0.9405517578125,
+          "sd": 0.23647616154531806,
+          "median": 1.0,
+          "positive": 7705,
+          "tied": 487,
+          "negative": 0
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": 0.00010006704543379175,
+          "sd": 6.720984684236678e-05,
+          "median": 8.978620303082274e-05,
+          "positive": 8179,
+          "tied": 0,
+          "negative": 13
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.15993164062499998,
+          "sd": 0.006057820922505205,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 7705,
+        "minus_right": 7705,
+        "same_both": 0
+      },
+      "recent": {
+        "score": {
+          "n": 8192,
+          "mean": 0.7008056640625,
+          "sd": 0.6704312395436778,
+          "median": 1.0,
+          "positive": 6723,
+          "tied": 487,
+          "negative": 982
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": 8.990467331597513e-05,
+          "sd": 8.029920612065203e-05,
+          "median": 8.941760486252948e-05,
+          "positive": 6990,
+          "tied": 0,
+          "negative": 1202
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.15993774414062495,
+          "sd": 0.006055020533032175,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 6723,
+        "minus_right": 6723,
+        "same_both": 0
+      },
+      "against": {
+        "score": {
+          "n": 8192,
+          "mean": -0.7008056640625,
+          "sd": 0.6704312395436778,
+          "median": -1.0,
+          "positive": 982,
+          "tied": 487,
+          "negative": 6723
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": -8.990467331597586e-05,
+          "sd": 8.029920612065238e-05,
+          "median": -8.941760486258499e-05,
+          "positive": 1202,
+          "tied": 0,
+          "negative": 6990
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.160135498046875,
+          "sd": 0.006056911470025639,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 982,
+        "minus_right": 982,
+        "same_both": 0
+      },
+      "point": {
+        "score": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.16003051757812498,
+          "sd": 0.006000961299354934,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 3825,
+        "minus_right": 3880,
+        "same_both": 8192
+      },
+      "place": {
+        "score": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": -3.7269449679189215e-19,
+          "sd": 2.0064585408683967e-17,
+          "median": 0.0,
+          "positive": 1235,
+          "tied": 5620,
+          "negative": 1337
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.16003295898437497,
+          "sd": 0.006001011961157569,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 3849,
+        "minus_right": 3856,
+        "same_both": 8192
+      },
+      "on": {
+        "score": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.16003051757812498,
+          "sd": 0.006000961299354934,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 3825,
+        "minus_right": 3880,
+        "same_both": 8192
+      },
+      "off": {
+        "score": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "half": 0.030010087228747522,
+        "gain": {
+          "n": 8192,
+          "mean": -5.454892180317694e-19,
+          "sd": 2.826733273308483e-17,
+          "median": 0.0,
+          "positive": 2484,
+          "tied": 3077,
+          "negative": 2631
+        },
+        "lived": {
+          "n": 8192,
+          "mean": 0.16004272460937496,
+          "sd": 0.005997134600317301,
+          "median": 0.16015624999999997,
+          "positive": 8192,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 3880,
+        "minus_right": 3825,
+        "same_both": 8192
+      }
+    },
+    "split": {
+      "pairs": 0,
+      "predict_right": 0
+    }
+  },
+  "free": {
+    "n": 8192,
+    "ready": 4625,
+    "fraction": 0.5645751953125,
+    "none": {
+      "never_u": 48,
+      "u_once": 306,
+      "not_all_seen": 3213
+    },
+    "room": [
+      0,
+      0,
+      0,
+      626,
+      867,
+      779,
+      685,
+      561,
+      380,
+      340,
+      237,
+      150
+    ],
+    "visits": {
+      "U": {
+        "n": 8192,
+        "mean": 4.2386474609375,
+        "sd": 1.6889930067530907,
+        "median": 4.0,
+        "positive": 8144,
+        "tied": 48,
+        "negative": 0
+      },
+      "A": {
+        "n": 8192,
+        "mean": 3.8721923828125,
+        "sd": 1.6017626044292435,
+        "median": 4.0,
+        "positive": 8113,
+        "tied": 79,
+        "negative": 0
+      },
+      "B": {
+        "n": 8192,
+        "mean": 3.88916015625,
+        "sd": 1.603749628356099,
+        "median": 4.0,
+        "positive": 8124,
+        "tied": 68,
+        "negative": 0
+      }
+    },
+    "usable": 4289,
+    "delta_if_ready": {
+      "n": 4625,
+      "mean": 0.00015666674085607464,
+      "sd": 0.009174781312779181,
+      "median": 0.00038514163355743425,
+      "positive": 2345,
+      "tied": 0,
+      "negative": 2280
+    },
+    "arms": {
+      "predict": {
+        "all": {
+          "n": 8192,
+          "mean": 0.5235595703125,
+          "sd": 0.499475124692664,
+          "median": 1.0,
+          "positive": 4289,
+          "tied": 3903,
+          "negative": 0
+        },
+        "if_ready": 0.9273513513513514
+      },
+      "cut": {
+        "all": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "swap": {
+        "all": {
+          "n": 8192,
+          "mean": -0.5235595703125,
+          "sd": 0.499475124692664,
+          "median": -1.0,
+          "positive": 0,
+          "tied": 3903,
+          "negative": 4289
+        },
+        "if_ready": -0.9273513513513514
+      },
+      "update": {
+        "all": {
+          "n": 8192,
+          "mean": 0.5220947265625,
+          "sd": 0.5010062947195136,
+          "median": 1.0,
+          "positive": 4283,
+          "tied": 3903,
+          "negative": 6
+        },
+        "if_ready": 0.9247567567567567
+      },
+      "recent": {
+        "all": {
+          "n": 8192,
+          "mean": 0.4044189453125,
+          "sd": 0.6000406971689726,
+          "median": 0.0,
+          "positive": 3801,
+          "tied": 3903,
+          "negative": 488
+        },
+        "if_ready": 0.7163243243243244
+      },
+      "against": {
+        "all": {
+          "n": 8192,
+          "mean": -0.4044189453125,
+          "sd": 0.6000406971689726,
+          "median": 0.0,
+          "positive": 488,
+          "tied": 3903,
+          "negative": 3801
+        },
+        "if_ready": -0.7163243243243244
+      },
+      "point": {
+        "all": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "place": {
+        "all": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "on": {
+        "all": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "off": {
+        "all": {
+          "n": 8192,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 8192,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      }
+    }
+  },
+  "examples": [
+    0,
+    5
+  ],
+  "duration_sec": 6.2834,
+  "peak_vram_mib": 128.01,
+  "peak_rss_mib": 1084.72
+}
