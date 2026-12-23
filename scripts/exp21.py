@@ -25,7 +25,7 @@ PLAN_COMMIT = "34b77da3d53a25b631792b299d5557a307f66959"
 REF = "refs/heads/claude/phase1-anomaly"
 ARCHIVE = ROOT/"docs/results/anomaly"
 BASE = dict(token=(211, 212, 213), own=(214, 215, 216))
-UNITS = dict(token=(8, 1024, None), own=(8, 1024, 8192))       # token confirm: from development
+UNITS = dict(token=(8, 1024, 16384), own=(8, 1024, 8192))      # token confirm: twice what the planned formula asks
 FUTURES, STAGES = dict(token=(4, 128, 128), own=(0, 0, 0)), ("smoke", "dev", "confirm")
 CHECKED, CHECKED_FUTURES, BATCH = 64, 8, 32
 STEP = 16                                                       # rooms between two restarts of the 21C reference
@@ -181,11 +181,49 @@ def decide(o, r, z, y, way, way_m, signs, report, audit):
     return dict(tok=tok, live=live, chance=chance, guess=guess, act=act, m_guess=m_guess, m_act=m_act)
 
 
+def chunks(n):
+    """Lives are made in these groups; the first one is the group that is checked."""
+    edges = [0, CHECKED, *range(512, n, 512)] if n > CHECKED else [0]
+    return list(zip(edges, [*edges[1:], n]))
+
+
+def seven(a, b):
+    """The seven states of a unit: at home in A, B, C, and the receiver after its four runs."""
+    return jax.tree.map(lambda x, y: np.concatenate([x, y], 1), a, b)
+
+
+def given(a, b):
+    """What the individual (three times) and the receiver (four times) were given."""
+    return np.concatenate([a[:, None].repeat(3, 1), b[:, None].repeat(4, 1)], 1)
+
+
+def stamp_token(r):
+    return [digest(r["gate"], r["side"]), digest(r["food"], r["need"], r["end"])]
+
+
+def stamp_own(r, later):
+    return [digest(r["food"], r["lived"], r["weights"]), digest(later["food"], later["weights"])]
+
+
+def rebuild(name, s, first, n):
+    """Make one archived block again from its seeds. Returns its two SHA-256."""
+    seeds = s["seed_base"]+np.arange(s["units"])
+    if name == "own":
+        return stamp_own(*jax.device_get(live_all(*lives_of(seeds[first:first+n])))[:2])
+    i, j = next(c for c in chunks(len(seeds)) if c[0] <= first < c[1])
+    z, signs = individual(seeds[i:j])
+    r, runs = receiver(seeds[i:j])
+    (p, o), (q, o_m) = lived(z, signs, {}, i == 0), lived(r, runs, {}, i == 0)
+    at = slice(first-i, first-i+n)
+    return stamp_token(jax.device_get(run_ahead(
+        part(seven(p, q), at), seven(o["ready"], o_m["ready"])[at], given(z["lean"], r["lean"])[at],
+        given(z["role"], r["role"])[at], keys(seeds[first:first+n], s["futures"]))))
+
+
 def token(out, report):
     seeds, futures, audit = report["_seeds"], report["futures"], {}
     parts, pends, kept, shown = [], [], None, None
-    edges = [0, *range(CHECKED, 512, 448), *range(512, len(seeds), 512)] if len(seeds) > CHECKED else [0]
-    for i, j in zip(edges, [*edges[1:], len(seeds)]):
+    for i, j in chunks(len(seeds)):
         s = seeds[i:j]
         z, signs = individual(s)
         r, runs = receiver(s)
@@ -212,11 +250,9 @@ def token(out, report):
                           act_m=c["m_act"], drawn=np.where(np.array([stream(v, 10).random(3) for v in s]) < c["chance"], 1, -1).astype(np.int8),
                           **{"guess_"+k: v.astype(np.int8) for k, v in c["guess"].items()},
                           **{"act_"+k: v for k, v in c["act"].items()}))
-        pends.append(jax.tree.map(lambda a, b: np.concatenate([a, b], 1), pend, pend_m))
+        pends.append(seven(pend, pend_m))
     a, pend = join(parts), join(pends)
-    ready = np.concatenate([a["ready"], a["ready_m"]], 1)
-    lean = np.concatenate([a["lean"][:, None].repeat(3, 1), a["lean_m"][:, None].repeat(4, 1)], 1)
-    role = np.concatenate([a["role"][:, None].repeat(3, 1), a["role_m"][:, None].repeat(4, 1)], 1)
+    ready, lean, role = seven(a["ready"], a["ready_m"]), given(a["lean"], a["lean_m"]), given(a["role"], a["role_m"])
     if out:
         np.savez_compressed(out/"decisions.npz", **a)
         report["decisions"] = dict(sha256=hashlib.sha256((out/"decisions.npz").read_bytes()).hexdigest(),
@@ -239,7 +275,7 @@ def token(out, report):
                          dead=r["dead"].sum(2).astype(np.int16), once=r["food"][:, :, 0]))
         gap = (r["step"][:, :, :, 0].astype(float)-r["step"][:, :, :, 1]).mean(2)/8   # on - off, [unit, state, sign, mark]
         steps += (gap*way[s][..., None, None]).sum(0)
-        lines.append(" ".join(map(str, (seeds[s][0], len(seeds[s]), digest(r["gate"], r["side"]), digest(r["food"], r["need"], r["end"])))))
+        lines.append(" ".join(map(str, (seeds[s][0], len(seeds[s]), *stamp_token(r)))))
         if i < CHECKED:
             n = min(BATCH, len(seeds)-i)
             head = {k: r[k][:, :, :CHECKED_FUTURES] for k in ("gate", "side", "food", "need", "end")}
@@ -368,26 +404,40 @@ run_shown = spread(lambda *a: (lambda carry, out: dict({k: out[k] for k in ("gat
 run_swaps = jax.jit(jax.vmap(m.exchange, (0,)*6+(None,)))
 
 
+SWAPS = np.array([[0, 1, 2], [2, 0, 0]])                         # whose weights A, B and C go on with
+
+
+def ways():
+    return np.stack([m.mask(k) for k, _ in LIVES]), np.array([w for _, w in LIVES], np.int32)
+
+
+def grown(z, signs, other):
+    """The first 64 periods, as arguments of a life."""
+    n = m.SPAN*m.ROOMS
+    return (z["marks"][:, :n], z["labels"][:, :n], z["noise"][:, :n], signs[..., :m.SPAN].astype(np.int32),
+            other[..., :m.SPAN].astype(np.int32), z["leans"][:, :m.SPAN], jnp.arange(3))
+
+
+def live_all(z, signs, other):
+    """Every condition for 64 periods; and the learner again, then 16 more with its own and with borrowed weights."""
+    return (run_lives(*grown(z, signs, other), *ways()),
+            *run_swaps(z["marks"], z["labels"], z["noise"], signs.astype(np.int32), other.astype(np.int32), z["leans"], SWAPS))
+
+
 def own(out, report):
-    seeds, uses = report["_seeds"], np.stack([m.mask(k) for k, _ in LIVES])
-    waits, n = np.array([w for _, w in LIVES], np.int32), m.SPAN*m.ROOMS
-    swaps = np.array([[0, 1, 2], [2, 0, 0]])
+    seeds, (uses, waits) = report["_seeds"], ways()
     parts, audit, lines, n_all = [], {}, [], m.SPAN+m.MORE
     for i in range(0, len(seeds), BATCH):
         s = seeds[i:i+BATCH]
         z, signs, other = lives_of(s)
-        s32, o32 = signs.astype(np.int32), other.astype(np.int32)
-        put = (z["marks"][:, :n], z["labels"][:, :n], z["noise"][:, :n], s32[..., :m.SPAN], o32[..., :m.SPAN], z["leans"][:, :m.SPAN],
-               jnp.arange(3))
-        r = jax.device_get(run_lives(*put, uses, waits))
+        r, later, alive, learned = jax.device_get(live_all(z, signs, other))
         require(r["ok"].all(), "invalid step in a life")
         require(np.array_equal(r["sign"], np.where(r["sign"] != 0, signs[:, :, None, :m.SPAN], 0)), "someone saw a sign that was not there")
-        later, alive, learned = jax.device_get(run_swaps(z["marks"], z["labels"], z["noise"], s32, o32, z["leans"], swaps))
         at = [6+m.SOURCES.index(k) for k in m.SHAPED]
         c = LIVES.index(("own", 1))
         require(later["ok"].all() and np.array_equal(learned, r["weights"][:, :, c][..., at])
                 and np.array_equal(alive, r["alive"][:, :, c, -1]), "the exchange starts from another life")
-        both = alive & alive[:, swaps[1]]
+        both = alive & alive[:, SWAPS[1]]
         after = np.where(both[:, None], later["food"].sum(-1), 0)
         ends = np.concatenate([r["alive"][..., -1].ravel(), later["alive"][..., -1].ravel()])
         eaten = r["food"].astype(int).sum(-1)
@@ -399,9 +449,9 @@ def own(out, report):
         parts.append(dict(seed=s, food=r["food"], alive=r["alive"], lived=r["lived"].astype(np.int16), rich=r["rich"].astype(np.int8),
                           second=r["second"], weights=r["weights"], tokens=r["tokens"].astype(np.int8), true=signs[..., :m.SPAN],
                           seen=r["sign"][:, :, c], both=both, after=after.astype(np.int16)))
-        lines.append(" ".join(map(str, (s[0], len(s), digest(r["food"], r["lived"], r["weights"]), digest(later["food"], later["weights"])))))
+        lines.append(" ".join(map(str, (s[0], len(s), *stamp_own(r, later)))))
         if i < CHECKED:
-            shown = check_lives(z, signs, other, uses, waits, put, r, audit, out if i == 0 else None)
+            check_lives(z, signs, other, uses, waits, grown(z, signs, other), r, audit, out if i == 0 else None)
     a = join(parts)
     report["checks"] = dict(audit, clips="weights stay below 16" if np.abs(a["weights"]).max() < 16 else "reached")
     print("lives", report["checks"], flush=True)
@@ -496,7 +546,7 @@ def main():
     jax.config.update("jax_enable_x64", False)
     device = jax.devices()[0]
     require(device.platform == "gpu", "GPU required")
-    n = UNITS[name][j] or json.loads((ARCHIVE/name/"dev/summary.json").read_text())["size"]["units"]
+    n = UNITS[name][j]
     base = BASE[name][j]*10**6
 
     def peak():
@@ -522,6 +572,7 @@ def main():
                 and tag not in (ROOT/"runs/registry.csv").read_text(), "the confirmation has already been attempted")
         dev = json.loads((ARCHIVE/name/"dev/summary.json").read_text())
         require(dev["status"] == "ok" and dev["proceed"], "development does not allow the confirmation")
+        require(name == "own" or n >= dev["size"]["units"], "fewer units than the planned formula asks")
         report["development"] = dict(exp_id=dev["exp_id"], git_commit=dev["git_commit"])
         blob = hashlib.sha256(git("show", f"{PLAN_COMMIT}:{PLAN}").encode()).hexdigest()
         proof = receipt.verify(ROOT, NOTES, PLAN_COMMIT, blob, ref=REF)

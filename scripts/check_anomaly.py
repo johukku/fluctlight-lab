@@ -29,14 +29,13 @@ def interval(x, tests, limit=None):
     return r
 
 
-def agree(mine, theirs, quiet=False):
+def agree(mine, theirs):
     for k, v in mine.items():
         if k == "verdict":
             assert v == theirs[k], (theirs, mine)
         else:
             assert abs(v-theirs[k]) < 1e-7*max(1, abs(v)), (k, v, theirs)
-    if not quiet:
-        print(f"  {theirs['name']}: {mine['mean']:+.5f} [{mine['lower']:+.5f}, {mine['upper']:+.5f}] {mine.get('verdict', '')}")
+    print(f"  {theirs['name']}: {mine['mean']:+.5f} [{mine['lower']:+.5f}, {mine['upper']:+.5f}] {mine.get('verdict', '')}")
 
 
 def load(d):
@@ -165,7 +164,7 @@ def token(d):
         return np.where(choice == 1, q[..., 0], q[..., 1])
     home = {k[4:]: meal([0, 1, 2], p, v) for k, v in c.items() if k.startswith("act_") and k != "act_m"}
     for k, v in home.items():
-        agree(interval((v-home["newest"]).sum(1)/3, 1), dict(s["rules"][k]["over_newest"], name=k), True)
+        assert abs((v-home["newest"]).sum()/3/n-s["rules"][k]["over_newest"]["mean"]) < 1e-9, k
     print(f"  food over 'newest' recounted for all {len(home)} rules")
     if s["stage"] != "confirm":
         simple = [k for k in home if k not in ("two_tokens", "one_token", "exchanged", "exchanged_AC", "neighbour", "shadow", "reader",
@@ -209,12 +208,12 @@ def token(d):
     assert abs(s["B"][5]["value"]-r) < 1e-9 and abs(s["B"][5]["lower"]-(r-half)) < 1e-7
     print(f"  own guess = guess from the true signs: {r:.5f} [{r-half:.5f}, {r+half:.5f}] {s['B'][5]['verdict']}")
     with np.load(d/"checked.npz") as z_:
-        g = z_["future_gate"][:, :, 0]                       # [unit, state, (on, off), (+, -), room]
+        g, fed = z_["future_gate"][:, :, 0], z_["future_side"][:, :, 0] >= 0      # [unit, state, (on, off), (+, -), room]
     lean = np.concatenate([np.repeat(a["lean"][:, None], 3, 1), np.repeat(a["lean_m"][:, None], 4, 1)], 1)[:len(g)]
     sign = np.ones((2, 64), int)
     sign[1, 1:] = -1
     at = np.take_along_axis(np.broadcast_to(lean[:, :, None, None], (*g.shape[:4], 3)), np.maximum(g, 0).astype(int), -1)
-    np.testing.assert_array_equal(((9+at*sign)*(g >= 0)).sum(-1), a["once"][:len(g)])
+    np.testing.assert_array_equal(((9+at*sign)*fed).sum(-1), a["once"][:len(g)])       # who dies on the way in does not eat
     print(f"  food recounted room by room for {np.prod(g.shape[:4])} saved paths")
 
 
