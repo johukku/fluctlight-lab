@@ -180,7 +180,8 @@ def lasting(seeds, report, baseline=.1, decay=.8, futures=FUTURES, ahead=deep.HO
                 n = min(CHECKED, len(ok))
                 cut = jax.tree.map(lambda a: a[:n], (pend, *branch))
                 runs = jax.device_get(raw(*cut))
-                got, audit["near"] = reference.lasting({k: v[:n] for k, v in z.items()}, seen, seen["at"][:n], runs)
+                got, audit["near"] = reference.lasting(
+                    {k: v[:n] for k, v in z.items()}, {k: seen[k][:n] for k in ("gate", "side")}, seen["at"][:n], runs)
                 lean = z["lean"][:n].astype(float)
                 for w in worlds:
                     base, need = got[w, "off"]
