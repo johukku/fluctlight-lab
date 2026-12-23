@@ -198,7 +198,8 @@ def given(a, b):
 
 
 def stamp_token(r):
-    return [digest(r["gate"], r["side"]), digest(r["food"], r["need"], r["end"])]
+    """Hunger is left out: the last bit of a sum over 64 rooms depends on how the GPU happened to order it."""
+    return [digest(r["gate"], r["side"], r["food"]), digest(r["end"])]
 
 
 def stamp_own(r, later):
@@ -291,7 +292,7 @@ def token(out, report):
                                                 and not re.match(r"guess_(forget|rate|table|fixed)", k)}, act_m=a["act_m"],
                             sign_of_point=np.sign(a["point"]).astype(np.int8))
         np.savez_compressed(out/"checked.npz", **{k: v[:16] if k in ("gate", "side") else v for k, v in shown.items()})
-        (out/"digest.txt").write_text("first_seed units sha256(gate,side) sha256(food,need,end weights)\n"+"\n".join(lines)+"\n")
+        (out/"digest.txt").write_text("first_seed units sha256(gate,side,food) sha256(end weights)\n"+"\n".join(lines)+"\n")
     report.update(result)
 
 
