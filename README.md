@@ -10,11 +10,47 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月23日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)を経て、[実験18](docs/RESULTS.md#scoring)で上達の採点に使う見本の影響を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月23日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　点を使うと、次の自分はどう動くか
+## 現在地　実験19　点を使うと、次の自分はどう動くか
 
-[旧 Stage 0〜実験18の独立査読と再点検](docs/review-01-18.md)を受け、2026年12月23日に研究責任者が[実験19の計画](docs/experiments/phase1-foresight.md)を承認しました。同じ個体が、上達に付いた点を一度だけ使うと得をする場合と、損をする場合とで選び分けられるかを調べます。価値を守ったように見える行動には、変え方が分からない場合もあります。
+**得になる世界では点を通し、損になる世界では止める。その使い分けは8,192組中7,705組でできました。ただし、先の確率を計算しない簡単な方法も、まったく同じ成績でした。**
+
+個体は、設計者が決めた12室の履歴をたどります。最後の室で、上達に点が付きます。この点を行動に反映すると、次の室で選ぶ場所が少し変わります。同じ個体の複製を二つの世界に置き、豊富な餌がある場所だけを入れ替えました。個体は、点を通した場合と止めた場合の自分の行き先を見積もり、空腹が小さくなる方を選びます。研究者は後から両方を実際に動かして答え合わせをします。
+
+| 選び方 | 両世界を選び分けた得点 | 正解・差が小さい・逆 |
+|---|---:|---:|
+| 自分の行き先を見積もる | +0.941 | 7,705・487・0 |
+| 行動の更新量だけを比べる | +0.941 | 7,705・487・0 |
+| 最後にいた場所が豊富なら通す | +0.701 | 6,723・487・982 |
+| いつも通す、いつも止める、見積もりを切る | 0 | どちらの世界でも同じ操作 |
+
+得点は両世界とも正解なら+1、両方逆なら−1、差が小さければ0。見積もりを入れ替えると−0.941になります。
+
+![実験19、選び分けの得点、見積もりと実測、簡単な方法との差](docs/results/foresight/confirm/effects.png)
+
+[確認済み] 事前に決めた基準+0.20は超えました（区間 +0.911〜+0.971）。見積もった変化は実際の変化とほぼ重なりました。
+
+[確認済み] **見積もることの価値は、この試験では示せていません。** 二つの方法の得点は全組で同じでした。12室では場所の選び方があまり偏らず、更新量の大小だけで答えが決まってしまいます。確認の前に式で気づき、[記録](docs/experiments/phase1-foresight-execution.md)してから実行しました。
+
+点を正しく使ったときの得も小さく、豊富な餌に当たる回数が1,000回あたり平均10回変わる程度です。見積もり方、比べ方、餌を知らせる印は人が与えました。本人が好奇心を保った、自分を理解した、という証拠ではありません。
+
+[事前計画](docs/experiments/phase1-foresight.md) · [実行仕様と確認前の指摘](docs/experiments/phase1-foresight-execution.md) · [結果と限界](docs/RESULTS.md#foresight) · [8,192組の記録](docs/results/foresight/confirm/paired.csv) · [再現と検算](docs/REPRODUCE.md#foresight) · [外部の受領記録](docs/results/foresight/confirm/receipt.json)
+
+<details>
+<summary>判断の瞬間を追う（正解した例と、差が小さい例）</summary>
+
+上段は12室の履歴と、次に選ぶ確率。下段は二つの世界です。白い線が本人の見積もり、色の帯が両方を動かした実測。例は事前の規則で、先頭と、得点が正・負・0の最初の組を選びました。負の組は一つもありませんでした。
+
+組0は先頭かつ正の最初。点を通すとAへ行きにくく、Bへ行きやすくなります。Aが豊富な世界では止め、Bが豊富な世界では通しました。
+
+![実験19の組0、二つの世界で操作を変えて正解した例](docs/figures/foresight-0.gif)
+
+組5は得点0の最初。通しても1,000回あたり0.8回しか変わらず、事前に決めた幅に届きません。
+
+![実験19の組5、差が小さく得点0の例](docs/figures/foresight-5.gif)
+
+</details>
 
 ## 実験18　最初の練習を古い見本で採点したら
 

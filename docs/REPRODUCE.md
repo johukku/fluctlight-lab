@@ -21,6 +21,74 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="foresight"></a>
+## 実験19　一度だけ点を使う判断
+
+[計画](experiments/phase1-foresight.md) · [実行仕様](experiments/phase1-foresight-execution.md) · [確認の実行前記録](results/foresight/confirm/prediction.md) · [結果](RESULTS.md#foresight) · [リプレイ](#foresight-replay)
+
+確認は一度だけの規則なので、`--stage confirm` は台帳か公開記録に確認があれば開始を拒む。リモート先端が実行版と一致することも要求するため、後の版からは動かない。検算には保存記録を使う。
+
+### 種から作り直して全行を照合する
+
+JAX、研究室の集計関数、参照照合のどれも使わない。種から1組ずつ素のPythonで計算し、行動・提案・得点・利益・予測誤差・自然経路を保存記録と比べる。不一致なら例外で止まる。4プロセスで数秒。
+
+```bash
+./scripts/run_jax.sh python scripts/audit_foresight.py docs/results/foresight/confirm --dry-run
+for stage in dev confirm; do
+  ./scripts/run_jax.sh python scripts/audit_foresight.py "docs/results/foresight/$stage"
+done
+```
+
+### 元の実装で同じ値になるか
+
+保存ファイルや台帳に書き込まず、元のJAX実装の出力を保存記録と比べる。下は開発256組。`stage` を confirm にすると確認の種を再計算する。同じ種の再計算は新しい標本ではない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_foresight.py'
+./scripts/run_jax.sh python scripts/exp19_foresight.py --dry-run
+./scripts/run_jax.sh python - <<'PY'
+import sys
+sys.path.insert(0,'scripts')
+import jax, numpy as np
+jax.config.update('jax_default_matmul_precision','highest')
+import exp19_foresight as e
+from fluctlight.foresight_reference import check
+stage='dev'
+root=e.ARCHIVE/stage
+z=e.sample(stage)
+with np.load(root/'inputs.npz') as f:
+    for k in f.files: np.testing.assert_array_equal(f[k],z[k])
+r=e.simulate(z)
+e.inspect(z,r)
+print(check(z,r)['max_error'])
+for name in ('given','free'):
+    now=e.flat(r[name]['fork'])
+    with np.load(root/f'fork_{name}.npz') as f:
+        for k in f.files: np.testing.assert_array_equal(f[k],now[k],err_msg=k)
+print(stage,'全配列が一致')
+PY
+```
+
+**記録の読み方。** `inputs.npz` は入力。place は U・A・B の物理的な入口、cue はAが豊富な世界の印（符号を反転するともう一方）、lot はUの餌の抽選、coin は同点の抽選。`paths.npz` は指定経路 given と自然経路 free の12室。`fork_*.npz` は分岐で、own は本人に渡した値、view は見積もり、choice は［組, 世界, 方式］の提案（1が通す、方式の順は summary.json の arms）、real は［組, 通す・止める］の結果。real/room はさらに［世界］を持つ。自然経路の分岐は `paths.npz` の free/ready が真の組だけが有効。`paired.csv` の delta はAが豊富な世界でのON−OFF、`_plus` はAが豊富な世界、`_minus` はBが豊富な世界の提案。
+
+<a id="foresight-replay"></a>
+### 図とGIFの再生
+
+保存記録だけを読む。例は summary.json の examples（先頭、得点が正・負・0の最初の組を重複なし）。負の組はない。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+root=docs/results/foresight/confirm
+./scripts/run_jax.sh python scripts/plot_foresight.py "$root" "$out/effects.png"
+for i in 0 5; do
+  ./scripts/run_jax.sh python scripts/replay_foresight.py "$root" "$out/foresight-$i.gif" --index "$i"
+  cmp "$out/foresight-$i.gif" "docs/figures/foresight-$i.gif"
+done
+cmp "$out/effects.png" "$root/effects.png"
+```
+
 <a id="scoring"></a>
 ## 実験18　最初の訓練をどの見本で採点するか
 
