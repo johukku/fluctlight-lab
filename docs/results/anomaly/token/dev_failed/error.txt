@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/dragon/research/fluctlight-lab/scripts/exp21.py", line 513, in main
+    work(out, report)
+  File "/home/dragon/research/fluctlight-lab/scripts/exp21.py", line 237, in token
+    check_ahead(a, kept, head, i, n, key[:, :CHECKED_FUTURES], ready[s], lean[s], role[s], audit)
+  File "/home/dragon/research/fluctlight-lab/scripts/exp21.py", line 261, in check_ahead
+    food, need, end = ref.follow(who, np.where(ok & (arm == 1), 0., 1.), (.1, .8), x, y, z, signs, np.repeat(lean[:, k], f, 0),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/durable_reference.py", line 95, in follow
+    gain, point, active = who.room(x[:, t], y[:, t], z[:, t].astype(float), meals, gate[:, t], side[:, t])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/depth_reference.py", line 62, in room
+    assert np.array_equal(gate >= 0, entered)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

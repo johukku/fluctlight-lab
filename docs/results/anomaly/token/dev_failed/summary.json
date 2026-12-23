@@ -1,0 +1,58 @@
+{
+ "study": "21 and 21B",
+ "part": "token",
+ "stage": "dev",
+ "dtype": "float32",
+ "tf32_disabled": true,
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "device": "NVIDIA GeForce RTX 3060 Ti",
+ "seed_base": 212000000,
+ "units": 1024,
+ "futures": 128,
+ "god_experiment": true,
+ "plan_commit": "34b77da3d53a25b631792b299d5557a307f66959",
+ "status": "failed",
+ "intervention": "copies only: one point blocked or passed; two counters moved between individuals",
+ "seeds": {
+  "ranges": [
+   [
+    211000000,
+    211032768
+   ],
+   [
+    212000000,
+    212032768
+   ],
+   [
+    213000000,
+    213032768
+   ],
+   [
+    214000000,
+    214032768
+   ],
+   [
+    215000000,
+    215032768
+   ],
+   [
+    216000000,
+    216032768
+   ]
+  ],
+  "past_starts": 47
+ },
+ "exp_id": "exp21token_dev_20261224_022058",
+ "git_commit": "8fe033a32b6c9eb312596cbe770270634a238a37",
+ "timestamp": "2026-12-24T02:20:58+09:00",
+ "started_utc": "2026-12-23T17:20:58+00:00",
+ "receipt": null,
+ "decisions": {
+  "sha256": "69e88f08c98e7b6b9ca40edf165fb2ef497eb0998908f3e375ce748a9c83cb8c",
+  "written_utc": "2026-12-23T17:21:09.877+00:00"
+ },
+ "duration_sec": 17.7282,
+ "peak_vram_mib": 275.12,
+ "peak_rss_mib": 1280.44
+}

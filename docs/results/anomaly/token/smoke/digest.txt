@@ -1,0 +1,2 @@
+first_seed units sha256(gate,side) sha256(food,need,end weights)
+211000000 8 2548f68edf5bf72e475db2219a984a3d40cdee37d9aab4ad53dea5934528cdbb f5c71a2b4823e0f4a2f2aa50cff0d0783f1503fddb707b37c9dad7c6d32b00cc
