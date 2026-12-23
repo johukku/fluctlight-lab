@@ -1,0 +1,23 @@
+histories 52488 total probability 1.0 VRAM=0 MiB (CPU)
+{
+ "histories": 52488,
+ "score": {
+  "predict": 0.93792724609375,
+  "update": 0.93792724609375,
+  "visits": 0.90008544921875
+ },
+ "usable": 0.93792724609375,
+ "mean_abs_delta": 0.009969696800039955,
+ "gain": 9.969696800039955e-05,
+ "split": {
+  "histories": 92,
+  "probability": 0.00201416015625,
+  "largest_delta": 0.0003275366837052762,
+  "usable": 0
+ },
+ "u_between": 0.888946533203125,
+ "split_with_habit_U0.1_A0.8_B0.1": 0.0,
+ "split_with_habit_U0.1_A0.1_B0.8": 0.0,
+ "split_with_habit_U0.8_A0.1_B0.1": 0.0,
+ "split_with_habit_U0.6_A0.3_B0.1": 6.103515625e-05
+}

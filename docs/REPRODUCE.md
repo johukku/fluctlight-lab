@@ -21,6 +21,55 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="foresight-depth"></a>
+## 実験19B・19C　更新の持ち主と、効き目の寿命
+
+[計画](experiments/phase1-foresight-depth.md) · [実行の記録](experiments/phase1-foresight-depth-execution.md) · [確認の実行前記録](results/foresight-depth/confirm/prediction.md) · [結果](RESULTS.md#foresight-depth)
+
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python scripts/exp19depth.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_foresight_depth.py'
+```
+
+テストには、保存した組と状態から B1〜B4・C1・C2・C4・C5 を計算し直し、公開した判定と比べる検査が入っている。C3は集計値だけを保存した。
+
+**事後の追試（同じ餌場で育った二体）。** 一度だけの規則なので、台帳に記録があれば開始を拒む。`--dry-run` は計画外の種で64組を動かし、配線だけを確かめる。
+
+```bash
+./scripts/run_jax.sh python scripts/exp19depth_shared.py --dry-run
+```
+
+**Astraの検算と、回収した検証コード。** 前者は保存記録の再集計と、事後の追試の再計算（GPU、約1分）。後者は独立検証者（Claude）が書いた実装で、JAXも研究室のコードも使わない。種はコードの中にある。
+
+```bash
+for k in records shared; do ./scripts/run_jax.sh python - < docs/results/foresight-depth/astra-check/$k.py; done
+cd docs/results/foresight-depth/recovered
+PY=../../../../envs/jax/.venv/bin/python
+$PY natural.py; $PY habit.py; $PY habit.py ages
+```
+
+**実験19の厳密な値。** 判断に関わる52,488通りの履歴を全て数え上げる。GPUも乱数も使わない。数秒。
+
+```bash
+./scripts/run_jax.sh python scripts/exact_foresight.py --dry-run
+./scripts/run_jax.sh python scripts/exact_foresight.py
+```
+
+**図とリプレイ。** 保存記録だけを読む。方策は動かさない。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/foresight-depth/confirm
+./scripts/run_jax.sh python scripts/plot_foresight_depth.py "$R" /tmp/comparison.png
+./scripts/run_jax.sh python scripts/replay_foresight_depth.py "$R" /tmp/first.gif --example first
+./scripts/run_jax.sh python scripts/replay_foresight_depth.py "$R" /tmp/exception.gif --example exception
+```
+
+**記録の読み方。** `owner.npz` は19Bの主条件（餌の差0.875・512室）。形は［組, 二体, …］。cue は豊富・乏しい・中間の入口、off は点なしの更新後の重み、d は点が作る更新、share は「行くはずだった確率」の痕跡、point は点、stale は32室前の確率、at は判断した室。ほかの11条件は `summary.json` の集計だけを残した。`lasting.npz` は［状態, 室］で、flat・deaf・hold・swap の順に均等、基準値に知らせない、続く、入れ替わる世界。weights は通す−止めるの重みの差、rich は豊富な餌の確率差、need は二乗不足の減り。値は64通りの未来の平均。事後の追試は `shared/summary.json` の集計だけを保存した。
+
 <a id="foresight"></a>
 ## 実験19　一度だけ点を使う判断
 

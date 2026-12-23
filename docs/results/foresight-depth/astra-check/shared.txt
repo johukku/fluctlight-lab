@@ -1,0 +1,21 @@
+separate match True eligible 12799 same ranks all/ok 2734 2142
+same match True eligible 12705 same ranks all/ok 16384 12705
+both eligible 11575 both, different ranks 9433
+all independent B2,B4 [0.04042194 0.13841656] 97.5pct intervals [[0.03384512 0.04699877]
+ [0.12840795 0.14842516]]
+all matched B2,B4 [-0.00280015 -0.03256563] 97.5pct intervals [[-0.00758069  0.00198039]
+ [-0.03670514 -0.02842611]]
+all independent-minus-matched paired B2,B4 [0.04322209 0.17098218] 97.5pct intervals [[0.03617021 0.05027398]
+ [0.16063647 0.18132789]]
+common independent B2,B4 [0.03893772 0.13679421] 97.5pct intervals [[0.03217376 0.04570169]
+ [0.12619302 0.14739539]]
+common matched B2,B4 [-0.00278104 -0.03236477] 97.5pct intervals [[-0.00777529  0.00221321]
+ [-0.03671899 -0.02801055]]
+common independent-minus-matched paired B2,B4 [0.04171876 0.16915898] 97.5pct intervals [[0.03457314 0.04886439]
+ [0.15825348 0.18006447]]
+common-distinct independent B2,B4 [0.04820189 0.17354631] 97.5pct intervals [[0.04012686 0.05627692]
+ [0.16095767 0.18613495]]
+common-distinct matched B2,B4 [-0.00390122 -0.033442  ] 97.5pct intervals [[-0.00961709  0.00181465]
+ [-0.03807436 -0.02880964]]
+common-distinct independent-minus-matched paired B2,B4 [0.05210311 0.20698831] 97.5pct intervals [[0.04324711 0.06095911]
+ [0.19379328 0.22018334]]
