@@ -104,9 +104,13 @@ def receiver(seeds):
     return stack(out), np.broadcast_to(aw.ENDINGS, (len(seeds), 4, m.LATE)).copy()
 
 
-def lived(z, signs, report):
-    """Run and inspect lives. Returns states to decide from and what the individual saw."""
-    own, o = jax.device_get(dwell(z["marks"], z["labels"], z["noise"], signs.astype(np.int32), z["leans"]))
+def lived(z, signs, report, full=False):
+    """Run and inspect lives. Returns states to decide from and what the individual saw.
+
+    The lives the reference follows are the very lives that are used: another batch size may round the last
+    bit differently and, at a near tie, make another life.
+    """
+    own, o = jax.device_get((dwell_full if full else dwell)(z["marks"], z["labels"], z["noise"], signs.astype(np.int32), z["leans"]))
     require(o["ok"].all(), "invalid step in a life")
     require((o["odd"] == 0).all() and np.array_equal(o["sign"], np.where(o["sign"] != 0, signs, 0)),
             "someone saw a sign that was not there")
@@ -114,10 +118,9 @@ def lived(z, signs, report):
     return own, o
 
 
-def retrace(z, signs, audit):
+def retrace(z, signs, full, used, audit):
     """First units, birth to the decision in float64: restarted from the record every room, then only every period."""
     n, w = signs.shape[:2]
-    full = jax.device_get(dwell_full(z["marks"], z["labels"], z["noise"], signs.astype(np.int32), z["leans"]))[1]
     flat = {k: v.reshape(n*w, *v.shape[2:]) for k, v in full.items()}
     lives = {k: np.repeat(z[k], w, 0) for k in ("marks", "labels", "noise")}
     s, l = signs.reshape(n*w, -1).astype(float), np.repeat(z["leans"], w, 0)
@@ -138,7 +141,12 @@ def retrace(z, signs, audit):
             and np.array_equal(note.astype(int).sum(-1), flat["rooms"]), "what was seen differs from the reference")
     audit.update(room_error=max(audit.get("room_error", 0.), room["worst"]), lives=audit.get("lives", 0)+n*w,
                  period_error=max(audit.get("period_error", 0.), whole["worst"]), near=audit.get("near", 0)+room["near"]+whole["near"])
-    return whole["state"], full
+    state, q = whole["state"], state_of(used)
+    for k, mine in dict(weights=state.w, trace=state.e, base=state.r, phys=state.gain, point=state.point).items():
+        require(np.abs(q[k].reshape(mine.shape)-mine).max() <= 1e-3, f"the state decided from differs in {k}")
+    require(np.array_equal(used.life.body.reshape(-1), state.b) and np.array_equal(used.life.alive.reshape(-1), state.alive),
+            "the state decided from is another one")
+    return state
 
 
 def decide(o, r, z, y, way, way_m, signs, report, audit):
@@ -176,16 +184,16 @@ def decide(o, r, z, y, way, way_m, signs, report, audit):
 def token(out, report):
     seeds, futures, audit = report["_seeds"], report["futures"], {}
     parts, pends, kept, shown = [], [], None, None
-    for i in range(0, len(seeds), 512):
-        s = seeds[i:i+512]
+    edges = [0, *range(CHECKED, 512, 448), *range(512, len(seeds), 512)] if len(seeds) > CHECKED else [0]
+    for i, j in zip(edges, [*edges[1:], len(seeds)]):
+        s = seeds[i:j]
         z, signs = individual(s)
         r, runs = receiver(s)
-        pend, o = lived(z, signs, audit)
-        pend_m, o_m = lived(r, runs, audit)
+        pend, o = lived(z, signs, audit, i == 0)
+        pend_m, o_m = lived(r, runs, audit, i == 0)
         if i == 0:
-            a, full = retrace(part(z, slice(0, CHECKED)), signs[:CHECKED], audit)
-            b, _ = retrace(part(r, slice(0, CHECKED)), runs[:CHECKED], audit)
-            kept, shown = (a, b), {k: full[k] for k in ("gate", "side")}
+            kept = retrace(z, signs, o, pend, audit), retrace(r, runs, o_m, pend_m, audit)
+            shown = {k: o[k] for k in ("gate", "side")}
         see = jax.device_get(look(pend, z["lean"]))["delta"]
         see_m = jax.device_get(look(pend_m, r["lean"]))["delta"]
         way, way_m = (np.where(np.abs(v) <= d.TIE, 0, np.sign(v)).astype(int) for v in (see, see_m))
