@@ -7,7 +7,7 @@
 <a id="phase1-status"></a>
 ## 2026年12月24日時点の判断
 
-[実験09〜12](RESULTS.md#phase1-index)の統合後、[実験13](https://github.com/johukku/fluctlight-lab/pull/17)で生涯途中の反転を調べ、[実験14](RESULTS.md#paid-cue)では有料で記号を見られる分岐を試しました。[実験15A・15B](RESULTS.md#dual)で身体入力と予測の進捗を別々に検査しました。[実験16](RESULTS.md#new-rule)で、生涯の途中で新しい規則が現れる条件に進みました。[実験17A・17B](RESULTS.md#adaptation)では餌の逆転と進捗の採点順を別々に検査しました。[好奇心の維持](../RESEARCH_DIRECTIVE.md#curiosity-choice)を第三の柱に加え、Phase 1を継続中です。[実験17の独立査読](RESULTS.md#adaptation-review)を経て[実験18](RESULTS.md#scoring)の確認を実行しました。旧 Stage 0から18までの[Claudeの独立査読とAstraの再点検](review-01-18.md)を受けました。確認できた範囲で、12〜16と18についてDots・Carbonの独立査読は未記録です。
+[実験09〜12](RESULTS.md#phase1-index)の統合後、[実験13](RESULTS.md#season)で生涯途中の反転を調べ、[実験14](RESULTS.md#paid-cue)では有料で記号を見られる分岐を試しました。[実験15A・15B](RESULTS.md#dual)で身体入力と予測の進捗を別々に検査しました。[実験16](RESULTS.md#new-rule)で、生涯の途中で新しい規則が現れる条件に進みました。[実験17A・17B](RESULTS.md#adaptation)では餌の逆転と進捗の採点順を別々に検査しました。[好奇心の維持](../RESEARCH_DIRECTIVE.md#curiosity-choice)を第三の柱に加え、Phase 1を継続中です。[実験17の独立査読](RESULTS.md#adaptation-review)を経て[実験18](RESULTS.md#scoring)の確認を実行しました。旧 Stage 0から18までの[Claudeの独立査読とAstraの再点検](review-01-18.md)を受けました。確認できた範囲で、12〜16と18についてDots・Carbonの独立査読は未記録です。
 
 **[実験19](RESULTS.md#foresight)**　点を一度だけ使う判断は、次室の利益の向きに応じて変わりました。主指標は+0.9406で基準+0.20を超えました。更新量だけを比べる方法も全組で同じ得点だったため、先の確率を計算する価値は示せていません。
 
@@ -55,6 +55,8 @@
 **[実験11](RESULTS.md#gain)**　Carbon案を修正採用し、同じ初期倍率で更新の有無を比較しました。0.25倍と1倍では更新で平均摂取が増え、2倍と4倍では平均差が餌1個分未満でした。4倍の利益の符号は再抽出方法に敏感です。
 
 **[実験12](RESULTS.md#nutrient)**　見た目の配置を揃え、AとBのどちらから栄養を得られるかだけを反転しました。種類別に更新した14手後の重みは、栄養対応が経験と同じ新しい地図で、逆の場合より平均4.505多くの摂取につながりました。種類を区別しない共有型との差も正でした。
+
+**[実験13](RESULTS.md#season)**　14手後に餌の見た目が入れ替わる世界では、更新継続で停止より平均1.688、種類ごとの増分を揃えた場合より1.212多く摂取しました。変化なしでも同程度の利益があり、反転への対応だけで説明することはできません。
 
 **[実験14](RESULTS.md#paid-cue)**　予告が役立つと観察が相対的に残りましたが、直行だけを許した場合より32室を通過できた個体は減りました。
 

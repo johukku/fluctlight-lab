@@ -83,17 +83,17 @@ def sign(ci):
     return "positive" if ci[0] > 0 else ("negative" if ci[1] < 0 else "inconclusive")
 
 
-def compare(first, second):
+def compare(first, second, *, keys=PRIMARY, seed=BOOT_SEED):
     data = np.stack([first, second], axis=1).astype(float)
     n = len(data)
     require(data.shape == (n, 2) and n >= 2 and np.isfinite(data).all(), "bad contrasts")
-    rng = np.random.default_rng(BOOT_SEED)
+    rng = np.random.default_rng(seed)
     boot = np.empty((DRAWS, 2))
     for i in range(0, DRAWS, 100):
         idx = rng.integers(0, n, (min(100, DRAWS-i), n))
         boot[i:i+len(idx)] = data[idx].mean(axis=1)
     out = {}
-    for j, key in enumerate(PRIMARY):
+    for j, key in enumerate(keys):
         x = data[:, j]
         ci = np.percentile(boot[:, j], [1.25, 98.75], method="linear").tolist()
         exact = convolution(x)

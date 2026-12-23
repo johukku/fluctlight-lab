@@ -1191,6 +1191,72 @@ export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/gain/confirm /tmp/gain.gif --gain 4 --seed 20000008
 ```
 
+<a id="season"></a>
+## 実験13　生涯中の反転
+
+[事前計画](experiments/phase1-season.md) · [結果](RESULTS.md#season) · [開発設定](results/season/pilot/prediction.md) · [確認設定](results/season/confirm/prediction.md)
+
+WSL2ネイティブの清潔なcheckoutで、開発版は `b82c0fa`、確認版は開発の記録を収録した `2efff5e` を使用。下の開発と確認は各版で個別に行う。確認は収録済みの開発CSVから規模を再計算する。既存の台帳は保持し、再現実行と最初の確認を合算しない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp13_season.py --dry-run
+# b82c0fa
+./scripts/run_jax.sh python scripts/exp13_season.py --stage pilot
+# 2efff5e
+./scripts/run_jax.sh python scripts/exp13_season.py --stage confirm
+```
+
+### 保存履歴からの検算
+
+`inputs.npz` はseed・labels・noise。各 traces ファイルのA/Bは開始時の栄養側。形は組×96手、重みだけ末尾に10係数。CSVの *_first_reverse は初回逆転の手数、該当なしは0。以下は再実験を伴わない。主区間の計算は [nutrient_stats.py](../src/fluctlight/nutrient_stats.py) の compare に seed=130918 と実験13の列名を渡す。
+
+```bash
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+p = Path('docs/results/season/confirm')
+rows = np.genfromtxt(p/'paired.csv', delimiter=',', names=True)
+for world in ('flip', 'stable'):
+    y = {k: np.zeros(len(rows)) for k in ('full', 'hold', 'common')}
+    for x in 'AB':
+        with np.load(p/f'traces_{world}_{x}.npz') as z:
+            for key in y:
+                post = z[key+'_eaten'][:,14:].sum(axis=1)
+                np.testing.assert_array_equal(post, rows[f'{world}_{x}_{key}'])
+                y[key] += post / 2
+            d = z['full_weights'].astype(float) @ np.array([-1,0,0,0,-.4,-.2,1,0,.4,.2])
+            if x == 'B':
+                d = -d
+            old = d[:,13] < 0
+            crossed = old[:,None] & (d[:,14:] > 0) & z['full_alive'][:,14:]
+            before = z['full_consumed'][:,14:].cumsum(1) == 0
+            last = z['full_alive'].sum(1) - 1
+            print(world,x,old.sum(),crossed.any(1).sum(),(crossed & before).any(1).sum(),
+                  (old & (d[np.arange(len(rows)),last] > 0)).sum())
+    for key in ('hold','common'):
+        diff = y['full'] - y[key]
+        np.testing.assert_array_equal(diff, rows[world+'_minus_'+key])
+        print(world,key,diff.mean(),diff.std(ddof=1),(diff>0).sum(),(diff==0).sum(),(diff<0).sum())
+PY
+```
+
+<a id="season-replay"></a>
+### 実験13のリプレイ
+
+[初期盤](results/season/confirm/inputs.npz)と[反転Aの履歴](results/season/confirm/traces_flip_A.npz)を使用。左は全更新、右は停止。画面の累積は生涯全体、CSVの主比較は15手目以降。先頭の[組0](figures/season-0.gif)は最初の勝ちでもあり、[組14](figures/season-14.gif)は最初の負け。A開始方向だけの例。14手終了と15手終了で一時停止し、最初の行動分岐を表示する。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+d=docs/results/season/confirm
+./scripts/run_jax.sh python scripts/replay_season.py "$d" /tmp/season.gif --index 0 --dry-run
+for i in 0 14; do
+  ./scripts/run_jax.sh python scripts/replay_season.py "$d" "/tmp/season-$i.gif" --index "$i"
+  cmp "/tmp/season-$i.gif" "docs/figures/season-$i.gif"
+done
+```
+
 <a id="nutrient"></a>
 ## 実験12　2種餌の栄養対応を別地図で試す
 

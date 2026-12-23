@@ -10,7 +10,7 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月24日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月24日**　[実験13](docs/RESULTS.md#season)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
 ## 現在地　実験20　次の一歩だけを考えると、いつ損をするか
 
@@ -362,6 +362,31 @@ PとQでは、初回の練習で新規則に対する予測誤差がどちらも
 組137は16回対17回。31室目、右だけが観察を選びますが、どちらも外します。
 
 ![組137は予告ありで1回少なく観察](docs/figures/paid-cue-137.gif)
+
+</details>
+
+## 実験13　昨日までの目印が裏目に出たら
+
+[実験13](docs/RESULTS.md#season)では、最初の14手で栄養のあった餌と、食べても何も得られなかった餌の見た目が入れ替わります。食べた餌は戻りません。個体はその場で、残った体力だけで生きていきます。
+
+**15手目以降の平均摂取量は、更新を続けると6.95、重みを止めると5.27、AとBに同じ増分だけを加えると5.74でした。** 全更新と停止を比べると448組中203勝、169同点、76敗。見た目が変わらない世界でも、更新の利益は同じくらいありました。
+
+![実験13の季節変化の有無と更新方法による摂取量の差](docs/results/season/confirm/intake.png)
+
+[事前計画](docs/experiments/phase1-season.md) · [448組の記録](docs/results/season/confirm/paired.csv) · [選び方と再生手順](docs/REPRODUCE.md#season-replay)
+
+<details>
+<summary>全更新が勝った例と負けた例を、最初の14手から見る</summary>
+
+左は更新を続け、右は14手後の重みを保ちます。15手目から紫の四角が栄養のある餌です。画面の累積摂取量には最初の14手も含みます。
+
+組0は51手目に行動が分かれます。右が黄色い丸を食べて栄養を得られなかったとき、左は下に進みました。反転後は左24、右18です。
+
+![組0の全更新と停止の比較](docs/figures/season-0.gif)
+
+組14では逆に34手目に左が黄色い丸を食べ、右は左に進みました。反転後は左3、右6です。
+
+![組14の全更新と停止の比較](docs/figures/season-14.gif)
 
 </details>
 
