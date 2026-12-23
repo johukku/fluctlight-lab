@@ -12,14 +12,16 @@ from fluctlight.rule_plot import INK, GOLD, GRAY
 
 TEAL, VIOLET = "#00877a", "#7146b8"      # with GOLD: distinguishable in all three pairs
 
-SELVES = [("self", "今の自分の癖"), ("stale", "32室前の自分の癖"), ("none", "癖を考えない（近道）"), ("other", "他人の癖")]
-SOURCES = [("borrowed", "借り物の更新", VIOLET), ("noself", "自己項を抜いた更新", GOLD), ("own", "自分の更新", TEAL)]
+SELVES = [("self", "今の自分の癖"), ("stale", "32室前の自分の癖"), ("same", "同じ餌場の他人の癖 ＊"),
+          ("none", "癖を考えない（近道）"), ("other", "別の餌場の他人の癖")]
+SOURCES = [("borrowed", "借り物の更新（別の餌場）", VIOLET), ("noself", "確率の引き算を外した更新", GOLD), ("own", "自分の更新", TEAL)]
 
 
 def plot(root, path):
     s = json.loads((root/"summary.json").read_text())
     rows = {(r["contrast"], r["age"]): r for r in s["owner"]}
     main, t = rows[.875, 512], s["lasting"]
+    extra = json.loads((root.parent/"shared/summary.json").read_text())["same"]     # post-hoc run, new seeds
     font = os.environ.get("LAB_JP_FONT", "/mnt/c/Windows/Fonts/YuGothB.ttc")
     font_manager.fontManager.addfont(font)
     family = font_manager.FontProperties(fname=font).get_name()
@@ -35,16 +37,16 @@ def plot(root, path):
 
         a.set_title("① 誰の癖で見積もるか（自分の更新・512室）", loc="left", pad=12)
         for y, (k, _) in enumerate(SELVES):
-            r = main["lost"]["own"][k]
-            a.barh(y, 100*r["value"], height=.5, color=TEAL)
+            r = extra["lost"]["own"]["other"] if k == "same" else main["lost"]["own"][k]
+            a.barh(y, 100*r["value"], height=.5, color=TEAL, alpha=.55 if k == "same" else 1)
             a.plot([100*r["lower"], 100*r["upper"]], [y, y], color=INK, lw=1.6)
             a.text(100*r["upper"]+.5, y, f"{100*r['value']:.2f}%" if r["value"] < .01 else f"{100*r['value']:.1f}%", va="center")
-        a.set_yticks(range(4), [v for _, v in SELVES])
-        a.set_ylim(3.55, -.55)
+        a.set_yticks(range(5), [v for _, v in SELVES])
+        a.set_ylim(4.55, -.55)
         a.set_xlim(0, 100*main["lost"]["own"]["other"]["upper"]*1.22)
         a.tick_params(axis="y", length=0)
         a.spines["left"].set_visible(False)
-        a.set_xlabel("取りこぼし（%）　硬貨で決めると100%")
+        a.set_xlabel("取りこぼし（%）　硬貨で決めると100%　＊は事後の追試")
 
         b.set_title("② 癖を考えない近道は、誰の更新なら通用するか", loc="left", pad=12)
         ages = [12, 64, 256, 512]
