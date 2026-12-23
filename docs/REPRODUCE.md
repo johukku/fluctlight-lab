@@ -21,6 +21,48 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
+<a id="durable-change"></a>
+## 実験20・20B・20C　変化の起き方と、学びの残り方
+
+[Astraの原案](experiments/phase1-durable-change.md) · [実行仕様と記録](experiments/phase1-durable-change-execution.md) · 確認の実行前記録：[20](results/durable-change/core/confirm/prediction.md)・[20B](results/durable-change/fade/confirm/prediction.md)・[20C](results/durable-change/tally/confirm/prediction.md) · [結果](RESULTS.md#durable-change)
+
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+for p in core fade tally; do ./scripts/run_jax.sh python scripts/exp20.py --part $p --dry-run; done
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_durable.py'
+```
+
+`core` が20、`fade` が20B、`tally` が20C。`--dry-run` は計画外の種で8組を動かし、参照計算との照合とピークVRAMを表示する。何も保存しない。
+
+**実験コードを読み込まない別集計。** 保存した状態から判断をやり直し、主な16項目の値・区間・判定、提案ファイルのSHA-256、先頭64組の一室ごとの摂取を照合する。NumPyだけで数秒。`--replay 12` は、12区画（64組×128未来×四世界×二枝）を種から作り直し、行動・環境・終状態のSHA-256を保存値と比べる（GPU、約1分）。
+
+```bash
+./scripts/run_jax.sh python scripts/check_durable.py
+./scripts/run_jax.sh python scripts/check_durable.py --replay 12
+```
+
+再生は、履歴を本番と同じ1,024組ずつ計算する。64組ずつに変えると、行動は同じでも重みの最後の桁が変わり、SHA-256は一致しない。JAXの版やGPUが違う場合も、終状態のSHA-256は変わりうる。
+
+**図とリプレイ。** 保存記録だけを読む。方策は動かさない。例を選ぶ規則は `replay_durable.py` の冒頭にある。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/durable-change
+./scripts/run_jax.sh python scripts/plot_durable.py $R /tmp/comparison.png
+./scripts/run_jax.sh python scripts/replay_durable.py $R/core/confirm /tmp/win.gif --example win
+./scripts/run_jax.sh python scripts/replay_durable.py $R/core/confirm /tmp/loss.gif --example loss
+```
+
+**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はS・I・E・L、枝の順は通す・止める。
+
+- `core/confirm/units.npz`　出発状態（weights〜gate）、lean は期の始めに豊富+1・乏しい−1、record は過去64期の符号の合計［組, 世界, 室］、choice は15の選び方の答え［組, 世界, 選び方］（順番は `models/durable.py` の `RULES`）、food は128未来の合計［組, 枝, 世界, 1・2・4・8・16・32・64室］、need は二乗不足の累計の平均。
+- `core/confirm/futures.npz`　全ての組と未来の、止めた枝の総量 off、二枝の差 gain、生きた室数 lived。
+- `core/confirm/digest.txt`　64組ごとの行動・環境・終状態のSHA-256。行動列そのものは、先頭64組×未来8本だけを `checked.npz` に残した。
+- `fade/confirm/units.npz`　food は［状態, 型, 世界P・Q, 枝］、gain は室ごとの累計の差。型の順は `summary.json` の `rates`。
+- `tally/confirm/units.npz`　notes は期ごとの札の増減［組, 世界, 期］、pick_ は選び方ごとの答え、num_ はその元の数。
+
 <a id="foresight-depth"></a>
 ## 実験19B・19C　更新の持ち主と、効き目の寿命
 
