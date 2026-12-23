@@ -42,6 +42,15 @@ export XLA_PYTHON_CLIENT_PREALLOCATE=false
 ./scripts/run_jax.sh python scripts/exp19depth_shared.py --dry-run
 ```
 
+**Astraの検算と、回収した検証コード。** 前者は保存記録の再集計と、事後の追試の再計算（GPU、約1分）。後者は独立検証者（Claude）が書いた実装で、JAXも研究室のコードも使わない。種はコードの中にある。
+
+```bash
+for k in records shared; do ./scripts/run_jax.sh python - < docs/results/foresight-depth/astra-check/$k.py; done
+cd docs/results/foresight-depth/recovered
+PY=../../../../envs/jax/.venv/bin/python
+$PY natural.py; $PY habit.py; $PY habit.py ages
+```
+
 **実験19の厳密な値。** 判断に関わる52,488通りの履歴を全て数え上げる。GPUも乱数も使わない。数秒。
 
 ```bash

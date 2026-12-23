@@ -10,11 +10,11 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月23日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月24日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
 ## 現在地　実験19B・19C　誰の経験か、いつまで残るか
 
-**別の餌場で育った他人の経験を借りると、選び間違いが増えました。同じ餌場で育った他人の経験なら、自分のものとの差は見つかりませんでした。そして一度だけ通した点の影響は、選んだ理由が消えた後も約7割残りました。**
+**別の餌場で育った他人の経験を借りると、選び間違いが増えました。同じ餌場で育った他人の経験なら、自分のものとの差は見つかりませんでした。そして一度だけ通した点が作った重みの差は、選んだ理由が消えた後も約7割残りました。**
 
 実験19では、先を見積もる方法と、更新量だけを見る近道の成績が同じでした。なぜ同じだったのかを二つに分けて調べました。
 
@@ -36,7 +36,7 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 効いていたのは「誰のものか」より「同じ世界で育ったか」でした。同じ餌場で育った他人の癖は、本人の癖ほど正確ではないものの、何も考えないより役に立ちます。
 
-**19C　いつまで残るか。** 点を一度だけ通し、同じ乱数で64室を生きました。重みの変化は数室で約3割戻り、71.6%が残りました。先に立てた式の値も71.6%です。次の一室で得になる方を選ぶと、世界が続けば64室の合計は一室分の44倍になります。2室目から豊富な場所と乏しい場所が入れ替わると、16室の合計は損に変わりました。
+**19C　いつまで残るか。** 点を一度だけ通し、同じ乱数で64室を生きました。入口の重みの差は数室で約3割戻り、最初の向きの成分が71.6%残りました。先に立てた式の値も71.6%です。行動や餌の割合が71.6%という意味ではありません。次の一室で得になる方を選ぶと、世界が続けば64室の合計は一室分の44倍になります。2室目から豊富な場所と乏しい場所が入れ替わると、16室の合計は損に変わりました。
 
 ![実験19B・19C、癖の使い方と更新の持ち主による取りこぼし、残る割合、続く世界と入れ替わる世界の合計](docs/results/foresight-depth/confirm/comparison.png)
 
@@ -80,7 +80,7 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [確認済み] 事前に決めた基準+0.20は超えました（区間 +0.911〜+0.971）。見積もった変化は実際の変化とほぼ重なりました。
 
-[確認済み] **見積もることの価値は、この試験では示せていません。** 二つの方法の得点は全組で同じでした。指定した履歴では、比べない場所Uの更新量がほぼ0になり、更新量の大小だけで答えが決まっていました。差が出ないことは確認の前に式で気づき、[記録](docs/experiments/phase1-foresight-execution.md)してから実行しました。理由の説明は[独立検証の後に改めました](docs/RESULTS.md#foresight-review)。
+[確認済み] **見積もることの価値は、この試験では示せていません。** 二つの方法の得点は全組で同じでした。指定した履歴では、比べない場所Uの更新量がほぼ0になり、更新量の大小だけで答えが決まっていました。二つの方法が食い違う履歴も0.2%ありましたが、差が小さく、どれも採点の下限に届きません。差が出ないことは確認の前に式で気づき、[記録](docs/experiments/phase1-foresight-execution.md)してから実行しました。理由の説明は[独立検証](docs/RESULTS.md#foresight-review)と[Astraの検算](docs/RESULTS.md#foresight-astra)の後に改めました。
 
 点を正しく使ったときの得も小さく、次の一室では、豊富な餌に当たる回数が1,000回あたり、逆の操作より平均10回、いつも同じ操作をする場合より5回増える程度です。見積もり方、比べ方、餌を知らせる印は人が与えました。本人が好奇心を保った、自分を理解した、という証拠ではありません。
 
