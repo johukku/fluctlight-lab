@@ -1,0 +1,875 @@
+{
+  "stage": "confirm",
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "study": "a",
+  "seed_base": 44000000,
+  "bootstrap_seed": 170001,
+  "draws": 20000,
+  "god_experiment": false,
+  "status": "ok",
+  "rooms": 256,
+  "switch_room": 129,
+  "conditions": [
+    "flip",
+    "stay",
+    "stop",
+    "hold",
+    "late",
+    "flat"
+  ],
+  "delta": 0.0234375,
+  "exp_id": "exp17a_confirm_20261222_010900",
+  "git_commit": "e46dfdb4b891be944246a51d16a1edc964ad2191",
+  "timestamp": "2026-12-22T01:09:00+09:00",
+  "design": {
+    "n": 6656,
+    "raw": 6656,
+    "sds": [
+      2.619414326927179,
+      4.098834101785958,
+      14.92972373239773
+    ],
+    "widths": [
+      0.0770564121183819,
+      0.12057712539222783,
+      0.4391939575618
+    ],
+    "target": 0.45,
+    "shortfall": false
+  },
+  "pilot_id": "exp17a_pilot_20261222_010556",
+  "pilot_commit": "507b70393601c4e0c25eba7cafccce06537cb4e4",
+  "n": 6656,
+  "cells": {
+    "flip": {
+      "steps": 3407872,
+      "survived": 6656,
+      "clips": 0,
+      "blocks": {
+        "K": [
+          139347,
+          134966,
+          134705,
+          140148
+        ],
+        "U": [
+          144654,
+          149354,
+          149771,
+          144581
+        ],
+        "N": [
+          141983,
+          141664,
+          141508,
+          141255
+        ]
+      },
+      "first_half_no_K": 0,
+      "second_half_no_K": 0,
+      "first_K": {
+        "n": 6656,
+        "mean": 131.2850060096154,
+        "sd": 2.8808115039127125,
+        "median": 130.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "probability": {
+        "n": 6656,
+        "mean": 0.3224875895055605,
+        "sd": 0.08366550649222372,
+        "median": 0.31555873970501125,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "intake": {
+        "n": 6656,
+        "mean": 288.00069016676684,
+        "sd": 0.4426786831399856,
+        "median": 288.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "end_body": {
+        "n": 6656,
+        "mean": 6.000690166766827,
+        "sd": 0.4426786831399857,
+        "median": 6.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reserve": {
+        "n": 6656,
+        "mean": 2.0,
+        "sd": 0.0,
+        "median": 2.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "saturated": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "blind": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "benefit": {
+        "n": 6656,
+        "mean": 0.04784470424127693,
+        "sd": 0.0026259092839098852,
+        "median": 0.04785579442977905,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "available": {
+        "n": 6656,
+        "mean": 0.0037281277202642882,
+        "sd": 0.00023622320172132468,
+        "median": 0.0037281990051269485,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reversed": {
+        "n": 6656,
+        "mean": 0.24534254807692307,
+        "sd": 0.4303224410884706,
+        "median": 0.0,
+        "positive": 1633,
+        "tied": 5023,
+        "negative": 0
+      }
+    },
+    "stay": {
+      "steps": 3407872,
+      "survived": 6656,
+      "clips": 0,
+      "blocks": {
+        "K": [
+          139347,
+          134966,
+          130078,
+          126490
+        ],
+        "U": [
+          144654,
+          149354,
+          154835,
+          159247
+        ],
+        "N": [
+          141983,
+          141664,
+          141071,
+          140247
+        ]
+      },
+      "first_half_no_K": 0,
+      "second_half_no_K": 0,
+      "first_K": {
+        "n": 6656,
+        "mean": 131.29026442307693,
+        "sd": 2.8923903148132433,
+        "median": 130.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "probability": {
+        "n": 6656,
+        "mean": 0.30114719218009284,
+        "sd": 0.07904503962076324,
+        "median": 0.2939048580592498,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "intake": {
+        "n": 6656,
+        "mean": 288.27187288724457,
+        "sd": 0.3787996408776911,
+        "median": 288.28125,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "end_body": {
+        "n": 6656,
+        "mean": 6.271872887244592,
+        "sd": 0.378799640877691,
+        "median": 6.28125,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reserve": {
+        "n": 6656,
+        "mean": 2.0,
+        "sd": 0.0,
+        "median": 2.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "saturated": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "blind": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "benefit": {
+        "n": 6656,
+        "mean": 0.046478180548606016,
+        "sd": 0.0019972080357717,
+        "median": 0.04652423858642578,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "available": {
+        "n": 6656,
+        "mean": 0.003600266274924462,
+        "sd": 0.0001806930831043716,
+        "median": 0.003604087829589841,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reversed": {
+        "n": 6656,
+        "mean": 0.15985576923076922,
+        "sd": 0.36649977199965883,
+        "median": 0.0,
+        "positive": 1064,
+        "tied": 5592,
+        "negative": 0
+      }
+    },
+    "stop": {
+      "steps": 3407872,
+      "survived": 6656,
+      "clips": 0,
+      "blocks": {
+        "K": [
+          139347,
+          134966,
+          132543,
+          132742
+        ],
+        "U": [
+          144654,
+          149354,
+          152080,
+          152429
+        ],
+        "N": [
+          141983,
+          141664,
+          141361,
+          140813
+        ]
+      },
+      "first_half_no_K": 0,
+      "second_half_no_K": 0,
+      "first_K": {
+        "n": 6656,
+        "mean": 131.36493389423077,
+        "sd": 3.0864960127142393,
+        "median": 130.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "probability": {
+        "n": 6656,
+        "mean": 0.3111832632566802,
+        "sd": 0.07033496145400171,
+        "median": 0.3059094101190567,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "intake": {
+        "n": 6656,
+        "mean": 287.93123333270734,
+        "sd": 0.47244808549512357,
+        "median": 287.9296875,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "end_body": {
+        "n": 6656,
+        "mean": 5.931233332707332,
+        "sd": 0.4724480854951236,
+        "median": 5.9296875,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reserve": {
+        "n": 6656,
+        "mean": 2.0,
+        "sd": 0.0,
+        "median": 2.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "saturated": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "blind": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "benefit": {
+        "n": 6656,
+        "mean": 0.04804881737495844,
+        "sd": 0.0028234897199252342,
+        "median": 0.04803804874420166,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "available": {
+        "n": 6656,
+        "mean": 0.0037489628104063182,
+        "sd": 0.00025563278224010325,
+        "median": 0.0037443351745605528,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reversed": {
+        "n": 6656,
+        "mean": 0.19140625,
+        "sd": 0.39343761086591195,
+        "median": 0.0,
+        "positive": 1274,
+        "tied": 5382,
+        "negative": 0
+      }
+    },
+    "hold": {
+      "steps": 3407872,
+      "survived": 6656,
+      "clips": 0,
+      "blocks": {
+        "K": [
+          139347,
+          134966,
+          132543,
+          132742
+        ],
+        "U": [
+          144654,
+          149354,
+          152080,
+          152429
+        ],
+        "N": [
+          141983,
+          141664,
+          141361,
+          140813
+        ]
+      },
+      "first_half_no_K": 0,
+      "second_half_no_K": 0,
+      "first_K": {
+        "n": 6656,
+        "mean": 131.36493389423077,
+        "sd": 3.0864960127142393,
+        "median": 130.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "probability": {
+        "n": 6656,
+        "mean": 0.3111832632566802,
+        "sd": 0.07033496145400171,
+        "median": 0.3059094101190567,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "intake": {
+        "n": 6656,
+        "mean": 288.2074690598708,
+        "sd": 0.41793916315904495,
+        "median": 288.1875,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "end_body": {
+        "n": 6656,
+        "mean": 6.207469059870793,
+        "sd": 0.4179391631590449,
+        "median": 6.1875,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reserve": {
+        "n": 6656,
+        "mean": 2.0,
+        "sd": 0.0,
+        "median": 2.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "saturated": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "blind": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "benefit": {
+        "n": 6656,
+        "mean": 0.04668675316640964,
+        "sd": 0.002315349028130452,
+        "median": 0.046758449077606214,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "available": {
+        "n": 6656,
+        "mean": 0.00362100369655169,
+        "sd": 0.0002102254444619538,
+        "median": 0.0036264038085937534,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reversed": {
+        "n": 6656,
+        "mean": 0.19140625,
+        "sd": 0.39343761086591195,
+        "median": 0.0,
+        "positive": 1274,
+        "tied": 5382,
+        "negative": 0
+      }
+    },
+    "late": {
+      "steps": 3407872,
+      "survived": 6656,
+      "clips": 0,
+      "blocks": {
+        "K": [
+          141835,
+          142396,
+          144264,
+          149623
+        ],
+        "U": [
+          142085,
+          141624,
+          140128,
+          135234
+        ],
+        "N": [
+          142064,
+          141964,
+          141592,
+          141127
+        ]
+      },
+      "first_half_no_K": 0,
+      "second_half_no_K": 0,
+      "first_K": {
+        "n": 6656,
+        "mean": 131.0703125,
+        "sd": 2.655730906762955,
+        "median": 130.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "probability": {
+        "n": 6656,
+        "mean": 0.34498170505317094,
+        "sd": 0.0868171500954489,
+        "median": 0.33780834591016173,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "intake": {
+        "n": 6656,
+        "mean": 288.0652313232422,
+        "sd": 0.39715237397859227,
+        "median": 288.0703125,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "end_body": {
+        "n": 6656,
+        "mean": 6.0652313232421875,
+        "sd": 0.39715237397859227,
+        "median": 6.0703125,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reserve": {
+        "n": 6656,
+        "mean": 2.0,
+        "sd": 0.0,
+        "median": 2.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "saturated": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "blind": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "benefit": {
+        "n": 6656,
+        "mean": 0.04796018653549254,
+        "sd": 0.001970979919459933,
+        "median": 0.04793289899826051,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "available": {
+        "n": 6656,
+        "mean": 0.0037306673079729085,
+        "sd": 0.00018302568182518514,
+        "median": 0.0037287998199462937,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reversed": {
+        "n": 6656,
+        "mean": 0.23497596153846154,
+        "sd": 0.42401564905874484,
+        "median": 0.0,
+        "positive": 1564,
+        "tied": 5092,
+        "negative": 0
+      }
+    },
+    "flat": {
+      "steps": 3407872,
+      "survived": 6656,
+      "clips": 0,
+      "blocks": {
+        "K": [
+          141835,
+          142396,
+          141799,
+          142426
+        ],
+        "U": [
+          142085,
+          141624,
+          142571,
+          142237
+        ],
+        "N": [
+          142064,
+          141964,
+          141614,
+          141321
+        ]
+      },
+      "first_half_no_K": 0,
+      "second_half_no_K": 0,
+      "first_K": {
+        "n": 6656,
+        "mean": 131.0721153846154,
+        "sd": 2.6592448105603315,
+        "median": 130.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "probability": {
+        "n": 6656,
+        "mean": 0.33363021120214853,
+        "sd": 0.0850383953177307,
+        "median": 0.3258332125842571,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "intake": {
+        "n": 6656,
+        "mean": 288.0,
+        "sd": 0.0,
+        "median": 288.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "end_body": {
+        "n": 6656,
+        "mean": 6.0,
+        "sd": 0.0,
+        "median": 6.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reserve": {
+        "n": 6656,
+        "mean": 2.0,
+        "sd": 0.0,
+        "median": 2.0,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "saturated": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "blind": {
+        "n": 6656,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 6656,
+        "negative": 0
+      },
+      "benefit": {
+        "n": 6656,
+        "mean": 0.04816406250000004,
+        "sd": 6.939415213693765e-18,
+        "median": 0.048164062500000035,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "available": {
+        "n": 6656,
+        "mean": 0.0037499999999999756,
+        "sd": 0.0,
+        "median": 0.0037499999999999756,
+        "positive": 6656,
+        "tied": 0,
+        "negative": 0
+      },
+      "reversed": {
+        "n": 6656,
+        "mean": 0.19651442307692307,
+        "sd": 0.39739178476139947,
+        "median": 0.0,
+        "positive": 1308,
+        "tied": 5348,
+        "negative": 0
+      }
+    }
+  },
+  "max_error": 2.384185791015625e-07,
+  "primary": {
+    "induction": {
+      "n": 6656,
+      "mean": 3.558819110576923,
+      "sd": 2.7316888008775524,
+      "median": 3.125,
+      "positive": 5376,
+      "tied": 1146,
+      "negative": 134,
+      "ci": [
+        3.4792386568509617,
+        3.6365215594951925
+      ],
+      "normal": [
+        3.4786607711664286,
+        3.6389774499874172
+      ],
+      "verdict": "positive",
+      "direction_met": true
+    },
+    "adaptation": {
+      "n": 6656,
+      "mean": 1.123046875,
+      "sd": 4.1658105885520005,
+      "median": 0.78125,
+      "positive": 3714,
+      "tied": 519,
+      "negative": 2423,
+      "ci": [
+        1.0019527337489984,
+        1.2469951923076923
+      ],
+      "normal": [
+        1.0008058426504478,
+        1.2452879073495522
+      ],
+      "verdict": "positive",
+      "direction_met": true
+    },
+    "reversal": {
+      "n": 6656,
+      "mean": -1.0406494140625,
+      "sd": 16.926783797617265,
+      "median": -1.5625,
+      "positive": 3029,
+      "tied": 227,
+      "negative": 3400,
+      "ci": [
+        -1.5411494328425481,
+        -0.5460298978365384
+      ],
+      "normal": [
+        -1.5373468710867342,
+        -0.5439519570382658
+      ],
+      "verdict": "negative",
+      "direction_met": false
+    }
+  },
+  "auxiliary": {
+    "pre": {
+      "n": 6656,
+      "mean": 3.3775916466346154,
+      "sd": 10.953136551533689,
+      "median": 3.125,
+      "positive": 3957,
+      "tied": 352,
+      "negative": 2347
+    },
+    "interaction": {
+      "n": 6656,
+      "mean": 2.1462073692908654,
+      "sd": 0.998067282759663,
+      "median": 2.34375,
+      "positive": 6508,
+      "tied": 148,
+      "negative": 0
+    },
+    "versus_stay": {
+      "n": 6656,
+      "mean": 2.1462073692908654,
+      "sd": 0.998067282759663,
+      "median": 2.34375,
+      "positive": 6508,
+      "tied": 148,
+      "negative": 0
+    },
+    "neutral": {
+      "n": 6656,
+      "mean": 1.1340801532451923,
+      "sd": 0.6673816028414,
+      "median": 0.78125,
+      "positive": 5894,
+      "tied": 761,
+      "negative": 1
+    },
+    "post_gap": {
+      "n": 6656,
+      "mean": -2.288700984074519,
+      "sd": 13.238889751953508,
+      "median": -2.34375,
+      "positive": 2774,
+      "tied": 160,
+      "negative": 3722
+    },
+    "late_gap": {
+      "n": 6656,
+      "mean": 3.377826397235577,
+      "sd": 16.94558739366687,
+      "median": 3.125,
+      "positive": 3749,
+      "tied": 244,
+      "negative": 2663
+    }
+  },
+  "criterion_met": false,
+  "examples": [
+    0,
+    1
+  ],
+  "duration_sec": 27.5143,
+  "peak_vram_mib": 514.86,
+  "peak_rss_mib": 2219.14
+}
