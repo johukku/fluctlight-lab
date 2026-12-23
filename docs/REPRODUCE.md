@@ -2,6 +2,8 @@
 
 # 実験を再現する
 
+[独立査読の反映](review-01-18.md)後の実験02では、従来の実行コマンドに `--deterministic` を加えると、JAXの読み込み前にGPU演算の順序を固定する設定を要求します。既存の反対設定がある場合は停止します。無傷側も損傷時刻の通常更新を休み、以後は両側を同じ回数更新します。metrics.csv の flow_intact_mass と flow_intact_sim、summary.json の終点差、JAX版と設定を記録します。旧実行には無傷側の列はありません。
+
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
 [実験09〜12の確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。

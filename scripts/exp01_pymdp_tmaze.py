@@ -2,7 +2,8 @@
 """Stage 0-1 / Experiment 1: pymdp (JAX) T-Maze Active Inference.
 
 Demonstrates:
-1. Epistemic foraging (cue-seeking >= 80%) even under zero external reward (C_reward = 0).
+1. Cue-seeking under zero external reward (C_reward = 0). In the archived run,
+   it reached 94% in trials 1-5 and averaged 58.25% across all 40 trials.
 2. Online likelihood learning (learn_A=True) + belief adaptation across 40 trials with
    a rule reversal at Trial 21 (Reward Left -> Reward Right), exhibiting a sharp VFE
    spike at Trial 21 and spontaneous belief/reward re-adaptation within 3-5 trials.
