@@ -6,11 +6,13 @@ from fluctlight.durable_stats import describe, ratio, resample, verdict, z_value
 
 LIMITS = (.5, .5, .5, .5, 0., .001, 0., 0.)
 HALF = (.015, .015, .015, .015, .002, .00075, .00075, .00075)
-LIMITS_B = (.5, .5, 0., .001)
+LIMITS_B = (.5, .5, 0., .001, 0.)
+FAMILY_B = 6                                                # these five and the agreement with the true signs
 ONE = 46.                                                   # one percent of 64 periods of standard food
 NAMES = ("M A one: hold", "M B one: change", "M A two: change", "M B two: change", "M one: matched - best shared action",
          "N two tokens - best simple", "N two tokens - exchanged", "N two tokens - one token")
-NAMES_B = ("M C one: change", "M C two: hold", "N two tokens - one token (A,B,C)", "N two tokens - best simple (A,B,C)")
+NAMES_B = ("M C one: change", "M C two: hold", "N two tokens - one token (A,B,C)", "N two tokens - best simple (A,B,C)",
+           "M one: matched - best shared action chosen beforehand")
 
 
 def choose(way, guess, coin):
@@ -36,8 +38,12 @@ def fair(guess, sign, usable):
     return np.where(usable, np.where(guess == 0, .5, guess == sign), .5)
 
 
-def lab(guess, act, y, usable, old):
-    """M. guess, act: [unit, token's world, ending]; y: [unit, world, ending, (off, on)]; old: sign before the anomaly."""
+def lab(guess, act, y, usable, old, ahead):
+    """M. guess, act: [unit, token's world, ending]; y: [unit, world, ending, (off, on)]; old: sign before the anomaly.
+
+    ahead: the same food by formula, known before any future. The planned upper bound takes the better of two noisy
+    means afterwards and so also collects their noise; the fair opponent picks one action for both worlds beforehand.
+    """
     hold = fair(guess, old, usable)
     after = lambda w, first: hold[:, w, first:first+2].mean(-1)
     out = [after(0, 0), 1-after(1, 0), 1-after(0, 2), 1-after(1, 2)]
@@ -45,7 +51,9 @@ def lab(guess, act, y, usable, old):
     matched = (taken(y[:, 0, :2], act[:, 0, :2])+taken(y[:, 1, :2], act[:, 1, :2]))/2
     shared = (y[:, 0, :2]+y[:, 1, :2]).max(-1)/2
     out.append(np.where(pair, matched-shared, 0.).mean(-1))
-    return np.stack(out, 1), np.stack([1-after(2, 0), after(2, 2)], 1)
+    same = ((ahead[:, 0, :2, 1]-ahead[:, 0, :2, 0])+(ahead[:, 1, :2, 1]-ahead[:, 1, :2, 0]) > 0).astype(int)
+    fair_one = np.where(pair, matched-(taken(y[:, 0, :2], same)+taken(y[:, 1, :2], same))/2, 0.).mean(-1)
+    return np.stack(out, 1), np.stack([1-after(2, 0), after(2, 2)], 1), fair_one
 
 
 def home(y, two, one, simple, other):
@@ -55,9 +63,9 @@ def home(y, two, one, simple, other):
     return a, b
 
 
-def table(x, names, limits):
-    z = z_value(len(names))
-    low, high = resample(x, len(names), seed=21)
+def table(x, names, limits, tests=None):
+    z = z_value(tests or len(names))
+    low, high = resample(x, tests or len(names), seed=21)
     rows = [dict(describe(x[:, i], z, limits[i]), name=n, resampled=[float(low[i]), float(high[i])]) for i, n in enumerate(names)]
     for r in rows:
         r["resampled_verdict"] = verdict(dict(lower=r["resampled"][0], upper=r["resampled"][1]), r["limit"])

@@ -266,6 +266,15 @@ def test_reference_follows_a_life_and_notices_a_forged_choice():
 
 # ---- scores ----
 
+def test_the_better_of_two_noisy_means_collects_noise():
+    """Why 21-5 needs a fair opponent: no difference anywhere, and the planned bound still wins."""
+    y = np.random.default_rng(0).normal(size=(4000, 3, 4, 2))
+    y[:, 1:] = y[:, :1]
+    act = np.random.default_rng(1).integers(0, 2, (4000, 3, 4))
+    x, _, fair = st.lab(np.ones((4000, 3, 4), int), act, y, np.ones((4000, 3, 4), bool), np.array([1, -1, 1, -1])[None], 0*y)
+    assert x[:, 4].mean() < -.3 and abs(fair.mean()) < 4*fair.std()/np.sqrt(4000)
+
+
 def test_choices_and_expected_food():
     assert st.choose(np.array([1, -1, 0, 1]), np.array([1, 1, 1, 0]), np.array([0, 1, 1, 0])).tolist() == [1, 0, 1, 0]
     food = np.array([[[10., 20.], [30., 40.]]])              # on: 10 if +, 20 if -; off: 30, 40
@@ -281,7 +290,11 @@ def test_lab_by_hand():
     act[0, 0, :2] = 1
     usable = np.zeros((2, 3, 4), bool)
     usable[0] = True
-    a, b = st.lab(guess, act, y, usable, np.array([1, -1, 1, -1])[None])
+    ahead = np.zeros_like(y)
+    ahead[:, 0, :, 1], ahead[:, 1, :, 1] = -3., 2.                         # beforehand, blocking looks better for both
+    a, b, c = st.lab(guess, act, y, usable, np.array([1, -1, 1, -1])[None], ahead)
+    assert c.tolist() == [.5, 0]
+    assert st.lab(guess, act, y, usable, np.array([1, -1, 1, -1])[None], -ahead)[2].tolist() == [.5, 0]
     assert a[0].tolist() == [1, 1, 1, 1, .5] and a[1].tolist() == [.5, .5, .5, .5, 0]
     assert b[0].tolist() == [1, 1] and b[1].tolist() == [.5, .5]
 

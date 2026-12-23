@@ -209,7 +209,8 @@ def token(out, report):
                           true=signs, seen=o["sign"], seen_m=o_m["sign"], room_sums=o["rooms"], alive=o["alive"], alive_m=o_m["alive"],
                           ready=o["ready"], ready_m=o_m["ready"], at=o["at"], at_m=o_m["at"], delta=see, delta_m=see_m,
                           point=pend.point, tokens=c["tok"].astype(np.int8), chance=c["chance"], guess_m=c["m_guess"].astype(np.int8),
-                          act_m=c["m_act"], **{"guess_"+k: v.astype(np.int8) for k, v in c["guess"].items()},
+                          act_m=c["m_act"], drawn=np.where(np.array([stream(v, 10).random(3) for v in s]) < c["chance"], 1, -1).astype(np.int8),
+                          **{"guess_"+k: v.astype(np.int8) for k, v in c["guess"].items()},
                           **{"act_"+k: v for k, v in c["act"].items()}))
         pends.append(jax.tree.map(lambda a, b: np.concatenate([a, b], 1), pend, pend_m))
     a, pend = join(parts), join(pends)
@@ -247,13 +248,15 @@ def token(out, report):
                                    for k in ("gate", "side")})
     a.update(join(sums))
     report["checks"] = dict(audit, **checks, futures=int(len(seeds)*futures*7))
+    result = token_table(a, futures, report["stage"], steps/len(seeds))
+    a["act_simple"] = np.stack([a["act_"+k] for k in result["best_simple"]], -1)
     if out:
-        np.savez_compressed(out/"units.npz", **{k: v for k, v in a.items() if not k.startswith("act_") and k != "point"
+        np.savez_compressed(out/"units.npz", **{k: v for k, v in a.items() if (not k.startswith("act_") or k == "act_simple") and k != "point"
                                                 and not re.match(r"guess_(forget|rate|table|fixed)", k)}, act_m=a["act_m"],
                             sign_of_point=np.sign(a["point"]).astype(np.int8))
         np.savez_compressed(out/"checked.npz", **{k: v[:16] if k in ("gate", "side") else v for k, v in shown.items()})
         (out/"digest.txt").write_text("first_seed units sha256(gate,side) sha256(food,need,end weights)\n"+"\n".join(lines)+"\n")
-    report.update(token_table(a, futures, report["stage"], steps/len(seeds)))
+    report.update(result)
 
 
 def check_ahead(a, kept, r, i, n, key, ready, lean, role, audit):
@@ -289,23 +292,22 @@ def token_table(a, futures, stage, steps):
         best = [max(simple, key=lambda k: took[k][:, :n].mean()) for n in (2, 3)]
     usable = a["alive"][:, :, m.LIVED-1][:, :, None] & a["ready_m"][:, None]
     old = np.array([1, -1, 1, -1])[None]
-    one, extra = st.lab(a["guess_m"], a["act_m"], y_m, usable, old)
-    two, more = st.home(y=y, two=took["two_tokens"], one=took["one_token"], simple=[took[k] for k in best], other=took["exchanged"])
-    x, b = np.concatenate([one, two], 1), np.concatenate([extra, more], 1)
-    main, side = st.table(x, st.NAMES, st.LIMITS), st.table(b, st.NAMES_B, st.LIMITS_B)
-    alike = (a["guess_shadow"] == a["guess_two_tokens"]) & a["ready"]
-    agree = st.ratio(alike.sum(1).astype(float), a["ready"].sum(1).astype(float), st.z_value(5))
-    for r in side:                                                            # five in this family
-        r.update(st.describe(b[:, st.NAMES_B.index(r["name"])], st.z_value(5), r["limit"]))
-    side.append(dict(agree, name="own guess = guess from the world's true signs", limit=.95, verdict=st.verdict(agree, .95)))
-    # the same sums with the formula of experiment 19 in place of the lived futures
+    # the sums by the formula of experiment 19, known before any future
     share = np.stack([d.fading(d.STANDARD, 64, np).sum(), 2-d.fading(d.STANDARD, 64, np).sum()])
     rough = lambda delta, ok, p: .125*(delta*ok)[..., None]*(p*share[0]+(1-p)*share[1])[..., None]*np.array([0., 1.])
-    f = rough(a["delta"], a["ready"], a["chance"])
-    f_m = np.stack([rough(a["delta_m"], a["ready_m"], np.broadcast_to(p_m[w], a["delta_m"].shape)) for w in range(3)], 1)
+    f = rough(a["delta"].astype(float), a["ready"], a["chance"])
+    f_m = np.stack([rough(a["delta_m"].astype(float), a["ready_m"], np.broadcast_to(p_m[w], a["delta_m"].shape)) for w in range(3)], 1)
+    one, extra, fair_one = st.lab(a["guess_m"], a["act_m"], y_m, usable, old, f_m)
+    two, more = st.home(y=y, two=took["two_tokens"], one=took["one_token"], simple=[took[k] for k in best], other=took["exchanged"])
+    x, b = np.concatenate([one, two], 1), np.concatenate([extra, more, fair_one[:, None]], 1)
+    main, side = st.table(x, st.NAMES, st.LIMITS), st.table(b, st.NAMES_B, st.LIMITS_B, st.FAMILY_B)
+    alike = (a["guess_shadow"] == a["guess_two_tokens"]) & a["ready"]
+    agree = st.ratio(alike.sum(1).astype(float), a["ready"].sum(1).astype(float), st.z_value(st.FAMILY_B))
+    side.append(dict(agree, name="own guess = guess from the world's true signs", limit=.95, verdict=st.verdict(agree, .95)))
     g = {k: st.taken(f, a["act_"+k]) for k in ("two_tokens", "one_token", "exchanged", *best)}
-    q = np.concatenate([np.concatenate(v, 1) for v in zip(st.lab(a["guess_m"], a["act_m"], f_m, usable, old),
-                        st.home(f, g["two_tokens"], g["one_token"], [g[k] for k in best], g["exchanged"]))], 1)
+    lab_f = st.lab(a["guess_m"], a["act_m"], f_m, usable, old, f_m)
+    home_f = st.home(f, g["two_tokens"], g["one_token"], [g[k] for k in best], g["exchanged"])
+    q = np.concatenate([lab_f[0], home_f[0], lab_f[1], home_f[1], lab_f[2][:, None]], 1)
     base = took["newest"]
     right = {k[6:]: np.where(v > 0, a["chance"], np.where(v < 0, 1-a["chance"], .5)) for k, v in a.items()
              if k.startswith("guess_") and k != "guess_m"}
@@ -317,14 +319,26 @@ def token_table(a, futures, stage, steps):
     parts = {n: dict(share=mask.mean(0).tolist(), gain=(act*mask).mean(0).tolist(),
                      changed=(mask & (a["act_two_tokens"] != a["act_newest"]) & a["ready"]).mean(0).tolist())
              for n, mask in (("one", shape[..., 0]), ("two", shape[..., 1]), ("neither", ~shape.any(-1)))}
-    tok = a["tokens"]
+    tok, count = a["tokens"], aw.tokens(a["seen"][:, :, :m.LIVED])[1]
+    # where the tokens guess otherwise than the world's rule: changed though it should hold, held though it should change
+    ideal, mine = a["guess_world_known"], a["guess_two_tokens"]
+    last = aw.newest(a["true"][:, :, m.LIVED:])
+    miss = took["world_known"]-took["two_tokens"]
+    wrong = {k: dict(share=v.mean(0).tolist(), loss=(miss*v).mean(0).tolist()) for k, v in dict(
+        changed=(mine != ideal) & (mine == last), held=(mine != ideal) & (mine == -last)).items()}
+    lone = a["once"][:, :3].astype(float)/8                                   # one future, one drawn next period: a single day, not a mean
+    lone = np.where((a["drawn"] > 0)[..., None], lone[..., 0], lone[..., 1])[..., ::-1]
+    day = {f"{p} - {q_}": st.describe((st.taken(lone, a["act_"+p])-st.taken(lone, a["act_"+q_])).mean(1), 1.96)
+           for p, q_ in (("two_tokens", "newest"), ("two_tokens", "exchanged"))}
     pair = usable[:, 0, 0] & usable[:, 1, 0]
     return dict(main=main, B=side, best_simple=best, formula=q.mean(0).tolist(), size=st.units(x), rules=rules, parts=parts,
                 steps=(steps/1.).tolist(), opportunities=dict(home=a["ready"].mean(0).tolist(), receiver=a["ready_m"].mean(0).tolist(),
                 pair_and_receiver=float(pair.mean()), alive_32=a["alive"][:, :, m.LIVED-1].mean(0).tolist()),
                 proceed=bool(min(a["ready"].mean(0).min(), pair.mean()) >= .25), units=len(food),
                 seen=float((a["seen"] != 0)[a["alive"]].mean()),
-                tokens=dict(hold=(tok > 0).mean(0).tolist(), blank=(tok == 0).mean(0).tolist(), mean=tok.mean(0).tolist()),
+                tokens=dict(hold=(tok > 0).mean(0).tolist(), blank=(tok == 0).mean(0).tolist(), mean=tok.mean(0).tolist(), votes=count.mean(0).tolist(), unseen=(count == 0).mean(0).tolist(),
+                            tie=((tok == 0) & (count > 0)).mean(0).tolist()),
+                wrong=wrong, single_day=day, drawn_plus=(a["drawn"] > 0).mean(0).tolist(), chance=a["chance"].mean(0).tolist(),
                 level=food[:, :3].mean((0, 2)).tolist(), dead=(a["dead"].sum((0, 2, 3))/len(food)/futures/4).tolist(),
                 mean_abs_delta=float(np.abs(a["delta"])[a["ready"]].mean()))
 
@@ -358,7 +372,7 @@ def own(out, report):
     seeds, uses = report["_seeds"], np.stack([m.mask(k) for k, _ in LIVES])
     waits, n = np.array([w for _, w in LIVES], np.int32), m.SPAN*m.ROOMS
     swaps = np.array([[0, 1, 2], [2, 0, 0]])
-    parts, audit, lines = [], {}, []
+    parts, audit, lines, n_all = [], {}, [], m.SPAN+m.MORE
     for i in range(0, len(seeds), BATCH):
         s = seeds[i:i+BATCH]
         z, signs, other = lives_of(s)
@@ -375,6 +389,13 @@ def own(out, report):
                 and np.array_equal(alive, r["alive"][:, :, c, -1]), "the exchange starts from another life")
         both = alive & alive[:, swaps[1]]
         after = np.where(both[:, None], later["food"].sum(-1), 0)
+        ends = np.concatenate([r["alive"][..., -1].ravel(), later["alive"][..., -1].ravel()])
+        eaten = r["food"].astype(int).sum(-1)
+        before = np.stack([eaten[:, :, c]]*2, 1)
+        before = np.concatenate([eaten.ravel(), (before+later["food"].astype(int).sum(-1)).ravel()])/8
+        paid = np.concatenate([np.full(eaten.size, m.SPAN), np.full(ends.size-eaten.size, n_all)])*64*1.125
+        left = np.concatenate([r["stock"].ravel(), later["stock"].ravel()])
+        require(np.array_equal(left[ends], (8+before-paid)[ends]), "food in, cost out and stock do not balance")
         parts.append(dict(seed=s, food=r["food"], alive=r["alive"], lived=r["lived"].astype(np.int16), rich=r["rich"].astype(np.int8),
                           second=r["second"], weights=r["weights"], tokens=r["tokens"].astype(np.int8), true=signs[..., :m.SPAN],
                           seen=r["sign"][:, :, c], both=both, after=after.astype(np.int16)))
