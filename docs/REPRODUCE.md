@@ -6,7 +6,7 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜12の確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜20Cの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -44,6 +44,44 @@ for p in core fade tally; do ./scripts/run_jax.sh python scripts/exp20.py --part
 ```
 
 再生は、履歴を本番と同じ1,024組ずつ計算する。64組ずつに変えると、行動は同じでも重みの最後の桁が変わり、SHA-256は一致しない。JAXの版やGPUが違う場合も、終状態のSHA-256は変わりうる。
+
+<a id="durable-audit"></a>
+### 統合時の事後検算
+
+実験20本体の確認記録は192区画。全区画を照合する場合は次のコマンドを使う。20B・20Cの保存記録も再集計する。新しい確認実行や台帳への追記は行わない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python scripts/check_durable.py --replay 192
+```
+
+20Bの主比較2型の判断と、20Cの「2期の札 − 1期の札」を世界別に検算する。20Bの記録の型順は標準、薄れる型、追加の4型。20Cの餌量は1/8単位で128未来の合計、世界順はS・I・E・L。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+
+with np.load('docs/results/durable-change/fade/confirm/units.npz') as a:
+    assert np.all(a['record'][:, 0, 1] == 64)
+    assert np.all(a['record'][:, 1, 1] == -64)
+    same = a['record'][:, None, :, 1] > 0
+    fast = np.array([False, True])[None, :, None]
+    short = a['short'][:, None, None].astype(int)
+    action = np.where(fast & same, short, 1 - short)
+    tie = np.abs(a['see_delta'][:, None, None]) <= 1e-7
+    action = np.where(tie, a['coin'][:, None, None], action)
+    assert np.array_equal(action, a['long'][:, :2, :])
+    print('20B', len(short), a['ready'].sum(), action.size)
+with np.load('docs/results/durable-change/tally/confirm/units.npz') as a:
+    delta = (a['food'][..., 0].astype(float) - a['food'][..., 1]) / (8 * 128)
+    change = a['pick_tally2'].astype(float) - a['pick_tally1']
+    diff = change * delta
+    print('20C', diff.mean(0), diff.mean())
+PY
+```
+
+20Bは8,192組、有効8,186組、全32,768判断。20Cの四世界平均は −0.001334。[結果と解釈](RESULTS.md#durable-change)
 
 **図とリプレイ。** 保存記録だけを読む。方策は動かさない。例を選ぶ規則は `replay_durable.py` の冒頭にある。
 
