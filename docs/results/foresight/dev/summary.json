@@ -1,0 +1,841 @@
+{
+  "study": "19",
+  "stage": "dev",
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "seed_base": 121000000,
+  "n": 256,
+  "god_experiment": true,
+  "intervention": "gates assigned in rooms 1-12; one point of room 12 blocked in a copy",
+  "arms": [
+    "predict",
+    "cut",
+    "swap",
+    "update",
+    "recent",
+    "against",
+    "point",
+    "place",
+    "on",
+    "off"
+  ],
+  "half_width": {
+    "primary": 0.16976268946757744,
+    "rivals": 0.37005179682519956
+  },
+  "plan_commit": "5505ed524c4f9a2bd94d8caa0f084cce98268322",
+  "plan_sha256": "095fd8a1c40509b0fea7ba53a03ad6f09674cd55486e997945709f3e24121eda",
+  "status": "ok",
+  "seeds": {
+    "past_blocks": 31,
+    "new_ranges": [
+      [
+        120000000,
+        120000002
+      ],
+      [
+        121000000,
+        121000256
+      ],
+      [
+        122000000,
+        122008192
+      ]
+    ],
+    "states_compared": 0
+  },
+  "exp_id": "exp19_dev_20261223_204507",
+  "git_commit": "4bd865e82f9e8850c4282c1aef392870367f64ca",
+  "timestamp": "2026-12-23T20:45:07+09:00",
+  "started_utc": "2026-12-23T11:45:07+00:00",
+  "receipt": null,
+  "checks": {
+    "clips": 0,
+    "rounded_guesses": {
+      "given": 0,
+      "free": 0
+    },
+    "reference_max_error": 2.9246318189457554e-07,
+    "reference_ties": {
+      "given side": 0,
+      "given predict": 0,
+      "given swap": 0,
+      "given update": 0,
+      "given test gate": 0,
+      "given test side": 0,
+      "free gate": 0,
+      "free side": 0,
+      "free predict": 0,
+      "free swap": 0,
+      "free update": 0,
+      "free test gate": 0,
+      "free test side": 0
+    },
+    "frequencies": {
+      "given": {
+        "on_gate0": {
+          "observed": 0.359375,
+          "expected": 0.3286514541796329,
+          "z": 1.0494089483976101
+        },
+        "on_gate1": {
+          "observed": 0.34375,
+          "expected": 0.3352482803570247,
+          "z": 0.28890690029309385
+        },
+        "on_gate2": {
+          "observed": 0.296875,
+          "expected": 0.3361002654633424,
+          "z": -1.331941219194198
+        },
+        "on_rich": {
+          "observed": 0.5234375,
+          "expected": 0.5003893038743408,
+          "z": 0.7387010815960284
+        },
+        "off_gate0": {
+          "observed": 0.36328125,
+          "expected": 0.328409222145445,
+          "z": 1.1916140709722096
+        },
+        "off_gate1": {
+          "observed": 0.3359375,
+          "expected": 0.33644484054707696,
+          "z": -0.01722671121065059
+        },
+        "off_gate2": {
+          "observed": 0.30078125,
+          "expected": 0.3351459373074781,
+          "z": -1.1679661103098145
+        },
+        "off_rich": {
+          "observed": 0.51953125,
+          "expected": 0.5012281014238634,
+          "z": 0.5867608325769952
+        }
+      },
+      "free": {
+        "on_gate0": {
+          "observed": 0.36486486486486486,
+          "expected": 0.33537970738120143,
+          "z": 0.7616701795111341
+        },
+        "on_gate1": {
+          "observed": 0.33783783783783783,
+          "expected": 0.32719156988388215,
+          "z": 0.2768540482131047
+        },
+        "on_gate2": {
+          "observed": 0.2972972972972973,
+          "expected": 0.3374287227349164,
+          "z": -1.0351683615650242
+        },
+        "on_rich": {
+          "observed": 0.47297297297297297,
+          "expected": 0.4986203784309406,
+          "z": -0.6252191108447462
+        },
+        "off_gate0": {
+          "observed": 0.36486486486486486,
+          "expected": 0.33517979094659883,
+          "z": 0.7667362261749986
+        },
+        "off_gate1": {
+          "observed": 0.3581081081081081,
+          "expected": 0.3280050101687023,
+          "z": 0.7822172192863465
+        },
+        "off_gate2": {
+          "observed": 0.27702702702702703,
+          "expected": 0.33681519888469885,
+          "z": -1.5426600518984135
+        },
+        "off_rich": {
+          "observed": 0.4594594594594595,
+          "expected": 0.4984449219108659,
+          "z": -0.9505975314263645
+        }
+      }
+    }
+  },
+  "judgement": {
+    "primary": {
+      "n": 256,
+      "mean": 0.9453125,
+      "sd": 0.22781463913436636,
+      "median": 1.0,
+      "positive": 242,
+      "tied": 14,
+      "negative": 0,
+      "half": 0.16976268946757744,
+      "lower": 0.7755498105324226,
+      "upper": 1.1150751894675774,
+      "constant": false,
+      "verdict": "support"
+    },
+    "rivals": {
+      "update": {
+        "n": 256,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 256,
+        "negative": 0,
+        "half": 0.37005179682519956,
+        "lower": -0.37005179682519956,
+        "upper": 0.37005179682519956,
+        "constant": true
+      },
+      "recent": {
+        "n": 256,
+        "mean": 0.21875,
+        "sd": 0.6254410208710612,
+        "median": 0.0,
+        "positive": 28,
+        "tied": 228,
+        "negative": 0,
+        "half": 0.37005179682519956,
+        "lower": -0.15130179682519956,
+        "upper": 0.5888017968251995,
+        "constant": false
+      },
+      "against": {
+        "n": 256,
+        "mean": 1.671875,
+        "sd": 0.7421154183263188,
+        "median": 2.0,
+        "positive": 214,
+        "tied": 42,
+        "negative": 0,
+        "half": 0.37005179682519956,
+        "lower": 1.3018232031748005,
+        "upper": 2.0419267968251997,
+        "constant": false
+      },
+      "cut": {
+        "n": 256,
+        "mean": 0.9453125,
+        "sd": 0.22781463913436636,
+        "median": 1.0,
+        "positive": 242,
+        "tied": 14,
+        "negative": 0,
+        "half": 0.37005179682519956,
+        "lower": 0.5752607031748005,
+        "upper": 1.3153642968251995,
+        "constant": false
+      }
+    },
+    "beats": {
+      "update": false,
+      "recent": false,
+      "against": true,
+      "cut": true
+    },
+    "beats_all": false,
+    "gain": {
+      "n": 256,
+      "mean": 9.489085912663684e-05,
+      "sd": 6.412392112833199e-05,
+      "median": 8.613867066911696e-05,
+      "positive": 256,
+      "tied": 0,
+      "negative": 0,
+      "normal95": [
+        8.703582312919823e-05,
+        0.00010274589512407544
+      ],
+      "hoeffding": 0.0016976268946757745,
+      "positive_mean": true
+    },
+    "error": {
+      "model": {
+        "n": 256,
+        "mean": 1.2496723324723064e-08,
+        "sd": 2.4784752547204596e-08,
+        "median": 1.906142499836754e-09,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "plain": {
+        "n": 256,
+        "mean": 4.4537705191074444e-05,
+        "sd": 4.958071035599771e-05,
+        "median": 2.4874830036481248e-05,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "improvement": {
+        "n": 256,
+        "mean": 4.452520846774972e-05,
+        "sd": 4.9558407403223125e-05,
+        "median": 2.4872739544147077e-05,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      },
+      "ratio": 0.00028058749931344606,
+      "improved": true
+    },
+    "direction": {
+      "right": 242,
+      "n": 242
+    },
+    "usable": {
+      "count": 242,
+      "fraction": 0.9453125
+    },
+    "delta": {
+      "n": 256,
+      "mean": -0.0008387975495227268,
+      "sd": 0.011437145291738483,
+      "median": -0.0012949812403424688,
+      "positive": 121,
+      "tied": 0,
+      "negative": 135
+    },
+    "size": {
+      "n": 256,
+      "mean": 0.009489085912663797,
+      "sd": 0.006412392112833312,
+      "median": 0.008613867066913125,
+      "positive": 256,
+      "tied": 0,
+      "negative": 0
+    },
+    "arms": {
+      "predict": {
+        "score": {
+          "n": 256,
+          "mean": 0.9453125,
+          "sd": 0.22781463913436636,
+          "median": 1.0,
+          "positive": 242,
+          "tied": 14,
+          "negative": 0
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": 9.489085912663684e-05,
+          "sd": 6.412392112833199e-05,
+          "median": 8.613867066911696e-05,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.1598046875,
+          "sd": 0.005897277329578527,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 242,
+        "minus_right": 242,
+        "same_both": 0
+      },
+      "cut": {
+        "score": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": -2.4936649967166602e-18,
+          "sd": 1.8140993342577304e-17,
+          "median": 0.0,
+          "positive": 25,
+          "tied": 184,
+          "negative": 47
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.15992187499999994,
+          "sd": 0.005802615198102917,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 121,
+        "minus_right": 121,
+        "same_both": 256
+      },
+      "swap": {
+        "score": {
+          "n": 256,
+          "mean": -0.9453125,
+          "sd": 0.22781463913436636,
+          "median": -1.0,
+          "positive": 0,
+          "tied": 14,
+          "negative": 242
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": -9.4890859126639e-05,
+          "sd": 6.412392112833399e-05,
+          "median": -8.613867066913083e-05,
+          "positive": 0,
+          "tied": 0,
+          "negative": 256
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.16011718749999998,
+          "sd": 0.005840900204256061,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 0,
+        "minus_right": 0,
+        "same_both": 0
+      },
+      "update": {
+        "score": {
+          "n": 256,
+          "mean": 0.9453125,
+          "sd": 0.22781463913436636,
+          "median": 1.0,
+          "positive": 242,
+          "tied": 14,
+          "negative": 0
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": 9.489085912663684e-05,
+          "sd": 6.412392112833199e-05,
+          "median": 8.613867066911696e-05,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.1598046875,
+          "sd": 0.005897277329578527,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 242,
+        "minus_right": 242,
+        "same_both": 0
+      },
+      "recent": {
+        "score": {
+          "n": 256,
+          "mean": 0.7265625,
+          "sd": 0.6473456360778372,
+          "median": 1.0,
+          "positive": 214,
+          "tied": 14,
+          "negative": 28
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": 8.684968457860144e-05,
+          "sd": 7.469280892300033e-05,
+          "median": 8.613867066911696e-05,
+          "positive": 222,
+          "tied": 0,
+          "negative": 34
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.15988281249999997,
+          "sd": 0.005901431988068996,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 214,
+        "minus_right": 214,
+        "same_both": 0
+      },
+      "against": {
+        "score": {
+          "n": 256,
+          "mean": -0.7265625,
+          "sd": 0.6473456360778372,
+          "median": -1.0,
+          "positive": 28,
+          "tied": 14,
+          "negative": 214
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": -8.684968457860361e-05,
+          "sd": 7.46928089230023e-05,
+          "median": -8.613867066913083e-05,
+          "positive": 34,
+          "tied": 0,
+          "negative": 222
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.16003906249999997,
+          "sd": 0.005839851050679094,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 28,
+        "minus_right": 28,
+        "same_both": 0
+      },
+      "point": {
+        "score": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.15996093749999996,
+          "sd": 0.005770185158615444,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 112,
+        "minus_right": 130,
+        "same_both": 256
+      },
+      "place": {
+        "score": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": -2.4936649967166602e-18,
+          "sd": 1.8140993342577304e-17,
+          "median": 0.0,
+          "positive": 25,
+          "tied": 184,
+          "negative": 47
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.15992187499999994,
+          "sd": 0.005802615198102917,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 121,
+        "minus_right": 121,
+        "same_both": 256
+      },
+      "on": {
+        "score": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.15996093749999996,
+          "sd": 0.005770185158615444,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 112,
+        "minus_right": 130,
+        "same_both": 256
+      },
+      "off": {
+        "score": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "half": 0.16976268946757744,
+        "gain": {
+          "n": 256,
+          "mean": -2.0599841277224584e-18,
+          "sd": 2.5402148307948392e-17,
+          "median": 0.0,
+          "positive": 66,
+          "tied": 107,
+          "negative": 83
+        },
+        "lived": {
+          "n": 256,
+          "mean": 0.15996093749999996,
+          "sd": 0.005770185158615444,
+          "median": 0.16015624999999997,
+          "positive": 256,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 130,
+        "minus_right": 112,
+        "same_both": 256
+      }
+    },
+    "split": {
+      "pairs": 0,
+      "predict_right": 0
+    }
+  },
+  "free": {
+    "n": 256,
+    "ready": 148,
+    "fraction": 0.578125,
+    "none": {
+      "never_u": 3,
+      "u_once": 12,
+      "not_all_seen": 93
+    },
+    "room": [
+      0,
+      0,
+      0,
+      22,
+      35,
+      19,
+      20,
+      13,
+      20,
+      12,
+      3,
+      4
+    ],
+    "visits": {
+      "U": {
+        "n": 256,
+        "mean": 4.13671875,
+        "sd": 1.7037615175908656,
+        "median": 4.0,
+        "positive": 253,
+        "tied": 3,
+        "negative": 0
+      },
+      "A": {
+        "n": 256,
+        "mean": 4.0078125,
+        "sd": 1.5866901979635866,
+        "median": 4.0,
+        "positive": 253,
+        "tied": 3,
+        "negative": 0
+      },
+      "B": {
+        "n": 256,
+        "mean": 3.85546875,
+        "sd": 1.499872339338827,
+        "median": 4.0,
+        "positive": 256,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "usable": 134,
+    "delta_if_ready": {
+      "n": 148,
+      "mean": 0.00017545652007461445,
+      "sd": 0.008810131410886823,
+      "median": 9.856030142474381e-06,
+      "positive": 74,
+      "tied": 0,
+      "negative": 74
+    },
+    "arms": {
+      "predict": {
+        "all": {
+          "n": 256,
+          "mean": 0.5234375,
+          "sd": 0.500428737752567,
+          "median": 1.0,
+          "positive": 134,
+          "tied": 122,
+          "negative": 0
+        },
+        "if_ready": 0.9054054054054054
+      },
+      "cut": {
+        "all": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "swap": {
+        "all": {
+          "n": 256,
+          "mean": -0.5234375,
+          "sd": 0.500428737752567,
+          "median": -1.0,
+          "positive": 0,
+          "tied": 122,
+          "negative": 134
+        },
+        "if_ready": -0.9054054054054054
+      },
+      "update": {
+        "all": {
+          "n": 256,
+          "mean": 0.5234375,
+          "sd": 0.500428737752567,
+          "median": 1.0,
+          "positive": 134,
+          "tied": 122,
+          "negative": 0
+        },
+        "if_ready": 0.9054054054054054
+      },
+      "recent": {
+        "all": {
+          "n": 256,
+          "mean": 0.3359375,
+          "sd": 0.6420230739241234,
+          "median": 0.0,
+          "positive": 110,
+          "tied": 122,
+          "negative": 24
+        },
+        "if_ready": 0.581081081081081
+      },
+      "against": {
+        "all": {
+          "n": 256,
+          "mean": -0.3359375,
+          "sd": 0.6420230739241234,
+          "median": 0.0,
+          "positive": 24,
+          "tied": 122,
+          "negative": 110
+        },
+        "if_ready": -0.581081081081081
+      },
+      "point": {
+        "all": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "place": {
+        "all": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "on": {
+        "all": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "off": {
+        "all": {
+          "n": 256,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 256,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      }
+    }
+  },
+  "examples": [
+    0,
+    2
+  ],
+  "duration_sec": 4.1887,
+  "peak_vram_mib": 128.0,
+  "peak_rss_mib": 930.06
+}
