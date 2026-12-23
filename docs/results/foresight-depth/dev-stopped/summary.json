@@ -1,0 +1,54 @@
+{
+ "study": "19B+19C",
+ "stage": "dev",
+ "dtype": "float32",
+ "tf32_disabled": true,
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "device": "NVIDIA GeForce RTX 3060 Ti",
+ "seed_base": 124000000,
+ "couples": 1024,
+ "states": 256,
+ "futures": 64,
+ "god_experiment": true,
+ "intervention": "copies only: one update blocked, stripped of its self term, or replaced; baseline kept unaware; learning constants varied for C3",
+ "plan_commit": "947f33a",
+ "status": "failed",
+ "seeds": {
+  "ranges": [
+   [
+    123000000,
+    123000004
+   ],
+   [
+    123500000,
+    123500004
+   ],
+   [
+    124000000,
+    124001024
+   ],
+   [
+    124500000,
+    124500256
+   ],
+   [
+    125000000,
+    125016384
+   ],
+   [
+    125500000,
+    125504096
+   ]
+  ],
+  "past_starts": 29
+ },
+ "exp_id": "exp19depth_dev_20261223_225012",
+ "git_commit": "5e73f6de326456ca530408ac883ab43d839a89d8",
+ "timestamp": "2026-12-23T22:50:12+09:00",
+ "started_utc": "2026-12-23T13:50:12+00:00",
+ "receipt": null,
+ "duration_sec": 2.2941,
+ "peak_vram_mib": 170.92,
+ "peak_rss_mib": 923.79
+}
