@@ -32,7 +32,7 @@
 
 [実験19B・19C](#foresight-depth)は実験19の掘り下げ。更新の持ち主と、効き目の寿命を調べた。確認版 `fe4e8c6` の[再現と検算](REPRODUCE.md#foresight-depth)。
 
-[実験20・20B・20C](#durable-change)は、世界の変わり方と学びの薄れ方が、一度の選択の答えをどう変えるかを調べた。確認版 `fb215e4`・`940880b`・`41b7044` の[再現と検算](REPRODUCE.md#durable-change)。
+[実験20・20B・20C](#durable-change)（[PR #25](https://github.com/johukku/fluctlight-lab/pull/25)）は、世界の変わり方と学びの薄れ方が、一度の選択の答えをどう変えるかを調べた。確認版 `fb215e4`・`940880b`・`41b7044` の[再現と検算](REPRODUCE.md#durable-change)。
 
 ## 01　T字迷路で、なぜ古い選択を繰り返すのか
 
