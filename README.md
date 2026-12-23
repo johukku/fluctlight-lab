@@ -8,9 +8,45 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月18日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[実験14](https://github.com/johukku/fluctlight-lab/pull/18)に続き、[実験15Aと15B](docs/RESULTS.md#dual)で、空腹が観察に及ぼす影響と、予測の上達が探索先に及ぼす影響を別々に調べました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月22日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)に続き、[実験16](docs/RESULTS.md#new-rule)では256室の生涯で探索先が変わるかを調べました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　学べる場所に、もう一度行くか
+## 現在地　いつも同じだった場所に、新しい規則が現れたら
+
+個体は毎回、3か所から選んで食べます。どこで食べても量は同じです。印を見れば次の模様が分かる場所、でたらめな場所、いつも同じ模様の場所があります。人生の半分が過ぎたとき、最後の場所 **K** にも規則が現れます。個体に合図は送りません。
+
+**上達を何で測るかによって、行き先の変化が逆になりました。** 予測の練習をするのは、その場所を2回訪れるごとに1回。練習に使わなかった過去の例で、予測が上達したかを採点します。7,680組で、Kが変わらなかった場合と後半128室を比べました。
+
+| 上達の採点に使う例 | 規則が現れた場合のKへの訪問率の変化 |
+|---|---:|
+| 最初の例を使い続ける | −1.99ポイント |
+| 直近の評価用の例に入れ替える | +1.87ポイント |
+
+![実験16の5条件の比較と3か所の順位](docs/figures/new-rule-contrast.png)
+
+古い正解で採点し続けると、新しい規則を覚えるほど点を失います。評価例を入れ替えた個体では、Kが雑音に変わった場合と比べても、規則が現れた方が2.05ポイント多く選ばれました。
+
+**一番よく通う場所は変わりませんでした。** 新しい規則が現れたKは33.37%、以前から学べた場所は35.83%でした。進捗を使わない個体も同じ世界でKを33.30%選んでいます。
+
+![実験16の64室ごとの訪問割合と主比較の区間](docs/results/new-rule/confirm/effects.png)
+
+[事前計画](docs/experiments/phase1-new-rule.md) · [結果と限界](docs/RESULTS.md#new-rule) · [全7,680組](docs/results/new-rule/confirm/paired.csv) · [再現手順](docs/REPRODUCE.md#new-rule)
+
+<details>
+<summary>同じ生涯の後半を3通りに分けて見る（2例）</summary>
+
+評価例を入れ替える方式です。左は変化なし、中央は新しい規則、右は雑音。下のマスは1室ごとの行き先で、緑がKです。前半の128室は同じ行動をしています。
+
+組0。先頭の組では規則が現れた方がKへの訪問が1回少なくなりました。後半の訪問は左から58、57、51回です。
+
+![組0、規則が現れても訪問が減った例](docs/figures/new-rule-0.gif)
+
+組1。最初に訪問が増えた組では、左から45、50、44回です。
+
+![組1、規則が現れて訪問が増えた例](docs/figures/new-rule-1.gif)
+
+</details>
+
+## 実験15　学べる場所に、もう一度行くか
 
 **実験15B（探索）**　食べ物の量はどこでも同じ。毎回同じ模様が出る場所、印を読めば次の模様が分かる場所、何度見てもでたらめな場所があります。どれを選ぶかは個体に任せました。
 
