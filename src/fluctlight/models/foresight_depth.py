@@ -46,7 +46,7 @@ def grow(marks, labels, noise, meals):
         after, pend, seen = room(life, (*args, meals))
         share = f.TRACE_DECAY*(f.TRACE_DECAY*share + before)   # what "minus the expected" put in the trace
         off = fs.settle(pend, 0.)[0].weights[:3]
-        return (after, share), (dict(seen, active=pend.active),
+        return (after, share), (dict(seen, active=pend.active, weights=after.weights, trace=after.trace, base=after.base),
                                 dict(off=off, d=after.weights[:3]-off, point=pend.point, share=share,
                                      before=before, gate=pend.gate))
     _, (seen, own) = jax.lax.scan(step, (fs.birth(), jnp.zeros(3, jnp.float32)), (marks, labels, noise))

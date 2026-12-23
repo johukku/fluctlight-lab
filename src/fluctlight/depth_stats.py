@@ -59,6 +59,12 @@ class Ratio:
                     n=n, tail=tail)
 
 
+def middle_outside(d, cue):
+    """True where the gate left out of the comparison has the largest or smallest update."""
+    a, b, m = np.moveaxis(np.take_along_axis(np.asarray(d, float), cue, -1), -1, 0)
+    return (m > np.maximum(a, b)) | (m < np.minimum(a, b))
+
+
 def shares(size, loss, good):
     return {(s, k): Ratio(loss[s, k][good].sum(1), size[s][good].sum(1)) for s in SOURCES for k in RULES}
 

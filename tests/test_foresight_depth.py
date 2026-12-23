@@ -40,6 +40,16 @@ class FormulaTest(unittest.TestCase):
         self.assertTrue((np.sign(d[:, 0]-d[:, 1]) != np.sign(change[:, 0]-change[:, 1])).any())
 
 
+    def test_no_habit_can_reverse_the_two_extreme_gates(self):
+        rng = np.random.default_rng(3)
+        p, d = rng.dirichlet([.3]*3, 50_000), rng.normal(size=(50_000, 3))
+        cue = np.argsort(rng.random((50_000, 3)), -1)
+        split = np.sign(st.contrast(d, cue)) != np.sign(st.contrast(st.first_order(p, d), cue))
+        outside = st.middle_outside(d, cue)
+        self.assertFalse(split[~outside].any())
+        self.assertGreater(split[outside].mean(), .1)
+
+
 class ScoreTest(unittest.TestCase):
     def setUp(self):
         rng = np.random.default_rng(1)
@@ -91,7 +101,7 @@ class LifeTest(unittest.TestCase):
         cls.r = jax.device_get(deep.grow_batch(cls.z["marks"], cls.z["labels"], cls.z["noise"], cls.food))
         cls.flat = dict(marks=study.flatten(cls.z["marks"]), labels=study.flatten(cls.z["labels"]),
                         noise=study.flatten(cls.z["noise"]), meals=study.flatten(cls.food).astype(float))
-        cls.seen = {k: study.flatten(cls.r["seen"][k]) for k in ("gate", "side")}
+        cls.seen = {k: study.flatten(cls.r["seen"][k]) for k in ("gate", "side", "weights", "trace", "base")}
 
     def test_update_is_visits_minus_expectation(self):
         r = self.r["at"]["12"]

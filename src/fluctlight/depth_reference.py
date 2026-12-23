@@ -1,11 +1,12 @@
 """Second calculation of 19B and 19C in float64 NumPy. Imports no model code.
 
 Recorded choices are followed, and each one is checked against this calculation. A choice may
-differ only within NEAR of a tie; such cases are counted.
+differ only within NEAR of a tie; such cases are counted. Small differences grow exponentially
+over hundreds of rooms, so 19B is checked room by room: every room starts from the recorded state.
 """
 import numpy as np
 
-NEAR = 1e-4
+NEAR = 1e-5
 COST = .5625
 
 
@@ -87,9 +88,9 @@ class Lives:
 
 
 def owner(z, seen, ages, window=32, opening=.01, stale=32):
-    """Replay 19B lives given flat inputs [life, ...] and rebuild what is read at each age."""
+    """Check 19B lives given flat inputs [life, ...] and rebuild what is read at each age."""
     n, rooms = z["marks"].shape
-    me, before = Lives(n), []
+    me, before, worst = Lives(n), [], 0.
     got = {a: dict(ready=np.zeros(n, bool), at=np.zeros(n, int), off=np.zeros((n, 3)), d=np.zeros((n, 3)),
                    point=np.zeros(n), share=np.zeros((n, 3)), stale=np.zeros((n, 3))) for a in ages}
     for t in range(rooms):
@@ -105,7 +106,10 @@ def owner(z, seen, ages, window=32, opening=.01, stale=32):
                                  stale=before[max(t-stale, 0)]).items():
                     r[k][new] = v[new]
                 r["ready"] |= new
-    return got, me.near
+        for k, mine in dict(weights=me.w, trace=me.e, base=me.r).items():
+            worst = max(worst, float(np.abs(mine-seen[k][:, t]).max()))
+        me.w, me.e, me.r = (seen[k][:, t].astype(float) for k in ("weights", "trace", "base"))
+    return got, me.near, worst
 
 
 def lasting(z, seen, at, runs, rich=.125):

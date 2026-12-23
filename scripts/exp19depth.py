@@ -32,8 +32,9 @@ START, FUTURES = 32, 64
 GRID = ((.05, .8), (.2, .8), (.4, .8), (.1, .5), (.1, .9), (.2, .95))
 GRID_STATES, GRID_FUTURES, GRID_ROOMS = 1024, 32, 9
 WORLDS = ("flat", "hold", "swap")
-PAIR_CHUNK, STATE_CHUNK, CHECKED = 2048, 256, 64
-TOLERANCE = 1e-3
+PAIR_CHUNK, STATE_CHUNK, CHECKED = 1024, 256, 64
+TOLERANCE = 1e-5
+NOTES = "docs/experiments/phase1-foresight-depth-execution.md"
 
 
 def rooms(rng, shape, u, wild, rule):
@@ -112,7 +113,10 @@ def owner(seeds, report):
             audit["clips"] += int(seen["clips"].sum())
             flat = dict(marks=flatten(z["marks"]), labels=flatten(z["labels"]), noise=flatten(z["noise"]),
                         meals=flatten(food).astype(float))
-            got, near = reference.owner(flat, {k: flatten(seen[k]) for k in ("gate", "side")}, deep.AGES)
+            got, near, step = reference.owner(
+                flat, {k: flatten(seen[k]) for k in ("gate", "side", "weights", "trace", "base")}, deep.AGES)
+            require(step <= TOLERANCE, f"one room differs by {step}")
+            audit["max_error"] = max(audit["max_error"], step)
             audit["near"] += near
             audit["choices"] += int((seen["gate"] >= 0).sum()+(seen["side"] >= 0).sum())
             for a in deep.AGES:
@@ -143,6 +147,10 @@ def owner_table(read, cue):
                            lost={x: {k: s[x, k].report(.025) for k in st.RULES} for x in st.SOURCES},
                            wrong={x: {k: float((loss[x, k][good] > size[x][good]).mean()) for k in st.RULES}
                                   for x in st.SOURCES})
+                out = st.middle_outside(r["d"], cue)[good]
+                row["middle"] = {k: dict(share=float(m.mean()), lost=float(
+                    loss["own", "none"][good][m].sum()/size["own"][good][m].sum()) if m.any() else None)
+                                 for k, m in (("inside", ~out), ("outside", out))}
                 if (c, a) == MAIN:
                     main = st.judge_owner(s)
             table.append(row)
@@ -312,7 +320,7 @@ def main():
                   started_utc=now.astimezone(dt.timezone.utc).isoformat(timespec="seconds"), receipt=proof)
     print(eid, sha, flush=True)
     try:
-        (out/"prediction.md").write_text((ROOT/PLAN).read_text()+"\n---\n\n実行前の設定\n\n```json\n"
+        (out/"prediction.md").write_text((ROOT/PLAN).read_text()+"\n---\n\n"+(ROOT/NOTES).read_text()+"\n---\n\n実行前の設定\n\n```json\n"
             + json.dumps({k: v for k, v in report.items() if k != "status"}, indent=2, ensure_ascii=False)+"\n```\n")
         experiment(out, report)
         report["status"] = "ok"
