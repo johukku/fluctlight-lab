@@ -103,7 +103,8 @@ def main():
     elif a.still:
         frame(x, i, 64).save(a.output)
     else:
-        frames = [frame(x, i, h).quantize(64, dither=Image.Dither.NONE) for h in ROOMS]
+        palette = frame(x, i, 64).quantize(64, dither=Image.Dither.NONE)      # one palette for every frame
+        frames = [frame(x, i, h).quantize(palette=palette, dither=Image.Dither.NONE) for h in ROOMS]
         times = [1500]+[380]*15+[130]*(len(ROOMS)-17)+[3500]
         frames[0].save(a.output, save_all=True, append_images=frames[1:], duration=times, loop=0)
 
