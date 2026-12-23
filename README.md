@@ -10,9 +10,54 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月24日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月24日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　実験19B・19C　誰の経験か、いつまで残るか
+## 現在地　実験20　次の一歩だけを考えると、いつ損をするか
+
+**次の一室で得になる方を選んでも、世界の変わり方によっては64室後に損をしました。過去の変わり方の記録を使うと、その損を避けられました。ただし、標準の個体に必要だったのは「過去にどちらが多かったか」という一つの答えだけでした。**
+
+個体に一度だけ、好奇心の点を行動に反映するか、見送るかを選ばせます。その一歩が作った癖は、その後も約7割残ります。そこで、豊富な餌の場所が入れ替わる四つの世界で、選んだ場合と逆を選んだ場合の64室をどちらも実際に動かしました。
+
+| 世界 | 次の一室だけで選んだ場合 − その逆 | 正しい答え |
+|---|---:|---|
+| S　何度も入れ替わる | +0.011 | 次の一室と同じ |
+| I　一度だけ入れ替わる | **−0.083** | 逆 |
+| E　早めに一度だけ | **−0.058** | 逆 |
+| L　遅めに一度だけ | +0.068 | 次の一室と同じ |
+
+EとLは、始まりの配置も終わりの配置も同じです。違うのは、いつ変わるかだけ。それだけで答えが逆になりました。
+
+- **過去の記録を使う選び方**は、次の一室だけで選ぶより四つの世界の平均で +0.035 多く食べました。
+- **過去を数えるだけの多数決**も +0.035 で、差は0.0001未満でした。薄れ方まで計算する価値は、標準の個体ではほとんどありません。その理由は[式で示せます](docs/THEORY.md#durable-change)。
+- **20B　学びが薄れやすい個体**に替えると、同じ世界、同じ記録、同じ一歩でも正しい答えが逆になりました。このときは多数決では間違えます。
+- **20C　自分で見た餌だけ**を頼りに、+1か−1を一枚の札に足していく個体でも、全てを見た研究者の記録の約95%の利益を得ました。2期分の札は、1期分の札より悪い成績でした。
+
+![実験20・20B・20C、四つの世界での損得、EとLの途中、選び方の比較、薄れ方と答え、自分で付けた札、必要な過去の長さ](docs/results/durable-change/confirm/comparison.png)
+
+[確認済み] 事前に決めた16項目（20が6、20Bが6、20Cが4）は全て予想の側でした。確認はそれぞれ一度だけで、12,288組、8,192状態、16,384組です。20の原案はAstra、20Bと20Cは担当者（Claude）の拡張で、別々に採点しています。
+
+**効き目は小さいものです。** 64室で食べる量は約72なので、0.035の差は約0.05%。四つの世界で答えが逆になることは、前の実験の「約7割残る」からほぼ計算できました。点を通した場合の見積もり、薄れ方の式、期の始めの配置は人が与えています。本人が未来を見通した、好奇心を選んだ、という証拠ではありません。
+
+[Astraの原案](docs/experiments/phase1-durable-change.md) · [原案への異論・実行の記録](docs/experiments/phase1-durable-change-execution.md) · [結果と限界](docs/RESULTS.md#durable-change) · [再現と検算](docs/REPRODUCE.md#durable-change)
+
+<details>
+<summary>始まりと終わりが同じ二つの世界を並べて追う（うまくいった例と、外れた例）</summary>
+
+左がE、右がL。上段は同じ個体・同じ乱数の一つの未来で、選んだ操作と逆の操作を並べています。下段は12,288組×128通りの未来の平均です。例は、結果を見る前に決めた規則で選びました。
+
+組0・未来2。両方の世界で損をしなかった最初の例です。
+
+![実験20の組0・未来2、EとLで操作を変えて両方で損をしなかった例](docs/figures/durable-change-win.gif)
+
+組0・未来4。Eでは多く食べ、Lでは少なく食べた、最初の外れです。
+
+![実験20の組0・未来4、Lで逆の操作のほうが多く食べた例](docs/figures/durable-change-loss.gif)
+
+規則に合う136例のうち、両方の世界で損をしなかったのは63例、どちらかで損をしたのは69例、差なしは4例。一つの未来では偶然にほぼ埋もれ、差は平均して初めて見えます。
+
+</details>
+
+## 実験19B・19C　誰の経験か、いつまで残るか
 
 **別の餌場で育った他人の経験を借りると、選び間違いが増えました。同じ餌場で育った他人の経験なら、自分のものとの差は見つかりませんでした。そして一度だけ通した点が作った重みの差は、選んだ理由が消えた後も約7割残りました。**
 
