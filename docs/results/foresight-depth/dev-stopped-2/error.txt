@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/dragon/research/fluctlight-lab/scripts/exp19depth.py", line 325, in main
+    experiment(out, report)
+  File "/home/dragon/research/fluctlight-lab/scripts/exp19depth.py", line 258, in experiment
+    ready, eff = lasting(s, report)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/scripts/exp19depth.py", line 183, in lasting
+    got, audit["near"] = reference.lasting({k: v[:n] for k, v in z.items()}, seen, seen["at"][:n], runs)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/depth_reference.py", line 122, in lasting
+    gain, point, active = me.room(z["marks"][:, t], z["labels"][:, t], z["noise"][:, t].astype(float),
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/depth_reference.py", line 62, in room
+    assert np.array_equal(gate >= 0, entered)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

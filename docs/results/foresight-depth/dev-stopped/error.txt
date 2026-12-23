@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/dragon/research/fluctlight-lab/scripts/exp19depth.py", line 317, in main
+    experiment(out, report)
+  File "/home/dragon/research/fluctlight-lab/scripts/exp19depth.py", line 245, in experiment
+    read, cue = owner(c, report)
+                ^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/scripts/exp19depth.py", line 115, in owner
+    got, near = reference.owner(flat, {k: flatten(seen[k]) for k in ("gate", "side")}, deep.AGES)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/depth_reference.py", line 97, in owner
+    gain, point, active = me.room(z["marks"][:, t], z["labels"][:, t], z["noise"][:, t].astype(float),
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/depth_reference.py", line 64, in room
+    self.follow(~entered | (v.argmax(1) == g), v.max(1)-v[i, g], "gate")
+  File "/home/dragon/research/fluctlight-lab/src/fluctlight/depth_reference.py", line 55, in follow
+    assert (ok | (gap < NEAR)).all(), (name, float(gap[~ok].max()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('gate', 0.00013006409810312203)

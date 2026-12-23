@@ -2,9 +2,11 @@
 
 # 実験を再現する
 
+[独立査読の反映](review-01-18.md)後の実験02では、従来の実行コマンドに `--deterministic` を加えると、JAXの読み込み前にGPU演算の順序を固定する設定を要求します。既存の反対設定がある場合は停止します。無傷側も損傷時刻の通常更新を休み、以後は両側を同じ回数更新します。metrics.csv の flow_intact_mass と flow_intact_sim、summary.json の終点差、JAX版と設定を記録します。旧実行には無傷側の列はありません。
+
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜13の確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。各実験の資料を含む版では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜12の確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -19,69 +21,807 @@ nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
 
-<a id="season"></a>
-## 実験13　生涯中の反転
+<a id="durable-change"></a>
+## 実験20・20B・20C　変化の起き方と、学びの残り方
 
-[事前計画](experiments/phase1-season.md) · [結果](RESULTS.md#season) · [開発設定](results/season/pilot/prediction.md) · [確認設定](results/season/confirm/prediction.md)
+[Astraの原案](experiments/phase1-durable-change.md) · [実行仕様と記録](experiments/phase1-durable-change-execution.md) · 確認の実行前記録：[20](results/durable-change/core/confirm/prediction.md)・[20B](results/durable-change/fade/confirm/prediction.md)・[20C](results/durable-change/tally/confirm/prediction.md) · [結果](RESULTS.md#durable-change)
 
-WSL2ネイティブの清潔なcheckoutで、開発版は `b82c0fa`、確認版は開発の記録を収録した `2efff5e` を使用。下の開発と確認は各版で個別に行う。確認は収録済みの開発CSVから規模を再計算する。既存の台帳は保持し、再現実行と最初の確認を合算しない。
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+for p in core fade tally; do ./scripts/run_jax.sh python scripts/exp20.py --part $p --dry-run; done
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_durable.py'
+```
+
+`core` が20、`fade` が20B、`tally` が20C。`--dry-run` は計画外の種で8組を動かし、参照計算との照合とピークVRAMを表示する。何も保存しない。
+
+**実験コードを読み込まない別集計。** 保存した状態から判断をやり直し、主な16項目の値・区間・判定、提案ファイルのSHA-256、先頭64組の一室ごとの摂取を照合する。NumPyだけで数秒。`--replay 12` は、12区画（64組×128未来×四世界×二枝）を種から作り直し、行動・環境・終状態のSHA-256を保存値と比べる（GPU、約1分）。
+
+```bash
+./scripts/run_jax.sh python scripts/check_durable.py
+./scripts/run_jax.sh python scripts/check_durable.py --replay 12
+```
+
+再生は、履歴を本番と同じ1,024組ずつ計算する。64組ずつに変えると、行動は同じでも重みの最後の桁が変わり、SHA-256は一致しない。JAXの版やGPUが違う場合も、終状態のSHA-256は変わりうる。
+
+**図とリプレイ。** 保存記録だけを読む。方策は動かさない。例を選ぶ規則は `replay_durable.py` の冒頭にある。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/durable-change
+./scripts/run_jax.sh python scripts/plot_durable.py $R /tmp/comparison.png
+./scripts/run_jax.sh python scripts/replay_durable.py $R/core/confirm /tmp/win.gif --example win
+./scripts/run_jax.sh python scripts/replay_durable.py $R/core/confirm /tmp/loss.gif --example loss
+```
+
+**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はS・I・E・L、枝の順は通す・止める。
+
+- `core/confirm/units.npz`　出発状態（weights〜gate）、lean は期の始めに豊富+1・乏しい−1、record は過去64期の符号の合計［組, 世界, 室］、choice は15の選び方の答え［組, 世界, 選び方］（順番は `models/durable.py` の `RULES`）、food は128未来の合計［組, 枝, 世界, 1・2・4・8・16・32・64室］、need は二乗不足の累計の平均。
+- `core/confirm/futures.npz`　全ての組と未来の、止めた枝の総量 off、二枝の差 gain、生きた室数 lived。
+- `core/confirm/digest.txt`　64組ごとの行動・環境・終状態のSHA-256。行動列そのものは、先頭64組×未来8本だけを `checked.npz` に残した。
+- `fade/confirm/units.npz`　food は［状態, 型, 世界P・Q, 枝］、gain は室ごとの累計の差。型の順は `summary.json` の `rates`。
+- `tally/confirm/units.npz`　notes は期ごとの札の増減［組, 世界, 期］、pick_ は選び方ごとの答え、num_ はその元の数。
+
+<a id="foresight-depth"></a>
+## 実験19B・19C　更新の持ち主と、効き目の寿命
+
+[計画](experiments/phase1-foresight-depth.md) · [実行の記録](experiments/phase1-foresight-depth-execution.md) · [確認の実行前記録](results/foresight-depth/confirm/prediction.md) · [結果](RESULTS.md#foresight-depth)
+
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python scripts/exp19depth.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_foresight_depth.py'
+```
+
+テストには、保存した組と状態から B1〜B4・C1・C2・C4・C5 を計算し直し、公開した判定と比べる検査が入っている。C3は集計値だけを保存した。
+
+**事後の追試（同じ餌場で育った二体）。** 一度だけの規則なので、台帳に記録があれば開始を拒む。`--dry-run` は計画外の種で64組を動かし、配線だけを確かめる。
+
+```bash
+./scripts/run_jax.sh python scripts/exp19depth_shared.py --dry-run
+```
+
+**Astraの検算と、回収した検証コード。** 前者は保存記録の再集計と、事後の追試の再計算（GPU、約1分）。後者は独立検証者（Claude）が書いた実装で、JAXも研究室のコードも使わない。種はコードの中にある。
+
+```bash
+for k in records shared; do ./scripts/run_jax.sh python - < docs/results/foresight-depth/astra-check/$k.py; done
+cd docs/results/foresight-depth/recovered
+PY=../../../../envs/jax/.venv/bin/python
+$PY natural.py; $PY habit.py; $PY habit.py ages
+```
+
+**実験19の厳密な値。** 判断に関わる52,488通りの履歴を全て数え上げる。GPUも乱数も使わない。数秒。
+
+```bash
+./scripts/run_jax.sh python scripts/exact_foresight.py --dry-run
+./scripts/run_jax.sh python scripts/exact_foresight.py
+```
+
+**図とリプレイ。** 保存記録だけを読む。方策は動かさない。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/foresight-depth/confirm
+./scripts/run_jax.sh python scripts/plot_foresight_depth.py "$R" /tmp/comparison.png
+./scripts/run_jax.sh python scripts/replay_foresight_depth.py "$R" /tmp/first.gif --example first
+./scripts/run_jax.sh python scripts/replay_foresight_depth.py "$R" /tmp/exception.gif --example exception
+```
+
+**記録の読み方。** `owner.npz` は19Bの主条件（餌の差0.875・512室）。形は［組, 二体, …］。cue は豊富・乏しい・中間の入口、off は点なしの更新後の重み、d は点が作る更新、share は「行くはずだった確率」の痕跡、point は点、stale は32室前の確率、at は判断した室。ほかの11条件は `summary.json` の集計だけを残した。`lasting.npz` は［状態, 室］で、flat・deaf・hold・swap の順に均等、基準値に知らせない、続く、入れ替わる世界。weights は通す−止めるの重みの差、rich は豊富な餌の確率差、need は二乗不足の減り。値は64通りの未来の平均。事後の追試は `shared/summary.json` の集計だけを保存した。
+
+<a id="foresight"></a>
+## 実験19　一度だけ点を使う判断
+
+[計画](experiments/phase1-foresight.md) · [実行仕様](experiments/phase1-foresight-execution.md) · [確認の実行前記録](results/foresight/confirm/prediction.md) · [結果](RESULTS.md#foresight) · [リプレイ](#foresight-replay)
+
+確認は一度だけの規則なので、`--stage confirm` は台帳か公開記録に確認があれば開始を拒む。リモート先端が実行版と一致することも要求するため、後の版からは動かない。検算には保存記録を使う。
+
+### 種から作り直して全行を照合する
+
+JAX、研究室の集計関数、参照照合のどれも使わない。種から1組ずつ素のPythonで計算し、行動・提案・得点・利益・予測誤差・自然経路を保存記録と比べる。不一致なら例外で止まる。4プロセスで数秒。
+
+```bash
+./scripts/run_jax.sh python scripts/audit_foresight.py docs/results/foresight/confirm --dry-run
+for stage in dev confirm; do
+  ./scripts/run_jax.sh python scripts/audit_foresight.py "docs/results/foresight/$stage"
+done
+```
+
+### 元の実装で同じ値になるか
+
+保存ファイルや台帳に書き込まず、元のJAX実装の出力を保存記録と比べる。下は開発256組。`stage` を confirm にすると確認の種を再計算する。同じ種の再計算は新しい標本ではない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_foresight.py'
+./scripts/run_jax.sh python scripts/exp19_foresight.py --dry-run
+./scripts/run_jax.sh python - <<'PY'
+import sys
+sys.path.insert(0,'scripts')
+import jax, numpy as np
+jax.config.update('jax_default_matmul_precision','highest')
+import exp19_foresight as e
+from fluctlight.foresight_reference import check
+stage='dev'
+root=e.ARCHIVE/stage
+z=e.sample(stage)
+with np.load(root/'inputs.npz') as f:
+    for k in f.files: np.testing.assert_array_equal(f[k],z[k])
+r=e.simulate(z)
+e.inspect(z,r)
+print(check(z,r)['max_error'])
+for name in ('given','free'):
+    now=e.flat(r[name]['fork'])
+    with np.load(root/f'fork_{name}.npz') as f:
+        for k in f.files: np.testing.assert_array_equal(f[k],now[k],err_msg=k)
+print(stage,'全配列が一致')
+PY
+```
+
+**記録の読み方。** `inputs.npz` は入力。place は U・A・B の物理的な入口、cue はAが豊富な世界の印（符号を反転するともう一方）、lot はUの餌の抽選、coin は同点の抽選。`paths.npz` は指定経路 given と自然経路 free の12室。`fork_*.npz` は分岐で、own は本人に渡した値、view は見積もり、choice は［組, 世界, 方式］の提案（1が通す、方式の順は summary.json の arms）、real は［組, 通す・止める］の結果。real/room はさらに［世界］を持つ。自然経路の分岐は `paths.npz` の free/ready が真の組だけが有効。`paired.csv` の delta はAが豊富な世界でのON−OFF、`_plus` はAが豊富な世界、`_minus` はBが豊富な世界の提案。
+
+<a id="foresight-replay"></a>
+### 図とGIFの再生
+
+保存記録だけを読む。例は summary.json の examples（先頭、得点が正・負・0の最初の組を重複なし）。負の組はない。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+root=docs/results/foresight/confirm
+./scripts/run_jax.sh python scripts/plot_foresight.py "$root" "$out/effects.png"
+for i in 0 5; do
+  ./scripts/run_jax.sh python scripts/replay_foresight.py "$root" "$out/foresight-$i.gif" --index "$i"
+  cmp "$out/foresight-$i.gif" "docs/figures/foresight-$i.gif"
+done
+cmp "$out/effects.png" "$root/effects.png"
+```
+
+<a id="scoring"></a>
+## 実験18　最初の訓練をどの見本で採点するか
+
+[計画](experiments/phase1-scoring.md) · [開発設定](results/scoring/pilot/prediction.md) · [確認設定](results/scoring/confirm/prediction.md) · [結果](RESULTS.md#scoring) · [リプレイ](#scoring-replay)
+
+WSL2ホーム配下。開発を再現するなら `e36d7fe` で下のstageをpilotに変える。確認は開発の全記録を含む `a2d3e50` を使う。確認数を決めるときは、開発の訪問数から4差と設計値を作り直し、記録との一致を要求する。実行すると台帳に追記される。保存値の検算だけなら次のブロックを飛ばす。
 
 ```bash
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
-./scripts/run_jax.sh python scripts/exp13_season.py --dry-run
-# b82c0fa
-./scripts/run_jax.sh python scripts/exp13_season.py --stage pilot
-# 2efff5e
-./scripts/run_jax.sh python scripts/exp13_season.py --stage confirm
+stage=confirm
+git status -sb
+git log -1 --oneline
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_scoring*.py'
+./scripts/run_jax.sh python scripts/exp18_scoring.py --dry-run
+./scripts/run_jax.sh python scripts/exp18_scoring.py --stage "$stage"
 ```
 
-### 保存履歴からの検算
+### 保存された入出力と主比較の検算
 
-`inputs.npz` はseed・labels・noise。各 traces ファイルのA/Bは開始時の栄養側。形は組×96手、重みだけ末尾に10係数。CSVの *_first_reverse は初回逆転の手数、該当なしは0。以下は再実験を伴わない。主区間の計算は [nutrient_stats.py](../src/fluctlight/nutrient_stats.py) の compare に seed=130918 と実験13の列名を渡す。
+以下は確認記録を収録した版で実行する。Pはsave、Qはold、Rはtrain。各室の行動を2で整数除算すると物理的な入口、余りが左右になる。組ごとにrolesで入口をK・U・Nへ戻す。paired.csvのCは現在の見本での進捗、scoreは採点値、adjustmentはその差。いずれも後半のKだけの合計で、係数を掛ける前の値。first_trainingの0は後半のKで訓練しなかった組。PとQが同じ行動をする期間を、Pの訓練の有無にかかわらず照合する。以下の回数式は今回の全入口訪問済みの標本で使える。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import json
+import numpy as np
+eq=np.testing.assert_array_equal
+for stage in ('pilot','confirm'):
+    p=Path('docs/results/scoring')/stage
+    s=json.loads((p/'summary.json').read_text())
+    t=np.genfromtxt(p/'paired.csv',delimiter=',',names=True)
+    n=len(t)
+    with np.load(p/'inputs.npz') as z:
+        roles=z['roles']
+        eq(z['seed'],t['seed'])
+        eq(z['seed'],np.arange(n)+s['seed_base'])
+    with np.load(p/'decisions.npz') as rec:
+        acts=dict(rec)
+    rates={}
+    for name,u in acts.items():
+        assert u.shape==(n,256) and u.max()<6
+        eq(u[:,:128],acts['rule_save_on'][:,:128])
+        if name.endswith('_off'):eq(u,acts['rule_save_off'])
+        if name.startswith('same_') and name.endswith('_on'):eq(u,acts['same_save_on'])
+        dest=roles[np.arange(n)[:,None],u//2]
+        for c,role in enumerate("KU"):
+            count=(dest==c).reshape(n,4,64).sum(2)
+            for j in range(4):eq(count[:,j],t[f'{name}_{role}{j}'])
+            eq(count.sum(0),s['cells'][name]['blocks'][role])
+        k=dest==0
+        m=k[:,128:].sum(1)
+        rates[name]=100*m/128
+        before=k[:,:128].any(1)
+        train=('_train_' in name)&before
+        q=(m+train)//2
+        if '_save_' in name:
+            mask=k[:,128:].cumsum(1)-k[:,128:]<2
+            eq(u[:,128:][mask],acts[name.replace('_save_', '_old_')][:,128:][mask])
+        if name.startswith('rule'):
+            np.testing.assert_allclose((9/16)**q,t[name+'_loss'],atol=1e-7,rtol=1e-6)
+            assert all((dest[:,:128]==c).any(1).all() for c in range(3))
+            old=(q>0)&before&('_save_' not in name)
+            expected=(1-(9/16)**q)/3-old/6
+            np.testing.assert_allclose(t[name+'_score'],expected,atol=1e-7,rtol=0)
+        else: eq(t[name+'_score'],0)
+    P,Q,R=[rates['rule_'+mode+'_on'] for mode in ('save','old','train')]
+    X=np.column_stack((P-Q,Q-R,P-2*Q+R,P-R))
+    rng=np.random.default_rng(180001)
+    samples=np.vstack([X[rng.integers(0,n,(100,n))].mean(axis=1) for _ in range(200)])
+    ci=np.quantile(samples,[.00625,.99375],axis=0)
+    for j,key in enumerate("ABDG"):
+        v=s['primary'][key]
+        eq(t[key],X[:,j])
+        eq(ci[:,j],v['ci'])
+        eq(v['mean'],X[:,j].mean())
+        eq([v['positive'],v['tied'],v['negative']],[(X[:,j]*r>0).sum() if r else (X[:,j]==0).sum() for r in [1,0,-1]])
+        half=2.498*X[:,j].std(ddof=1)/np.sqrt(n)
+        np.testing.assert_allclose(v['normal'],v['mean']+np.array([-half,half]),atol=1e-12)
+    print(stage,n,X.mean(0),ci,flush=True)
+PY
+```
+
+<details>
+<summary>事後検算　PとQで初回の採点が分かれた直後の1室と、後半32室ごとの訪問率</summary>
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+root=Path("docs/results/scoring/confirm")
+t=np.genfromtxt(root/"paired.csv",names=True,delimiter=",")
+with np.load(root/"inputs.npz") as f:
+    roles=f["roles"]
+names=["rule_"+s+"_on" for s in ["save","old","train"]]
+with np.load(root/"decisions.npz") as f:
+    p,q,r=[f[key] for key in names]
+n=len(t)
+i=np.arange(n)
+a,b,c=[roles[i[:,None],x//2] for x in (p,q,r)]
+event=t["rule_save_on_first_training"].astype(int)
+np.testing.assert_array_equal(event,t['rule_old_on_first_training'])
+assert (event>=130).all()
+print('events',event.min(),event.max(),event.mean())
+j=np.arange(256)
+assert np.all((p==q)|(j>=event[:,None]))
+for key,x,y in [('P-Q',a,b),('Q-R',b,c),('P-R',a,c)]:
+    print(key,'gate equal',int((x==y).all(1).sum()))
+    print('blocks',[( (x[:,start:start+32]==0).mean()-(y[:,start:start+32]==0).mean() )*100 for start in range(128,256,32)])
+    if key=='P-Q':
+        for gap in [0,1,2,4,8,16]:
+            ii=i[event+gap<256]
+            response=100*((x[ii,event[ii]+gap]==0).astype(float)-(y[ii,event[ii]+gap]==0))
+            print(gap,len(ii),response.mean(),response.std(ddof=1),int((response>0).sum()),int((response==0).sum()),int((response<0).sum()))
+print('P > Q in score', (t['rule_save_on_score']>t['rule_old_on_score']).sum())
+PY
+```
+
+</details>
+
+<a id="scoring-replay"></a>
+### GIFの再生と検査
+
+[確認記録](results/scoring/confirm)のinputs.npz、decisions.npz、examples.npz、paired.csv、summary.jsonを使用。先頭と、主比較Dの正・負の最初を重複なしで取り出す。左からP、Q、R。マスは1室の行き先、線はその室で選ぶ前のK確率。4室おきの描画に各条件で最初に点が変わる室を加える。累積点は行動更新に渡す採点値の係数適用前の合計。ファイルの一致には同じフォントと描画環境が必要。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+root=docs/results/scoring/confirm
+./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/dry.gif" --index 0 --dry-run
+for i in $(python3 -c "import json;print(*json.load(open('$root/summary.json'))['examples'])"); do
+  ./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/scoring-$i.gif" --index "$i"
+done
+for f in "$out"/scoring-*.gif; do cmp "$f" "docs/figures/$(basename "$f")"; done
+```
+
+<a id="adaptation"></a>
+## 実験17A・17B　餌の逆転と進捗の採点順
+
+[事前計画](experiments/phase1-adaptation.md) · [結果](RESULTS.md#adaptation) · [Aの確認設定](results/adaptation/a/confirm/prediction.md) · [Bの確認設定](results/adaptation/b/confirm/prediction.md) · [リプレイ](#adaptation-replay)
+
+WSL2のホーム配下の未変更のcheckoutで、開発は `507b703`、確認は開発記録とテストを含む `e46dfdb` を使う。開発の再現時だけ下の `stage=confirm` を `stage=pilot` に変える。確認は保存した開発CSVと設計値の一致を要求する。各実行で台帳へ行を追加する。保存値の検算だけなら次の実行は不要。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+stage=confirm
+./scripts/run_jax.sh python -m unittest discover -s tests
+for s in a b; do
+  ./scripts/run_jax.sh python scripts/exp17_adaptation.py "$s" --dry-run
+done
+logs=$(mktemp -d)
+for s in a b; do
+  MPLCONFIGDIR="$logs/mpl-$s" ./scripts/run_jax.sh python scripts/exp17_adaptation.py "$s" --stage "$stage" >"$logs/$s.log" 2>&1 &
+  if [ "$s" = a ]; then a=$!; else b=$!; fi
+done
+ra=0
+rb=0
+wait "$a" || ra=$?
+wait "$b" || rb=$?
+tail "$logs/a.log" "$logs/b.log"
+test "$ra" = 0 && test "$rb" = 0
+```
+
+### 保存値から主比較と区間を独立に作り直す
+
+以下は保存記録のある版で実行する。行動記号は入口番号の2倍に左右の番号を加えた値。入口と役割の対応は組ごとに異なる。4区間の添字は0〜3。Aの身体再計算では溢れと貯蔵からの補給がなかったことを確認する。Bの予測誤差の式は前半に全入口を訪問済みで、後半にKを訪れた今回の記録に限る。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np, json
+eq=np.testing.assert_array_equal
+for s in 'ab':
+ for stage in ('pilot','confirm'):
+  p=Path(f'docs/results/adaptation/{s}/{stage}')
+  j=json.loads((p/'summary.json').read_text())
+  t=np.genfromtxt(p/'paired.csv',names=True,delimiter=',')
+  z=dict(np.load(p/'inputs.npz')); a=dict(np.load(p/'decisions.npz'))
+  n=len(t); i=np.arange(n)
+  eq(t['seed'],z['seed']); eq(z['seed'],i+j['seed_base']); eq(i,t['index'])
+  print(s,stage,n,j['examples'],flush=True)
+  assert j["status"]=="ok" and j["n"]==n
+  for name,acts in a.items():
+   assert acts.shape==(n,256) and acts.max()<6
+   dest=z['roles'][i[:,None],acts//2]
+   for code,r in enumerate('KUN'):
+    counts=(dest==code).reshape(n,4,64).sum(2)
+    eq(counts.sum(0),j['cells'][name]['blocks'][r])
+    if r!='N':
+     for b in range(4):eq(counts[:,b],t[f'{name}_{r}{b}'])
+   if s=='a':
+    eq(acts[:,:128],a['late' if name in ['late','flat'] else 'flip'][:,:128])
+    sign=np.r_[np.full(128,0 if name in ['late','flat'] else -1),np.full(128,0 if name=='flat' else -1 if name in ['hold','stay'] else 1)]
+    delta=np.array([1,-1,0])[dest]*sign*3/128
+    body=6+delta.cumsum(1)
+    assert body.min()>1.5625 and body.max()<9.4375
+    eq(288+delta.sum(1),t[name+'_intake']);eq(body[:,-1],t[name+'_end_body']);eq(t[name+'_reserve'],2)
+   else:
+    eq(acts[:,:128],a['rule_save_on'][:,:128])
+    if name.endswith('off'):eq(acts,a['rule_save_off'])
+    if name.startswith('same'):eq(acts,a['same_save_'+name.split('_')[-1]])
+    assert all((dest[:,:128]==code).any(1).all() for code in range(3))
+    m=(dest[:,128:]==0).sum(1)
+    assert m.min()>=1
+    if name.startswith('rule'):
+     train='train' in name
+     expected=.75**(2*((m+int(train))//2))
+     np.testing.assert_allclose(t[name+'_loss'],expected,atol=1e-7,rtol=1e-6)
+     c=((.5 if train else 1)-t[name+'_loss'])/3
+     print(name,'minK',m.min(),'max_C_error',np.max(abs(t[name+'_C']-c)))
+     np.testing.assert_allclose(t[name+'_C'],c,atol=1e-7,rtol=0)
+  def k(tag):return (t[tag+'_K2']+t[tag+'_K3'])*100/128
+  def gap(tag,b):return (t[tag+'_U'+str(b)]-t[tag+'_K'+str(b)])*100/64
+  if s=='a':
+   eq(a['stop'],a['hold'])
+   x=np.array([gap('flip',1)-gap('flat',1),k('flip')-k('stop'),-gap('flip',3)]).T
+   print('paired response', (t['adaptation']-t['neutral']).mean(),(t['adaptation']-t['neutral']).std(ddof=1))
+   for name in ('flip','stop','stay'):
+    eq(t[name+'_reversed'],(gap(name,1)>0)&(gap(name,3)<0))
+  else:
+   save=k('rule_save_on')-k('rule_save_off');train=k('rule_train_on')-k('rule_train_off')
+   x=np.array([save,train,save-train]).T
+  rng=np.random.default_rng(170001 if s=='a' else 170002)
+  means=np.vstack([x[rng.integers(0,n,(200,n))].mean(axis=1) for _ in range(100)])
+  ci=np.quantile(means,[1/120,119/120],axis=0)
+  for col,(name,v) in enumerate(j['primary'].items()):
+   eq(t[name],x[:,col]);eq(ci[:,col],v['ci']);eq(x[:,col].mean(),v['mean']);eq((x[:,col]>0).sum(),v['positive'])
+  print('verified', x.mean(0),ci,flush=True)
+PY
+```
+
+<details>
+<summary>事後検算　17Aの行動から選択前の確率を復元する</summary>
+
+入口重みの計算だけを倍精度で再生する。左右で栄養差はなく、進捗は使わない。保存した行動を入力し、選択乱数で再現した入口と毎室照合。全6,656組の入口が一致し、保存した後半K平均確率との最大差は1.59×10⁻⁶未満。末尾の区間は事後に分割した記述用の正規近似で、多重性の補正はない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+root=Path("docs/results/adaptation/a/confirm")
+t=np.genfromtxt(root/"paired.csv",delimiter=",",names=True)
+with np.load(root/"inputs.npz") as z:
+    roles, noise = z["roles"], z["noise"][:,:,:3]
+n=len(t)
+rows=np.arange(n)
+with np.load(root/"decisions.npz") as a:
+    gate=a["flip"]//2
+w=np.zeros((n,3))
+e=w.copy()
+b=np.zeros((n,1))
+body=np.full((n,1),6.)
+def drive(x):
+    return (1-x/10)**2
+probs=[]
+for r in range(256):
+    g=gate[:,r]
+    p=np.exp(w)
+    p/=p.sum(1,keepdims=True)
+    np.testing.assert_array_equal(g,(w+noise[:,r]).argmax(1))
+    probs.append(np.take_along_axis(p,roles.argsort(1),axis=1))
+    e=.8*e+np.eye(3)[g]-p
+    mid=body-.5625
+    m=drive(body)-drive(mid)-b
+    w+=1.5*m*e
+    b+=.1*m
+    e*=.8
+    delta=np.array([1,-1,0])[roles[rows,g,None]]*(3/128 if r>=128 else -3/128)
+    body=body+delta
+    m=drive(mid)-drive(body)-b
+    w+=1.5*m*e
+    b+=.1*m
+p=np.stack(probs,axis=1)
+np.testing.assert_array_equal(body[:,0],t["flip_end_body"])
+print("max probability discrepancy",abs(p[:,128:,0].mean(1)-t["flip_probability"]).max())
+np.testing.assert_allclose(p[:,128:,0].mean(1),t["flip_probability"],rtol=0,atol=5e-5)
+gap=100*(p[:,:,0]-p[:,:,1])
+for start,end in [(1,64),(65,128),(129,192),(193,256),(193,224),(225,256),(256,256)]:
+    d=gap[:,start-1:end].mean(1)
+    print(start,end,d.mean(),d.std(ddof=1),(d>0).sum(),(d==0).sum(),(d<0).sum(),d.mean()+np.array([-1,1])*1.96*d.std(ddof=1)/np.sqrt(n))
+PY
+```
+
+</details>
+
+<details>
+<summary>事後検算　17Bで実験16と同じ順番を選び直す</summary>
+
+前半が完全に共通なので、前半の訪問回数に応じて交互の順番をそのまま続けた方の複製を各組で一つ取れる。後半の訪問状況は選別に使わない。偶奇群どうしの比較は行わない。下の区間は記述用の正規近似95%。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+from pathlib import Path
+t=np.genfromtxt("docs/results/adaptation/b/confirm/paired.csv",delimiter=",",names=True)
+def rate(name):
+    return (t[name+"_K2"]+t[name+"_K3"])*100/128
+even=(t["rule_save_on_K0"]+t["rule_save_on_K1"])%2==0
+on=np.where(even,rate("rule_save_on"),rate("rule_train_on"))
+off=rate("rule_save_off")
+same=rate("same_save_on")
+def report(k,x):
+    print(k,len(x),x.mean(),x.std(ddof=1),*[int((x*r>0).sum()) for r in [1,-1]],int((x==0).sum()),np.round(x.mean()+np.array([-1,1])*1.96*x.std(ddof=1)/np.sqrt(len(x)),5))
+print('save-first',sum(even))
+for k,x in [('on',on),('off',off),('same',same),('on-off',on-off),('on-same',on-same),('same-off',same-off)]:report(k,x)
+q=np.genfromtxt("docs/results/new-rule/confirm/paired.csv",delimiter=",",names=True)
+for k,x in [('on',q['recent_rule_K']),('off',q['off_rule_K']),('same',q['recent_same_K']),('on-off',q['recent_rule_K']-q['off_rule_K']),('on-same',q['recent_rule_K']-q['recent_same_K']),('same-off',q['recent_same_K']-q['off_rule_K'])]:
+    report('16 '+k,x*100/128)
+PY
+```
+
+</details>
+
+<a id="adaptation-replay"></a>
+### 保存履歴のGIF
+
+[17A](results/adaptation/a/confirm)の[組0](figures/adaptation-a-0.gif)と[組1](figures/adaptation-a-1.gif)は先頭と主差2の正・負の最初を重複なしで表示。左からflip、stop、stay。[17B](results/adaptation/b/confirm)の[組0](figures/adaptation-b-0.gif)、[組1](figures/adaptation-b-1.gif)、[組3](figures/adaptation-b-3.gif)は先頭と主差3の正・負の最初。新規則の保存先行、訓練先行の順にそれぞれ進捗あり・なしを並べた。各4室で1フレーム。後半のK累積点は進捗係数を掛ける前の値。元データは各確認先の `inputs.npz`、`decisions.npz`、`examples.npz`、`paired.csv`、`summary.json`。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+for s in a b; do
+  root=docs/results/adaptation/$s/confirm
+  ./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/dry.gif" --index 0 --dry-run
+  if [ "$s" = a ]; then ids="0 1"; else ids="0 1 3"; fi
+  for i in $ids; do
+    name=adaptation-$s-$i.gif
+    ./scripts/run_jax.sh python scripts/replay_adaptation.py "$root" "$out/$name" --index "$i"
+    cmp "$out/$name" "docs/figures/$name"
+  done
+done
+```
+
+<a id="new-rule"></a>
+## 実験16　同じ場所に規則が現れたら
+
+[計画](experiments/phase1-new-rule.md) · [結果](RESULTS.md#new-rule) · [開発設定](results/new-rule/pilot/prediction.md) · [確認設定](results/new-rule/confirm/prediction.md)
+
+WSL2のホーム配下のJAX環境で実行する。開発を再現する場合は `c99ebd3`、確認は開発記録を含む `6708e8f` の未変更のcheckoutで該当の段階だけ実行する。各実行で新しい台帳行を追加する。保存値だけの検算なら以下の再実行は不要。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp16_new_rule.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests
+# 開発版だけ
+./scripts/run_jax.sh python scripts/exp16_new_rule.py --stage pilot
+# 確認版だけ
+./scripts/run_jax.sh python scripts/exp16_new_rule.py --stage confirm
+```
+
+### 保存した意思決定から訪問数と予測器を復元する
+
+以下は `a848e5f` 以降。各組の15経路を保存した [decisions.npz](results/new-rule/confirm/decisions.npz) の値は「入口番号×2＋左右の選択」で、いずれも0始まり。[inputs.npz](results/new-rule/confirm/inputs.npz) のrolesで入口をK・U・N（0・1・2）に対応させる。行動を再抽選せず、保存行動と世界から予測係数と評価例を再構成して前半Uと後半Kの外部誤差、Kの進捗合計、後半K・Uの選択数を照合する。実行時の[各室の検査](../src/fluctlight/rule_reference.py)と相補的に使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+from fluctlight.rule_archive import check_decisions
+for stage in ('pilot','confirm'):
+    root = Path("docs/results/new-rule") / stage
+    rows = np.genfromtxt(root/"paired.csv", names=True, delimiter=",")
+    with np.load(root/"inputs.npz") as z, np.load(root/"decisions.npz") as a:
+        print(stage, check_decisions(dict(z), dict(a), rows))
+PY
+```
+
+### 主比較と事後の直接比較
+
+paired.csvの各行を単位に、2本の主要な差の差を同時に再抽出する。後者の新規則の世界で進捗ありとなしを直接比べた95%区間は事後検算である。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+p=Path("docs/results/new-rule/confirm")
+s=json.loads((p/"summary.json").read_text())
+t=np.genfromtxt(p/"paired.csv",names=True,delimiter=",")
+n=len(t)
+x=100*np.column_stack([t["recent_rule_K"]-t["recent_"+w+"_K"]
+                       -t["off_rule_K"]+t["off_"+w+"_K"] for w in ("same","noise")])/128
+rng=np.random.default_rng(160001)
+b=np.concatenate([x[rng.integers(0,n,(200,n))].mean(1) for _ in range(100)])
+ci=np.quantile(b,[.0125,.9875],axis=0).T
+np.testing.assert_allclose(ci,[d["ci"] for d in s["primary"].values()],rtol=0,atol=1e-12)
+print("primary",x.mean(0),x.std(0,ddof=1),ci)
+d=100*(t["recent_rule_K"]-t["off_rule_K"])/128
+rng=np.random.default_rng(161601)
+b=np.concatenate([d[rng.integers(0,n,(100,n))].mean(1) for _ in range(200)])
+print("post hoc", d.mean(),d.std(ddof=1),np.quantile(b,[.025,.975]))
+PY
+```
+
+[訪問の偶奇から進捗の合計を求める式](THEORY.md#rule-parity)の事後検算。offも予測器を動かし、進捗は記録する。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+from pathlib import Path
+p=Path('docs/results/new-rule/confirm')
+t=np.genfromtxt(p/'paired.csv',names=True,delimiter=',')
+with np.load(p/'inputs.npz') as z, np.load(p/'decisions.npz') as a:
+    for mode in ['recent','first','sparse','off']:
+        key = mode+'_rule'
+        role = z['roles'][np.arange(len(t))[:,None],a[key][:,:128]//2]
+        assert all((role==j).any(1).all() for j in range(3))
+        visits=(role==0).sum(1)
+        loss=t[key+'_Kloss']
+        if mode in ('recent','off'):
+            theory=(1.-0.5*(visits%2)-loss)/3
+        else:
+            theory=-(1-np.sqrt(loss))**2/3
+        error=abs(theory-t[key+'_Kprogress'])
+        print(key,len(t),error.max())
+        assert error.max() < 5e-5
+PY
+```
+
+<a id="new-rule-replay"></a>
+### リプレイと追加の比較図
+
+[確認記録](results/new-rule/confirm)の全行動と、選出組の [examples.npz](results/new-rule/confirm/examples.npz) を使う。選び方は事前指定の先頭と主差1が正・負のそれぞれ最初の組。進捗なしの世界差は全組0。[組0](figures/new-rule-0.gif)は先頭かつ負の最初、[組1](figures/new-rule-1.gif)は正の最初。3列ともrecentで、左から変化なし、新規則、雑音。4室ごとに描画し、下段に全256室の選択を表示する。曲線は選択前のKの確率、予測誤差は各室後のKの外部期待二乗誤差。後半の比較対象を変えるため、129室目には行動が同じでも誤差が異なりうる。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+root=docs/results/new-rule/confirm
+./scripts/run_jax.sh python scripts/replay_new_rule.py "$root" "$out/dry.gif" --index 0 --dry-run
+for i in 0 1; do
+  ./scripts/run_jax.sh python scripts/replay_new_rule.py "$root" "$out/new-rule-$i.gif" --index "$i"
+  cmp "$out/new-rule-$i.gif" "docs/figures/new-rule-$i.gif"
+done
+```
+
+追加の比較図は `c220f11` 以降で描画できる。主比較図は各実行で作成される。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python - <<'PY'
+import json
+from pathlib import Path
+from fluctlight.rule_plot import plot_contrast
+s = json.loads(Path('docs/results/new-rule/confirm/summary.json').read_text())
+plot_contrast(s, '/tmp/new-rule-contrast.png')
+PY
+```
+
+<a id="dual"></a>
+## 実験15A・15B　空腹と予測の上達
+
+[計画](experiments/phase1-dual.md) · [結果と判定](RESULTS.md#dual) · [15A確認の設定](results/dual/a/confirm/prediction.md) · [15B探索の設定](results/dual/b/explore/prediction.md)
+
+WSL2のホーム配下の作業場所で、開発は `143f464`、本実行は開発記録を含む `f3dba1b` の未変更の状態から、該当する段階の行だけを使う。開発で各128組、本実行は各512組。GPU使用量を別々に測るため実行は一つずつ行う。各再実行では台帳に行が増える。保存済みデータだけを確認する場合は下の検算に進む。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp15_dual.py a --dry-run
+./scripts/run_jax.sh python scripts/exp15_dual.py b --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests
+# 開発版
+./scripts/run_jax.sh python scripts/exp15_dual.py a --stage pilot
+./scripts/run_jax.sh python scripts/exp15_dual.py b --stage pilot
+# 本実行版
+./scripts/run_jax.sh python scripts/exp15_dual.py a --stage confirm
+./scripts/run_jax.sh python scripts/exp15_dual.py b --stage explore
+```
+
+### 保存値から主比較を再計算する
+
+本実行後に記録を収録した版（`6ef0362` 以降）で実行する。[A](results/dual/a/confirm/paired.csv)・[B](results/dual/b/explore/paired.csv)とも独立単位はCSVの1行。両主差の区間は各97.5%。最後にBの危険ありの生存差も、事後の95%区間として別に計算する。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+for key in ('a/pilot', 'b/pilot', 'a/confirm', 'b/explore'):
+    p = Path('docs/results/dual') / key
+    s = json.loads((p/'summary.json').read_text())
+    t = np.genfromtxt(p/'paired.csv', delimiter=',', names=True)
+    n = len(t)
+    if key.startswith('a'):
+        x = 100*np.column_stack([
+            t['hunger_signal_high'] - t['hunger_signal_low']
+            - t['off_signal_high'] + t['off_signal_low'],
+            t['hunger_signal_alive'] - t['off_signal_alive']])
+    else:
+        x = 100*np.column_stack([
+            (t['progress_equal_U'] - t['progress_equal_'+ref]
+             - t['off_equal_U'] + t['off_equal_'+ref])/64 for ref in 'NK'])
+    rng = np.random.default_rng(s['bootstrap_seed'])
+    means = np.concatenate([x[rng.integers(0,n,(500,n))].mean(1)
+                            for _ in range(40)])
+    ci = np.quantile(means, [.0125,.9875], axis=0).T
+    np.testing.assert_array_equal(x, np.column_stack([t[k] for k in s['primary']]))
+    np.testing.assert_allclose(ci, [r['ci'] for r in s['primary'].values()],
+                               rtol=0, atol=1e-12)
+    print(key, x.mean(0), x.std(0,ddof=1), ci)
+    if key == 'b/explore':
+        for mode in ('progress','error'):
+            x = 100*(t[mode+'_risk_alive']-t['off_risk_alive'])
+            rng = np.random.default_rng(151515)
+            means = np.concatenate([x[rng.integers(0,n,(500,n))].mean(1)
+                                    for _ in range(40)])
+            print(mode, np.quantile(means,[.025,.975]))
+PY
+```
+
+### 習得時点の選び方を検査する
+
+等量世界でのU到達室番号は1始まり。まず到達室を前に含む事前指定の8室ずつ、次に同じ組で到達室を除いた7室ずつを集計する。後者と選択確率の集計は事後検算。出力は各条件の16室ごとの訪問数・平均選択確率と、訪問指標・選択確率それぞれについて対象組数、前後の合計、後−前の平均と標本SD（pt）、正・同・負の数。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+from pathlib import Path
+p=Path('docs/results/dual/b/explore')
+t=np.genfromtxt(p/'paired.csv',delimiter=',',names=True)
+z=np.load(p/'inputs.npz')
+i=np.arange(len(t))
+for mode in ('progress','off','fixed','error'):
+ d=np.load(p/f'traces_{mode}.npz')
+ u=z['roles'][i[:,None],d['equal_gate']]==1
+ prob=d['equal_probs'][i,:,np.argmax(z['roles']==1,axis=1)].astype(float)
+ print(mode,'counts',u.reshape(-1,4,16).sum((0,2)),'p',prob.reshape(-1,4,16).mean((0,2)))
+ h=t[mode+'_equal_mastered'].astype(int)
+ ok=(h>=8)&(h<=56)
+ assert np.all(u.cumsum(1)[i[ok],h[ok]-1]==6)
+ for v in (u,prob):
+  block=v[i[ok,None],h[ok,None]+np.arange(-8,8)]
+  for a,b in ((block[:,:8],block[:,8:]),(block[:,:7],block[:,8:15])):
+   diff=100*(b.mean(1)-a.mean(1))
+   print(len(diff), a.sum(), b.sum(), diff.mean(), diff.std(ddof=1),
+         (diff>0).sum(),(diff==0).sum(),(diff<0).sum())
+PY
+```
+
+<a id="dual-replay"></a>
+### 保存した各室の履歴からGIFを作る
+
+`69be49e` 以降に再生コード、`01696d0` 以降に比較用GIFがある。各条件の `traces_*.npz` と組ごとの `inputs.npz` を使う。1コマは1室の終了時点。残量は身体＋貯蔵。死亡後の空欄は未行動を表す。選択基準は事前計画で固定。組番号は0始まりで、先頭と、生死が割れた両方向の最初の組を選ぶ。
+
+- [15A・予告あり](results/dual/a/confirm)。身体入力あり、なしの順。[先頭0](figures/dual-a-0.gif)、[入力ありだけ生存177](figures/dual-a-177.gif)、[入力なしだけ生存278](figures/dual-a-278.gif)。
+- [15B・危険あり](results/dual/b/explore)。進捗あり、なし、誤差報酬の順。[先頭0](figures/dual-b-0.gif)が最初の進捗ありだけ生存の組を兼ねる。[組21](figures/dual-b-21.gif)は最初の進捗あり死亡・なし生存。誤差報酬の生死は選出に使わない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+out=$(mktemp -d)
+for row in "a confirm 0 177 278" "b explore 0 21"; do
+  set -- $row
+  s=$1
+  root=docs/results/dual/$1/$2
+  shift 2
+  ./scripts/run_jax.sh python scripts/replay_dual.py "$root" "$out/dry.gif" --index 0 --dry-run
+  for i in "$@"; do
+    ./scripts/run_jax.sh python scripts/replay_dual.py "$root" "$out/dual-$s-$i.gif" --index "$i"
+    cmp "$out/dual-$s-$i.gif" "docs/figures/dual-$s-$i.gif"
+  done
+done
+```
+
+同じ環境では5本とも再生成したバイト列が一致した。フォント等が異なる環境では表示も照合する。
+
+<a id="paid-cue"></a>
+## 実験14　有料観察と記号の利用
+
+[計画](experiments/phase1-paid-cue.md) · [結果](RESULTS.md#paid-cue) · [開発設定](results/paid-cue/pilot/prediction.md) · [確認設定](results/paid-cue/confirm/prediction.md)
+
+WSL2ネイティブでJAX環境を使用。開発は `795b4d6`、確認は開発データ込みの `78b90db`。各版の清潔なcheckoutで該当する段階だけ実行する。再実行では新しい台帳行が追加される。最初の確認と合算しない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp14_paid_cue.py --dry-run
+./scripts/run_jax.sh python -m unittest discover -s tests -p test_paid_cue.py
+# 開発版
+./scripts/run_jax.sh python scripts/exp14_paid_cue.py --stage pilot
+# 確認版
+./scripts/run_jax.sh python scripts/exp14_paid_cue.py --stage confirm
+```
+
+### 保存した履歴だけで主比較を再計算
+
+[入力](results/paid-cue/confirm/inputs.npz)には栄養側target、対応符号code、記号signal・random、二択乱数noiseとseedがある。各tracesファイルは世界名＋項目名で組×室の順。lookは1が観察、0が直行、−1が未到達。sideは右1・左0・未選択−1。extraは実際の追加支出。重みは室の終了時点。以下は新規の実験を伴わない。
 
 ```bash
 ./scripts/run_jax.sh python - <<'PY'
 from pathlib import Path
 import numpy as np
-p = Path('docs/results/season/confirm')
-rows = np.genfromtxt(p/'paired.csv', delimiter=',', names=True)
-for world in ('flip', 'stable'):
-    y = {k: np.zeros(len(rows)) for k in ('full', 'hold', 'common')}
-    for x in 'AB':
-        with np.load(p/f'traces_{world}_{x}.npz') as z:
-            for key in y:
-                post = z[key+'_eaten'][:,14:].sum(axis=1)
-                np.testing.assert_array_equal(post, rows[f'{world}_{x}_{key}'])
-                y[key] += post / 2
-            d = z['full_weights'].astype(float) @ np.array([-1,0,0,0,-.4,-.2,1,0,.4,.2])
-            if x == 'B':
-                d = -d
-            old = d[:,13] < 0
-            crossed = old[:,None] & (d[:,14:] > 0) & z['full_alive'][:,14:]
-            before = z['full_consumed'][:,14:].cumsum(1) == 0
-            last = z['full_alive'].sum(1) - 1
-            print(world,x,old.sum(),crossed.any(1).sum(),(crossed & before).any(1).sum(),
-                  (old & (d[np.arange(len(rows)),last] > 0)).sum())
-    for key in ('hold','common'):
-        diff = y['full'] - y[key]
-        np.testing.assert_array_equal(diff, rows[world+'_minus_'+key])
-        print(world,key,diff.mean(),diff.std(ddof=1),(diff>0).sum(),(diff==0).sum(),(diff<0).sum())
+p = Path('docs/results/paid-cue/confirm')
+t = np.genfromtxt(p/'paired.csv', names=True, delimiter=',')
+with np.load(p/'inputs.npz') as f:
+    code = f['code']
+q = []
+with np.load(p/'traces_learn.npz') as f:
+    a,b = f['signal_look'],f['random_look']
+    for k in ('signal','random'):
+        w = f[k+'_weights'][:,3].astype(float)
+        q.append(np.mean([1/(1+np.exp(-y*(w[:,1]+y*code*w[:,2]))) for y in (-1,1)],axis=0))
+common = (a>=0)&(b>=0)
+delta = np.where(common,a-b,0).sum(1)
+x = np.column_stack([(q[0]-q[1])*100,delta*100/32])
+np.testing.assert_allclose(x,np.c_[t['use_pt'],t['look_pt']],rtol=0,atol=1e-12)
+rng = np.random.default_rng(140918)
+boot = np.concatenate([x[rng.integers(len(t),size=(500,len(t)))].mean(1) for _ in range(40)])
+print(x.mean(0),x.std(0,ddof=1),np.quantile(boot,[.0125,.9875],axis=0))
+print((x>0).sum(0),(x==0).sum(0),(x<0).sum(0))
+print(np.flatnonzero(delta>0)[0],np.flatnonzero(delta<0)[0])
 PY
 ```
 
-<a id="season-replay"></a>
-### 実験13のリプレイ
+<a id="paid-cue-replay"></a>
+### 実験14のリプレイ
 
-[初期盤](results/season/confirm/inputs.npz)と[反転Aの履歴](results/season/confirm/traces_flip_A.npz)を使用。左は全更新、右は停止。画面の累積は生涯全体、CSVの主比較は15手目以降。先頭の[組0](figures/season-0.gif)は最初の勝ちでもあり、[組14](figures/season-14.gif)は最初の負け。A開始方向だけの例。14手終了と15手終了で一時停止し、最初の行動分岐を表示する。
+[保存履歴](results/paid-cue/confirm/traces_learn.npz)の先頭[組0](figures/paid-cue-0.gif)、主比較の観察差が正になる最初の[組31](figures/paid-cue-31.gif)、負になる最初の[組137](figures/paid-cue-137.gif)を採用。各室の摂食前と後を表示する。観察が分かれると一時停止。栄養側は摂食後の解説用で、個体は見られない。表示の身体＋貯蔵は摂食前なら入室・観察費用を引いた値、摂食後なら室の終了値。棒の上限は70。フォントとPillowの版が違えば描画は変わりうる。
 
 ```bash
 export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
-d=docs/results/season/confirm
-./scripts/run_jax.sh python scripts/replay_season.py "$d" /tmp/season.gif --index 0 --dry-run
-for i in 0 14; do
-  ./scripts/run_jax.sh python scripts/replay_season.py "$d" "/tmp/season-$i.gif" --index "$i"
-  cmp "/tmp/season-$i.gif" "docs/figures/season-$i.gif"
+d=docs/results/paid-cue/confirm
+./scripts/run_jax.sh python scripts/replay_paid_cue.py "$d" /tmp/paid-cue.gif --index 0 --dry-run
+for i in 0 31 137; do
+  ./scripts/run_jax.sh python scripts/replay_paid_cue.py "$d" "/tmp/paid-cue-$i.gif" --index "$i"
+  cmp "/tmp/paid-cue-$i.gif" "docs/figures/paid-cue-$i.gif"
 done
 ```
 
@@ -449,6 +1189,72 @@ PY
 export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/gain/confirm /tmp/gain.gif --gain 4 --seed 20000008 --dry-run
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/gain/confirm /tmp/gain.gif --gain 4 --seed 20000008
+```
+
+<a id="season"></a>
+## 実験13　生涯中の反転
+
+[事前計画](experiments/phase1-season.md) · [結果](RESULTS.md#season) · [開発設定](results/season/pilot/prediction.md) · [確認設定](results/season/confirm/prediction.md)
+
+WSL2ネイティブの清潔なcheckoutで、開発版は `b82c0fa`、確認版は開発の記録を収録した `2efff5e` を使用。下の開発と確認は各版で個別に行う。確認は収録済みの開発CSVから規模を再計算する。既存の台帳は保持し、再現実行と最初の確認を合算しない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+./scripts/run_jax.sh python scripts/exp13_season.py --dry-run
+# b82c0fa
+./scripts/run_jax.sh python scripts/exp13_season.py --stage pilot
+# 2efff5e
+./scripts/run_jax.sh python scripts/exp13_season.py --stage confirm
+```
+
+### 保存履歴からの検算
+
+`inputs.npz` はseed・labels・noise。各 traces ファイルのA/Bは開始時の栄養側。形は組×96手、重みだけ末尾に10係数。CSVの *_first_reverse は初回逆転の手数、該当なしは0。以下は再実験を伴わない。主区間の計算は [nutrient_stats.py](../src/fluctlight/nutrient_stats.py) の compare に seed=130918 と実験13の列名を渡す。
+
+```bash
+./scripts/run_jax.sh python - <<'PY'
+from pathlib import Path
+import numpy as np
+p = Path('docs/results/season/confirm')
+rows = np.genfromtxt(p/'paired.csv', delimiter=',', names=True)
+for world in ('flip', 'stable'):
+    y = {k: np.zeros(len(rows)) for k in ('full', 'hold', 'common')}
+    for x in 'AB':
+        with np.load(p/f'traces_{world}_{x}.npz') as z:
+            for key in y:
+                post = z[key+'_eaten'][:,14:].sum(axis=1)
+                np.testing.assert_array_equal(post, rows[f'{world}_{x}_{key}'])
+                y[key] += post / 2
+            d = z['full_weights'].astype(float) @ np.array([-1,0,0,0,-.4,-.2,1,0,.4,.2])
+            if x == 'B':
+                d = -d
+            old = d[:,13] < 0
+            crossed = old[:,None] & (d[:,14:] > 0) & z['full_alive'][:,14:]
+            before = z['full_consumed'][:,14:].cumsum(1) == 0
+            last = z['full_alive'].sum(1) - 1
+            print(world,x,old.sum(),crossed.any(1).sum(),(crossed & before).any(1).sum(),
+                  (old & (d[np.arange(len(rows)),last] > 0)).sum())
+    for key in ('hold','common'):
+        diff = y['full'] - y[key]
+        np.testing.assert_array_equal(diff, rows[world+'_minus_'+key])
+        print(world,key,diff.mean(),diff.std(ddof=1),(diff>0).sum(),(diff==0).sum(),(diff<0).sum())
+PY
+```
+
+<a id="season-replay"></a>
+### 実験13のリプレイ
+
+[初期盤](results/season/confirm/inputs.npz)と[反転Aの履歴](results/season/confirm/traces_flip_A.npz)を使用。左は全更新、右は停止。画面の累積は生涯全体、CSVの主比較は15手目以降。先頭の[組0](figures/season-0.gif)は最初の勝ちでもあり、[組14](figures/season-14.gif)は最初の負け。A開始方向だけの例。14手終了と15手終了で一時停止し、最初の行動分岐を表示する。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+d=docs/results/season/confirm
+./scripts/run_jax.sh python scripts/replay_season.py "$d" /tmp/season.gif --index 0 --dry-run
+for i in 0 14; do
+  ./scripts/run_jax.sh python scripts/replay_season.py "$d" "/tmp/season-$i.gif" --index "$i"
+  cmp "/tmp/season-$i.gif" "docs/figures/season-$i.gif"
+done
 ```
 
 <a id="nutrient"></a>

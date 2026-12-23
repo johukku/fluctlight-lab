@@ -5,8 +5,8 @@ Measures (over multiple seeds; seed controls the initial-state noise):
 1. Strict mass-conserving advection via square-kernel Reintegration Tracking (Plantec et al., 2023)
    in strict IEEE FP32 (TF32 disabled), with zero external reward.
 2. Pattern maintenance (Steps 0-199), a 30% mass lesion at Step 200, and 300 steps of
-   re-stabilization (Steps 200-499). Whether the pre-lesion *shape* returns (repair) or a
-   different localized shape forms (re-stabilization) is judged by the morphological similarity.
+   follow-up (Steps 200-499, including the intervention frame). Track shape similarity
+   and its difference from an intact copy. Neither endpoint alone establishes recovery.
 3. Locomotion is reported as net COM displacement and straightness, not only per-step speed,
    so that jitter is not mistaken for movement.
 4. Individuality is reported as the number of connected active components and the mass
@@ -25,6 +25,7 @@ import csv
 import datetime as dt
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -46,6 +47,23 @@ if os.environ.get("XLA_PYTHON_CLIENT_PREALLOCATE") != "false":
         file=sys.stderr,
     )
     sys.exit(1)
+
+def configure_determinism(requested: bool) -> bool:
+    """Resolve the optional GPU setting before the first import of JAX."""
+    flags = os.environ.get("XLA_FLAGS", "")
+    name = "--xla_gpu_deterministic_ops"
+    values = [item.partition("=")[2].lower() if "=" in item else "true"
+              for item in shlex.split(flags) if item.split("=")[0] == name]
+    if len(values) > 1 or any(v not in {"true", "false", "0", "1"} for v in values):
+        raise ValueError(f"Ambiguous {name} in XLA_FLAGS")
+    if requested and values and values[0] not in {"true", "1"}:
+        raise ValueError("--deterministic conflicts with XLA_FLAGS")
+    if requested and not values:
+        os.environ["XLA_FLAGS"] = (flags + " " + name + "=true").strip()
+    return requested or bool(values and values[0] in {"true", "1"})
+
+
+DETERMINISTIC = configure_determinism(__name__ == "__main__" and "--deterministic" in sys.argv[1:])
 
 import jax
 import jax.numpy as jnp
@@ -563,6 +581,8 @@ def run_seed(
     Full state histories are kept in memory only when `keep_states` (needed for the GIF);
     otherwise only the snapshot steps are kept, to bound RAM.
     """
+    if maint_steps < 1 or recover_steps <= 10:
+        raise ValueError("Need a pre-lesion state and a post-lesion frame at offset 10")
     total_steps = maint_steps + recover_steps
     lesion_step = maint_steps
     snap_steps = [lesion_step - 1, lesion_step, lesion_step + 60, total_steps - 1]
@@ -578,12 +598,14 @@ def run_seed(
     std_states: list[np.ndarray] = []
     tot_f_hist: list[np.ndarray] = []
     tot_s_hist: list[np.ndarray] = []
+    intact_hist: list[np.ndarray] = []
     snaps_flow: dict[int, np.ndarray] = {}
     snaps_std: dict[int, np.ndarray] = {}
 
     t0 = time.perf_counter()
     for step in range(total_steps):
         if step == lesion_step:
+            a_intact = af
             af = apply_30pct_local_lesion(af, frac=0.30)
             al = apply_30pct_local_lesion(al, frac=0.30)
             m_flow_post0 = float(jnp.sum(af))
@@ -596,6 +618,16 @@ def run_seed(
         al_np = np.asarray(al.block_until_ready(), dtype=np.float32)
         assert np.all(np.isfinite(af_np)) and np.all(np.isfinite(al_np)), f"Non-finite at seed={seed} step={step}"
         tot_f_hist.append(np.sum(af_np, axis=0))
+        # The lesion replaces one update. The sham also skips that update.
+        if step < lesion_step:
+            intact_hist.append(tot_f_hist[-1])
+        else:
+            if step > lesion_step:
+                a_intact = step_flow(a_intact)
+            intact = np.asarray(a_intact.block_until_ready(), dtype=np.float32)
+            if not np.isfinite(intact).all():
+                raise FloatingPointError(f"Non-finite intact branch seed={seed} step={step}")
+            intact_hist.append(np.sum(intact, axis=0))
         tot_s_hist.append(np.sum(al_np, axis=0))
         if keep_states:
             flow_states.append(af_np)
@@ -643,6 +675,8 @@ def run_seed(
                 "step": step,
                 "phase": "maintenance" if step < lesion_step else "recovery",
                 "flow_mass": mf,
+                "flow_intact_mass": float(intact_hist[step].sum()),
+                "flow_intact_sim": morph_similarity_invar(intact_hist[step], ref_flow_ffts, ref_flow_norms),
                 "flow_mass_rel_err": abs(mf - ref_mf) / max(ref_mf, EPS),
                 "flow_entropy": spatial_entropy(tot_f),
                 "flow_speed": float(np.hypot(*d_f)),
@@ -691,7 +725,10 @@ def run_seed(
         "flow_sim_t_lesion": round(rows[lesion_step]["flow_morph_sim"], 4),
         "flow_sim_t_end": round(rows[-1]["flow_morph_sim"], 4),
         "flow_sim_peak_after10": round(max(sim_p2[10:]), 4),
-        # repaired = shape similarity at the end is higher than right after the lesion
+        "flow_sim_t_end_intact": round(rows[-1]["flow_intact_sim"], 4),
+        "flow_sim_end_lesion_minus_intact": round(
+            rows[-1]["flow_morph_sim"] - rows[-1]["flow_intact_sim"], 4),
+        # Historical endpoint rule. The paired difference measures lesion effects only.
         "flow_shape_repaired": bool(rows[-1]["flow_morph_sim"] > rows[lesion_step]["flow_morph_sim"]),
         "std_mass_ratio_t_pre": round(rows[lesion_step - 1]["std_mass"] / m0, 3),
         "std_ncomp_t_pre": rows[lesion_step - 1]["std_n_components"],
@@ -729,7 +766,8 @@ def parse_seeds(text: str) -> list[int]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Stage 0-2: Flow-Lenia (JAX) vs Standard Lenia")
+    parser = argparse.ArgumentParser(description="Stage 0-2: Flow-Lenia (JAX) vs Standard Lenia", allow_abbrev=False)
+    parser.add_argument("--deterministic", action="store_true", help="Request deterministic GPU operations before JAX starts.")
     parser.add_argument("--dry-run", action="store_true", help="Run minimal check with 0 bytes written to disk.")
     parser.add_argument("--grid-size", type=int, default=128)
     parser.add_argument("--maint-steps", type=int, default=200)
@@ -871,6 +909,9 @@ def main() -> int:
         "primary_seed": primary,
         "init_noise": args.init_noise,
         "grid_size": args.grid_size,
+        "jax_version": jax.__version__,
+        "gpu_deterministic_ops_requested": DETERMINISTIC,
+        "intact_updates_after_branch": args.recover_steps - 1,
         "maint_steps": args.maint_steps,
         "recover_steps": args.recover_steps,
         "dtype": "float32",
@@ -892,6 +933,8 @@ def main() -> int:
             "largest_frac_t_end": agg("flow_largest_frac_t_end"),
             "sim_t_lesion": agg("flow_sim_t_lesion"),
             "sim_t_end": agg("flow_sim_t_end"),
+            "sim_t_end_intact": agg("flow_sim_t_end_intact"),
+            "sim_end_lesion_minus_intact": agg("flow_sim_end_lesion_minus_intact"),
             "n_seeds_single_component_at_end": n_single,
             "n_seeds_shape_repaired": n_repaired,
         },
