@@ -28,7 +28,7 @@
 
 [実験18](#scoring)（[PR #22](https://github.com/johukku/fluctlight-lab/pull/22)）は実験17Bの採点順の差を分解した。確認版 `a2d3e50` の[再現手順](REPRODUCE.md#scoring)と[保存履歴の再生](REPRODUCE.md#scoring-replay)。
 
-[実験19](#foresight)は一度だけ点を使う判断の設計型診断。確認版 `1a0edc2` の[再現と検算](REPRODUCE.md#foresight)と[保存記録の再生](REPRODUCE.md#foresight-replay)。
+[実験19](#foresight)（[PR #23](https://github.com/johukku/fluctlight-lab/pull/23)）は一度だけ点を使う判断の設計型診断。確認版 `1a0edc2` の[再現と検算](REPRODUCE.md#foresight)と[保存記録の再生](REPRODUCE.md#foresight-replay)。
 
 ## 01　T字迷路で、なぜ古い選択を繰り返すのか
 
