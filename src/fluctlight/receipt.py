@@ -23,8 +23,8 @@ def need(ok, reason):
         raise RuntimeError("receipt: "+reason)
 
 
-def events(get=fetch, limit=20):
-    url, rows = f"{API}/activity?ref={REF}&per_page=100", []
+def events(get=fetch, limit=20, ref=REF):
+    url, rows = f"{API}/activity?ref={ref}&per_page=100", []
     for _ in range(limit):
         page, url, _ = get(url)
         rows += page
@@ -33,26 +33,26 @@ def events(get=fetch, limit=20):
     raise RuntimeError("receipt: too many activity pages")
 
 
-def received(rows, sha):
+def received(rows, sha, ref=REF):
     """The earliest push or branch creation that left the ref at this exact commit."""
-    hits = [r for r in rows if r["after"] == sha and r["ref"] == REF
+    hits = [r for r in rows if r["after"] == sha and r["ref"] == ref
             and r["activity_type"] in ("push", "branch_creation")]
     need(hits, f"no push event for {sha}")
     r = min(hits, key=lambda r: r["timestamp"])
     return {k: r[k] for k in ("id", "activity_type", "timestamp", "ref", "before", "after")}
 
 
-def verify(root, plan_path, plan_commit, plan_sha256, get=fetch, run=None):
+def verify(root, plan_path, plan_commit, plan_sha256, get=fetch, run=None, ref=REF):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
     git = run or git
     need(git("status", "--porcelain") == "", "working tree is not clean")
     head = git("rev-parse", "HEAD")
-    tip = git("ls-remote", "origin", REF).split()
+    tip = git("ls-remote", "origin", ref).split()
     need(tip and tip[0] == head, f"remote tip {tip[:1]} is not HEAD {head}")
     need(git("merge-base", plan_commit, head) == plan_commit, "plan commit is not an ancestor")
-    rows = events(get)
-    code, plan = received(rows, head), received(rows, plan_commit)
+    rows = events(get, ref=ref)
+    code, plan = received(rows, head, ref), received(rows, plan_commit, ref)
     tree, _, now = get(f"{API}/git/trees/{head}?recursive=1")
     need(not tree["truncated"], "GitHub returned a partial tree")
     remote = {e["path"]: e["sha"] for e in tree["tree"] if e["type"] == "blob"}
@@ -65,6 +65,6 @@ def verify(root, plan_path, plan_commit, plan_sha256, get=fetch, run=None):
     when = dt.datetime.fromisoformat(code["timestamp"].replace("Z", "+00:00"))
     clock = dt.datetime.now(dt.timezone.utc)
     need(when < now and when < clock, "receipt is not earlier than now")
-    return dict(repo=REPO, ref=REF, execution=code, plan=plan, plan_commit=plan_commit, plan_path=plan_path,
+    return dict(repo=REPO, ref=ref, execution=code, plan=plan, plan_commit=plan_commit, plan_path=plan_path,
                 plan_blob=remote[plan_path], plan_sha256=plan_sha256, files_compared=len(local),
                 checked_github_utc=now.isoformat(), checked_local_utc=clock.isoformat(timespec="seconds"))
