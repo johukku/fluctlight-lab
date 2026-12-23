@@ -36,17 +36,18 @@ def plot(root, path):
         a.set_title("二つの世界を選び分けた得点（平均）", pad=12)
         a.axvline(0, c=GRAY, lw=1)
         a.axvline(.2, c=INK, ls=":", lw=1.4)
-        a.text(.2, -.62, "基準 +0.20", ha="center", fontsize=9.5)
+        a.text(.24, -.68, "基準 +0.20", ha="left", fontsize=9.5)
         for y, (key, label, color) in enumerate(RULES):
             arm = j["arms"][key]
             m, h = arm["score"]["mean"], arm["half"]
             a.barh(y, m, height=.56, color=color, alpha=.9)
             a.plot([max(-1, m-h), min(1, m+h)], [y, y], color=INK, lw=2)
-            a.text(m+(.07 if m >= 0 else -.07), y, f"{m:+.3f}", va="center", ha="left" if m >= 0 else "right",
+            edge = min(1, m+h)+.05 if m >= 0 else max(-1, m-h)-.05
+            a.text(edge, y, f"{m:+.3f}" if m else "0", va="center", ha="left" if m >= 0 else "right",
                    color=INK, fontsize=10.5)
         a.set_yticks(range(len(RULES)), [r[1] for r in RULES])
         a.set_ylim(len(RULES)-.45, -.95)
-        a.set_xlim(-1.32, 1.32)
+        a.set_xlim(-1.4, 1.4)
         a.set_xticks([-1, -.5, 0, .5, 1])
         a.tick_params(axis="y", length=0)
         a.set_xlabel("細線は片側2.5%ずつのHoeffding区間", labelpad=8)
