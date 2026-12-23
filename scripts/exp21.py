@@ -20,7 +20,7 @@ from fluctlight import anomaly_reference as ref, anomaly_stats as st, anomaly_wo
 from fluctlight.models import anomaly as m, durable as d
 from fluctlight.nutrient_stats import require
 
-PLAN, NOTES = "docs/experiments/phase1-anomaly-execution.md", "docs/experiments/phase1-anomaly.md"
+PLAN, NOTES = "docs/experiments/phase1-anomaly.md", "docs/experiments/phase1-anomaly-execution.md"
 PLAN_COMMIT = "34b77da3d53a25b631792b299d5557a307f66959"
 REF = "refs/heads/claude/phase1-anomaly"
 ARCHIVE = ROOT/"docs/results/anomaly"
@@ -575,8 +575,9 @@ def main():
         require(dev["status"] == "ok" and dev["proceed"], "development does not allow the confirmation")
         require(name == "own" or n >= dev["size"]["units"], "fewer units than the planned formula asks")
         report["development"] = dict(exp_id=dev["exp_id"], git_commit=dev["git_commit"])
-        blob = hashlib.sha256(git("show", f"{PLAN_COMMIT}:{PLAN}").encode()).hexdigest()
-        proof = receipt.verify(ROOT, NOTES, PLAN_COMMIT, blob, ref=REF)
+        blob = hashlib.sha256((ROOT/PLAN).read_bytes()).hexdigest()
+        proof = receipt.verify(ROOT, PLAN, PLAN_COMMIT, blob, ref=REF)
+        proof["notes"] = {k: git("rev-parse", f"{v}:{NOTES}") for k, v in dict(at_plan_commit=PLAN_COMMIT, at_execution="HEAD").items()}
     now = dt.datetime.now().astimezone()
     eid = now.strftime(f"exp21{name}_{stage}_%Y%m%d_%H%M%S")
     sha = git("rev-parse", "HEAD")
