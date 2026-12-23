@@ -1,0 +1,790 @@
+{
+  "study": "19",
+  "stage": "smoke",
+  "dtype": "float32",
+  "tf32_disabled": true,
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "seed_base": 120000000,
+  "n": 2,
+  "god_experiment": true,
+  "intervention": "gates assigned in rooms 1-12; one point of room 12 blocked in a copy",
+  "arms": [
+    "predict",
+    "cut",
+    "swap",
+    "update",
+    "recent",
+    "against",
+    "point",
+    "place",
+    "on",
+    "off"
+  ],
+  "half_width": {
+    "primary": 1.9206455826398414,
+    "rivals": 4.186658158805842
+  },
+  "plan_commit": "5505ed524c4f9a2bd94d8caa0f084cce98268322",
+  "plan_sha256": "095fd8a1c40509b0fea7ba53a03ad6f09674cd55486e997945709f3e24121eda",
+  "status": "ok",
+  "seeds": {
+    "past_blocks": 31,
+    "new_ranges": [
+      [
+        120000000,
+        120000002
+      ],
+      [
+        121000000,
+        121000256
+      ],
+      [
+        122000000,
+        122008192
+      ]
+    ],
+    "states_compared": 628453
+  },
+  "exp_id": "exp19_smoke_20261223_204451",
+  "git_commit": "247f000f4ec92a7ef288b3376cb5e2796c2e9da3",
+  "timestamp": "2026-12-23T20:44:51+09:00",
+  "started_utc": "2026-12-23T11:44:51+00:00",
+  "receipt": null,
+  "checks": {
+    "clips": 0,
+    "rounded_guesses": {
+      "given": 0,
+      "free": 0
+    },
+    "reference_max_error": 1.6413920694846595e-07,
+    "reference_ties": {
+      "given side": 0,
+      "given predict": 0,
+      "given swap": 0,
+      "given update": 0,
+      "given test gate": 0,
+      "given test side": 0,
+      "free gate": 0,
+      "free side": 0,
+      "free predict": 0,
+      "free swap": 0,
+      "free update": 0,
+      "free test gate": 0,
+      "free test side": 0
+    },
+    "frequencies": {
+      "given": {
+        "on_gate0": {
+          "observed": 0.5,
+          "expected": 0.32105207343494657,
+          "z": 0.5420711335251186
+        },
+        "on_gate1": {
+          "observed": 0.5,
+          "expected": 0.33235145808369276,
+          "z": 0.5055560938763805
+        },
+        "on_gate2": {
+          "observed": 0.0,
+          "expected": 0.3465964684813607,
+          "z": -1.0336071047327684
+        },
+        "on_rich": {
+          "observed": 0.0,
+          "expected": 0.4930295284313977,
+          "z": -1.3950217584591103
+        },
+        "off_gate0": {
+          "observed": 0.5,
+          "expected": 0.31844231866205036,
+          "z": 0.551170026787906
+        },
+        "off_gate1": {
+          "observed": 0.5,
+          "expected": 0.33227523293844546,
+          "z": 0.5056650204094514
+        },
+        "off_gate2": {
+          "observed": 0.0,
+          "expected": 0.3492824483995042,
+          "z": -1.0394233864485294
+        },
+        "off_rich": {
+          "observed": 0.0,
+          "expected": 0.4921787183666367,
+          "z": -1.3924891937365456
+        }
+      }
+    }
+  },
+  "judgement": {
+    "primary": {
+      "n": 2,
+      "mean": 1.0,
+      "sd": 0.0,
+      "median": 1.0,
+      "positive": 2,
+      "tied": 0,
+      "negative": 0,
+      "half": 1.9206455826398414,
+      "lower": -0.9206455826398414,
+      "upper": 2.9206455826398416,
+      "constant": true,
+      "verdict": "hold"
+    },
+    "rivals": {
+      "update": {
+        "n": 2,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 2,
+        "negative": 0,
+        "half": 4.186658158805842,
+        "lower": -4.186658158805842,
+        "upper": 4.186658158805842,
+        "constant": true
+      },
+      "recent": {
+        "n": 2,
+        "mean": 0.0,
+        "sd": 0.0,
+        "median": 0.0,
+        "positive": 0,
+        "tied": 2,
+        "negative": 0,
+        "half": 4.186658158805842,
+        "lower": -4.186658158805842,
+        "upper": 4.186658158805842,
+        "constant": true
+      },
+      "against": {
+        "n": 2,
+        "mean": 2.0,
+        "sd": 0.0,
+        "median": 2.0,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0,
+        "half": 4.186658158805842,
+        "lower": -2.186658158805842,
+        "upper": 6.186658158805842,
+        "constant": true
+      },
+      "cut": {
+        "n": 2,
+        "mean": 1.0,
+        "sd": 0.0,
+        "median": 1.0,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0,
+        "half": 4.186658158805842,
+        "lower": -3.186658158805842,
+        "upper": 5.186658158805842,
+        "constant": true
+      }
+    },
+    "beats": {
+      "update": false,
+      "recent": false,
+      "against": false,
+      "cut": false
+    },
+    "beats_all": false,
+    "gain": {
+      "n": 2,
+      "mean": 2.7618182152064352e-05,
+      "sd": 1.2032271325879229e-05,
+      "median": 2.7618182152064352e-05,
+      "positive": 2,
+      "tied": 0,
+      "negative": 0,
+      "normal95": [
+        1.0942611305915364e-05,
+        4.429375299821334e-05
+      ],
+      "hoeffding": 0.019206455826398416,
+      "positive_mean": true
+    },
+    "error": {
+      "model": {
+        "n": 2,
+        "mean": 4.394679800755495e-11,
+        "sd": 5.3654259660180013e-11,
+        "median": 4.394679800755495e-11,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0
+      },
+      "plain": {
+        "n": 2,
+        "mean": 3.2128971007039765e-06,
+        "sd": 2.489450087698332e-06,
+        "median": 3.2128971007039765e-06,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0
+      },
+      "improvement": {
+        "n": 2,
+        "mean": 3.2128531539059686e-06,
+        "sd": 2.489396433438672e-06,
+        "median": 3.2128531539059686e-06,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0
+      },
+      "ratio": 1.3678246339705616e-05,
+      "improved": true
+    },
+    "direction": {
+      "right": 2,
+      "n": 2
+    },
+    "usable": {
+      "count": 2,
+      "fraction": 1.0
+    },
+    "delta": {
+      "n": 2,
+      "mean": 0.0008508100647609262,
+      "sd": 0.003905800776750071,
+      "median": 0.0008508100647609262,
+      "positive": 1,
+      "tied": 0,
+      "negative": 1
+    },
+    "size": {
+      "n": 2,
+      "mean": 0.0027618182152036597,
+      "sd": 0.0012032271325884331,
+      "median": 0.0027618182152036597,
+      "positive": 2,
+      "tied": 0,
+      "negative": 0
+    },
+    "arms": {
+      "predict": {
+        "score": {
+          "n": 2,
+          "mean": 1.0,
+          "sd": 0.0,
+          "median": 1.0,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 2.7618182152064352e-05,
+          "sd": 1.2032271325879229e-05,
+          "median": 2.7618182152064352e-05,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 2,
+        "minus_right": 2,
+        "same_both": 0
+      },
+      "cut": {
+        "score": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 2.7755575615628914e-17,
+          "sd": 3.925231146709438e-17,
+          "median": 2.7755575615628914e-17,
+          "positive": 1,
+          "tied": 1,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 2,
+        "minus_right": 0,
+        "same_both": 2
+      },
+      "swap": {
+        "score": {
+          "n": 2,
+          "mean": -1.0,
+          "sd": 0.0,
+          "median": -1.0,
+          "positive": 0,
+          "tied": 0,
+          "negative": 2
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": -2.7618182152036597e-05,
+          "sd": 1.2032271325918482e-05,
+          "median": -2.7618182152036597e-05,
+          "positive": 0,
+          "tied": 0,
+          "negative": 2
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 0,
+        "minus_right": 0,
+        "same_both": 0
+      },
+      "update": {
+        "score": {
+          "n": 2,
+          "mean": 1.0,
+          "sd": 0.0,
+          "median": 1.0,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 2.7618182152064352e-05,
+          "sd": 1.2032271325879229e-05,
+          "median": 2.7618182152064352e-05,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 2,
+        "minus_right": 2,
+        "same_both": 0
+      },
+      "recent": {
+        "score": {
+          "n": 2,
+          "mean": 1.0,
+          "sd": 0.0,
+          "median": 1.0,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 2.7618182152064352e-05,
+          "sd": 1.2032271325879229e-05,
+          "median": 2.7618182152064352e-05,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 2,
+        "minus_right": 2,
+        "same_both": 0
+      },
+      "against": {
+        "score": {
+          "n": 2,
+          "mean": -1.0,
+          "sd": 0.0,
+          "median": -1.0,
+          "positive": 0,
+          "tied": 0,
+          "negative": 2
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": -2.7618182152036597e-05,
+          "sd": 1.2032271325918482e-05,
+          "median": -2.7618182152036597e-05,
+          "positive": 0,
+          "tied": 0,
+          "negative": 2
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 0,
+        "minus_right": 0,
+        "same_both": 0
+      },
+      "point": {
+        "score": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 1,
+        "minus_right": 1,
+        "same_both": 2
+      },
+      "place": {
+        "score": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 2.7755575615628914e-17,
+          "sd": 3.925231146709438e-17,
+          "median": 2.7755575615628914e-17,
+          "positive": 1,
+          "tied": 1,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 2,
+        "minus_right": 0,
+        "same_both": 2
+      },
+      "on": {
+        "score": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 1,
+        "minus_right": 1,
+        "same_both": 2
+      },
+      "off": {
+        "score": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "half": 1.9206455826398414,
+        "gain": {
+          "n": 2,
+          "mean": 2.7755575615628914e-17,
+          "sd": 3.925231146709438e-17,
+          "median": 2.7755575615628914e-17,
+          "positive": 1,
+          "tied": 1,
+          "negative": 0
+        },
+        "lived": {
+          "n": 2,
+          "mean": 0.16515624999999998,
+          "sd": 0.007071067811865481,
+          "median": 0.16515624999999998,
+          "positive": 2,
+          "tied": 0,
+          "negative": 0
+        },
+        "plus_right": 1,
+        "minus_right": 1,
+        "same_both": 2
+      }
+    },
+    "split": {
+      "pairs": 0,
+      "predict_right": 0
+    }
+  },
+  "free": {
+    "n": 2,
+    "ready": 1,
+    "fraction": 0.5,
+    "none": {
+      "never_u": 0,
+      "u_once": 0,
+      "not_all_seen": 1
+    },
+    "room": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "visits": {
+      "U": {
+        "n": 2,
+        "mean": 5.5,
+        "sd": 2.1213203435596424,
+        "median": 5.5,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0
+      },
+      "A": {
+        "n": 2,
+        "mean": 3.5,
+        "sd": 0.7071067811865476,
+        "median": 3.5,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0
+      },
+      "B": {
+        "n": 2,
+        "mean": 3.0,
+        "sd": 1.4142135623730951,
+        "median": 3.0,
+        "positive": 2,
+        "tied": 0,
+        "negative": 0
+      }
+    },
+    "usable": 1,
+    "delta_if_ready": null,
+    "arms": {
+      "predict": {
+        "all": {
+          "n": 2,
+          "mean": 0.5,
+          "sd": 0.7071067811865476,
+          "median": 0.5,
+          "positive": 1,
+          "tied": 1,
+          "negative": 0
+        },
+        "if_ready": 1.0
+      },
+      "cut": {
+        "all": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "swap": {
+        "all": {
+          "n": 2,
+          "mean": -0.5,
+          "sd": 0.7071067811865476,
+          "median": -0.5,
+          "positive": 0,
+          "tied": 1,
+          "negative": 1
+        },
+        "if_ready": -1.0
+      },
+      "update": {
+        "all": {
+          "n": 2,
+          "mean": 0.5,
+          "sd": 0.7071067811865476,
+          "median": 0.5,
+          "positive": 1,
+          "tied": 1,
+          "negative": 0
+        },
+        "if_ready": 1.0
+      },
+      "recent": {
+        "all": {
+          "n": 2,
+          "mean": -0.5,
+          "sd": 0.7071067811865476,
+          "median": -0.5,
+          "positive": 0,
+          "tied": 1,
+          "negative": 1
+        },
+        "if_ready": -1.0
+      },
+      "against": {
+        "all": {
+          "n": 2,
+          "mean": 0.5,
+          "sd": 0.7071067811865476,
+          "median": 0.5,
+          "positive": 1,
+          "tied": 1,
+          "negative": 0
+        },
+        "if_ready": 1.0
+      },
+      "point": {
+        "all": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "place": {
+        "all": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "on": {
+        "all": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      },
+      "off": {
+        "all": {
+          "n": 2,
+          "mean": 0.0,
+          "sd": 0.0,
+          "median": 0.0,
+          "positive": 0,
+          "tied": 2,
+          "negative": 0
+        },
+        "if_ready": 0.0
+      }
+    }
+  },
+  "examples": [
+    0
+  ],
+  "duration_sec": 4.2787,
+  "peak_vram_mib": 96.0,
+  "peak_rss_mib": 991.46
+}
