@@ -10,9 +10,44 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月22日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)を経て、[実験17A・17B](docs/RESULTS.md#adaptation)で餌と予測の上達が行き先を変える効果を別々に調べました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月23日**　実験12までを main に統合しました。[実験13](https://github.com/johukku/fluctlight-lab/pull/17)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)を経て、[実験18](docs/RESULTS.md#scoring)で上達の採点に使う見本の影響を検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　前の習慣が残っていても、新しい経験は効いているか
+## 現在地　最初の練習を古い見本で採点したら
+
+**同じ練習で同じだけ予測が上達しても、最初の採点に使う見本を一度変えると、その後の行き先が変わりました。**
+
+個体は256室を進みながら、三つの場所から一つを選びます。餌は全て同量です。129室目から、無地だった場所Kにも規則が現れます。前半の経験を共有する18,432組で、最初の練習を採点する見本と練習の日程を切り分けました。
+
+| 条件 | 後半のKで最初に練習する回 | 採点に使う見本 | 後半のK訪問率 |
+|---|---:|---|---:|
+| P | 2回目 | 新しい見本 | 33.88% |
+| Q | 2回目 | 古い見本 | 32.61% |
+| R | 1回目 | 古い見本 | 32.68% |
+
+PとQでは、初回の練習で新規則に対する予測誤差がどちらも1から0.5625に下がりました。Pはこの練習で加点され、Qは古い見本から遠ざかったため減点されます。後半128室でPはQよりKへ平均**1.63回**多く通いました。古い見本に揃えたQとRの日程差は平均**−0.09回**でした。
+
+![実験18、新規則への訪問と初回の見本・日程の比較](docs/results/scoring/confirm/effects.png)
+
+[確認済み] この3条件では、初回の見本の影響が日程の影響を上回りました。一方、どの条件でも以前から規則がある場所Uを最も多く選びました。本人が好奇心を保つか捨てるかはまだ試していません。
+
+[事前計画](docs/experiments/phase1-scoring.md) · [結果と限界](docs/RESULTS.md#scoring) · [18,432組の記録](docs/results/scoring/confirm/paired.csv) · [再現手順](docs/REPRODUCE.md#scoring)
+
+<details>
+<summary>採点の瞬間と訪問先を追う（平均と同じ向きの例と、逆の例）</summary>
+
+左からP、Q、R。マスは各室の行き先で緑がKです。初回の採点で少し長く停止します。事前に決めた先頭と、見本の効果から日程の効果を引いた差が正・負の最初を選びました。
+
+組0は先頭かつ正の最初。後半のK訪問は18、17、17回でした。
+
+![実験18の組0、Pで1回増えた例](docs/figures/scoring-0.gif)
+
+組10は負の最初。訪問は76、80、81回。古い見本で採点したQの方がPより4回多く通いました。
+
+![実験18の組10、Pで4回減った例](docs/figures/scoring-10.gif)
+
+</details>
+
+## 実験17A・17B　前の習慣が残っていても、新しい経験は効いているか
 
 三つの入口から一つを選ぶ生活を256室続けます。前半128室の経験を共有する個体を複製して、合図を出さずに環境を変えました。二つの実験は独立です。
 
@@ -36,6 +71,8 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 ![実験17B、保存と訓練の順番別に見た進捗報酬の効果](docs/results/adaptation/b/confirm/effects.png)
 
 [事前計画](docs/experiments/phase1-adaptation.md) · [結果と限界](docs/RESULTS.md#adaptation) · [17A全組](docs/results/adaptation/a/confirm/paired.csv) · [17B全組](docs/results/adaptation/b/confirm/paired.csv) · [検算と再生](docs/REPRODUCE.md#adaptation)
+
+**[査読後の補足](docs/RESULTS.md#adaptation-review)**　17Aでは、前半の経験で生じた重みの差が、後半128室で平均するとほぼ消えました。後半の変化量は前半等量の条件と近い値です。17Bで同時に変わっていた初回の見本と採点日程を実験18で切り分けました。
 
 <details>
 <summary>17A　同じ前半から分かれた三つの生涯（2例）</summary>

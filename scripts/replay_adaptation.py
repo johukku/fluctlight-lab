@@ -1,4 +1,4 @@
-"""Render experiments 17A and 17B from the archived decisions and example states."""
+"""Render experiments 17A, 17B and 18 from the archived decisions and example states."""
 import argparse
 import csv
 import json
@@ -12,8 +12,10 @@ from replay_paid_cue import BG, CARD, INSET, TEXT, MUTED, GOLD, COLORS
 
 W, H = 1080, 616
 NAMES = {"a": ("flip", "stop", "stay"),
+         "18": ("rule_save_on", "rule_old_on", "rule_train_on"),
          "b": ("rule_save_on", "rule_save_off", "rule_train_on", "rule_train_off")}
 TITLES = {"a": ("餌を反転・更新継続", "餌を反転・更新停止", "餌は不変・更新継続"),
+          "18": ("P　新見本・2回目に訓練", "Q　旧見本・2回目に訓練", "R　旧見本・1回目に訓練"),
           "b": ("保存先行・あり", "保存先行・なし", "訓練先行・あり", "訓練先行・なし")}
 PALETTE = (COLORS[0], COLORS[1], "#c6a4ee")
 
@@ -44,8 +46,9 @@ def load(root, row):
                 values = ex[name+"_body"][i]
                 assert values.shape == (256,) and values[-1] == float(line[name+"_end_body"])
             else:
-                values = np.r_[np.zeros(128), ex[name+"_C"][i]]
-                assert values.shape == (256,) and abs(values[-1]-float(line[name+"_C"])) < 1e-10
+                field = name + ("_score" if study == "18" else "_C")
+                values = np.r_[np.zeros(128), ex[field][i]]
+                assert values.shape == (256,) and abs(values[-1]-float(line[field])) < 1e-10
             panels.append((choice,p,values))
     for panel in panels[1:]:
         for a, b in zip(panels[0], panel, strict=True):
@@ -71,6 +74,8 @@ def frame(data, row, end):
 
     title = ("実験17A　餌の多い場所が変わると、通う場所も変わるか" if a else
              "実験17B　採点する順番で、新しい規則への反応は変わるか")
+    if study == "18":
+        title = "実験18　最初の訓練を、どの見本で採点するか"
     label(24,32,title,23)
     label(W-24,32,f"組 {row}　｜　{end:03} / 256 室",20,GOLD,"rm")
     legend = ("K　初めは餌が少ない", "U　初めは餌が多い", "N　中間") if a else (
@@ -115,6 +120,8 @@ def frame(data, row, end):
                 PALETTE[choice[t]] if t<end else INSET,1)
     label(24,586,"選んだ場所を左上から4室ずつ表示。上下で前半と後半を区切る。",14,MUTED)
     note = "全て進捗報酬なし。停止するのは後半の行動重み。" if a else "あり／なしは後半の進捗報酬。累積点は両方で記録。"
+    if study == "18":
+        note = "訓練の開始は後半の K 訪問順。累積点は係数を掛ける前。"
     label(W-24,586,note,14,GOLD,"rm")
     return im.resize((W,H),Image.Resampling.LANCZOS)
 
@@ -130,9 +137,15 @@ def main():
     if a.dry_run:
         print("dry-run shape",np.asarray(frame(panels,a.index,1))[None].shape,"VRAM=0 MiB (CPU)")
         return
-    frames = [frame(panels,a.index,k) for k in range(4,257,4)]
-    times = [145]*len(frames)
-    times[31], times[-1] = 1250, 2200
+    steps = list(range(4,257,4))
+    if panels[0] == "18":
+        # Pause on the actual first training event in each condition.
+        events = [129+i for choice,p,values in panels[1:]
+                  for i in np.flatnonzero(values[128:] != 0)[:1]]
+        steps = sorted(set(steps+events))
+    frames = [frame(panels,a.index,k) for k in steps]
+    times = [850 if panels[0] == "18" and k in events else 145 for k in steps]
+    times[steps.index(128)], times[-1] = 1250, 2200
     frames[0].save(a.output,save_all=True,append_images=frames[1:],duration=times,loop=0)
 
 

@@ -1,4 +1,4 @@
-"""Independent pure-NumPy vectorized transition auditor for experiment 17."""
+"""Independent pure-NumPy vectorized transition auditor for experiments 17 and 18."""
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -7,14 +7,16 @@ import numpy as np
 
 from fluctlight.zone_reference import _sigmoid, _softmax3, _step
 
-_MODES = ("adapt", "stop", "save_on", "save_off", "train_on", "train_off")
-_SCHED_MODES = frozenset(("save_on", "save_off", "train_on", "train_off"))
+_MODES = ("adapt", "stop", "save_on", "save_off", "old_on", "old_off", "train_on", "train_off")
+_OLD_MODES = frozenset(("old_on", "old_off"))
+_SCHED_MODES = frozenset(("save_on", "save_off", "old_on", "old_off", "train_on", "train_off"))
 _INT_KEYS = ("gate", "side", "seen", "clips", "visits")
 _BOOL_KEYS = ("alive", "finite")
 _EXACT_FLOAT_KEYS = ("body", "reserve", "eaten", "spent", "food_total", "held")
 _APPROX_KEYS = ("probs", "theta", "trace", "weights", "baseline", "loss", "change", "error", "progress")
 _FLOAT_KEYS = _EXACT_FLOAT_KEYS + _APPROX_KEYS
 _ALL_KEYS = frozenset((*_INT_KEYS, *_BOOL_KEYS, *_FLOAT_KEYS))
+_OLD_ALL_KEYS = _ALL_KEYS | frozenset(("scored",))
 _KEYS_3 = frozenset(("visits", "theta", "held", "probs"))
 _KEYS_6 = frozenset(("weights", "trace"))
 
@@ -71,12 +73,14 @@ def check_adaptation(
     mode: str,
     r: Mapping[str, np.ndarray],
 ) -> float:
-    """Audit experiment-17 single-room transitions from recorded previous state; return max abs float error."""
+    """Audit experiment-17/18 single-room transitions from recorded previous state; return max abs float error."""
     if not isinstance(mode, str) or mode not in _MODES:
         raise ValueError(f"Unknown mode: {mode!r}. Expected one of {_MODES}.")
-    if not isinstance(r, Mapping) or set(r.keys()) != _ALL_KEYS:
+    is_old = mode in _OLD_MODES
+    exp_keys = _OLD_ALL_KEYS if is_old else _ALL_KEYS
+    if not isinstance(r, Mapping) or set(r.keys()) != exp_keys:
         got_keys = set(r.keys()) if isinstance(r, Mapping) else set()
-        raise ValueError(f"Invalid r keys: missing={sorted(_ALL_KEYS - got_keys)}, extra={sorted(got_keys - _ALL_KEYS)}")
+        raise ValueError(f"Invalid r keys: missing={sorted(exp_keys - got_keys)}, extra={sorted(got_keys - exp_keys)}")
 
     roles_arr = np.asarray(roles)
     if not (
@@ -99,15 +103,16 @@ def check_adaptation(
     if meals_raw.shape != (n, n_rooms, 3) or not _is_real(meals_raw):
         raise ValueError(f"Expected real meals[{n}, {n_rooms}, 3]")
 
+    float_keys = _FLOAT_KEYS + (("scored",) if is_old else ())
     got: dict[str, np.ndarray] = {}
-    for key in (*_INT_KEYS, *_BOOL_KEYS, *_FLOAT_KEYS):
+    for key in (*_INT_KEYS, *_BOOL_KEYS, *float_keys):
         arr = np.asarray(r[key])
         exp_shape = (n, n_rooms, 6) if key in _KEYS_6 else ((n, n_rooms, 3) if key in _KEYS_3 else (n, n_rooms))
         if arr.shape != exp_shape:
             raise ValueError(f"Unexpected shape for {key}: {arr.shape} != {exp_shape}")
         if (key in _INT_KEYS and not np.issubdtype(arr.dtype, np.integer)) or (
             key in _BOOL_KEYS and arr.dtype != np.bool_
-        ) or (key in _FLOAT_KEYS and not np.issubdtype(arr.dtype, np.floating)):
+        ) or (key in float_keys and not np.issubdtype(arr.dtype, np.floating)):
             raise ValueError(f"Unexpected dtype for {key}: {arr.dtype}")
         got[key] = arr
 
@@ -126,11 +131,12 @@ def check_adaptation(
     init_st = (np.full(n, _INIT_BODY, dtype=_F32), np.full(n, _INIT_RESERVE, dtype=_F32), np.ones(n, dtype=np.bool_), z6, z1, z6)
     init_visits, init_food = np.zeros((n, 3), dtype=np.int32), np.full(n, _F32(float(_FOOD_PER_ROOM) * n_rooms), dtype=_F32)
     visits_127 = got["visits"][:, _SWITCH - 1].astype(np.int32, copy=False) if n_rooms > _SWITCH else None
+    held_127 = got["held"][:, _SWITCH - 1].astype(_F32, copy=False) if n_rooms > _SWITCH else None
     is_sched, is_train, max_err = mode in _SCHED_MODES, mode in ("train_on", "train_off"), 0.0
 
     for t in range(n_rooms):
         cur = {k: arr[:, t] for k, arr in got.items()}
-        for k in _FLOAT_KEYS:
+        for k in float_keys:
             if not bool(np.isfinite(cur[k]).all()):
                 raise AssertionError(f"world={_first_world(~np.isfinite(cur[k]))} room={t}: non-finite output in {k}")
         if not bool(np.all(cur["finite"])):
@@ -200,12 +206,16 @@ def check_adaptation(
 
         k_prev = prev_visits[rows, g_idx]
         is_val = (k_prev & 1) == 0
+        use_old_held = np.zeros(n, dtype=np.bool_)
         if is_sched and t >= _SWITCH:
             assert visits_127 is not None
             k_start = visits_127[rows, g_idx]
             q = k_prev - k_start
+            is_k = roles_arr[rows, g_idx] == 0
             forced_val = np.where(k_start > 0, (q & 1) == 1, (q & 1) == 0) if is_train else ((q & 1) == 0)
-            is_val = np.where(roles_arr[rows, g_idx] == 0, forced_val, is_val)
+            is_val = np.where(is_k, forced_val, is_val)
+            if is_old:
+                use_old_held = active & ~is_val & is_k & (k_start > 0) & (q == 1)
         val_event, train_event = active & is_val, active & ~is_val
 
         xy = (marks_t * y_raw).astype(_F32)
@@ -217,6 +227,13 @@ def check_adaptation(
         new_theta_g = np.where(train_event, (old_theta + _F32(0.25) * err_raw).astype(_F32), old_theta)
         d_old, d_new = (old_held - old_theta).astype(_F32), (old_held - new_theta_g).astype(_F32)
         progress_exp = np.where(train_event, ((d_old * d_old - d_new * d_new) / n_vis_old).astype(_F32), _ZERO)
+        scored_exp = progress_exp
+        if is_old and t >= _SWITCH:
+            assert held_127 is not None
+            v_old = held_127[rows, g_idx]
+            do_old, do_new = (v_old - old_theta).astype(_F32), (v_old - new_theta_g).astype(_F32)
+            old_gain = ((do_old * do_old - do_new * do_new) / n_vis_old).astype(_F32)
+            scored_exp = np.where(use_old_held, old_gain, progress_exp)
 
         new_theta, new_held, new_visits = prev_theta.copy(), prev_held.copy(), prev_visits.copy()
         new_theta[rows, g_idx] = new_theta_g
@@ -226,7 +243,7 @@ def check_adaptation(
         loss_exp, _ = _loss_and_nvis(new_visits, new_held, new_theta)
         change_exp = np.where(val_event, (loss_exp - old_loss).astype(_F32), _ZERO)
 
-        bonus = (_F32(0.5) * progress_exp).astype(_F32) if use_bonus else z1
+        bonus = (_F32(0.5) * scored_exp).astype(_F32) if use_bonus else z1
         st2, sp2 = _step(st1, active, eaten_exp, score2, bonus, is_fixed)
         if not is_fixed:
             _check_no_clip(st1, st2, bonus, t, "step-2")
@@ -242,10 +259,13 @@ def check_adaptation(
             w = _first_world(cur["spent"] != _ROOM_SPENT)
             raise AssertionError(f"world={w} room={t}: spent={float(cur['spent'][w]):.9g} != {_ROOM_SPENT}")
 
-        for key, exp in (
+        approx_checks = (
             ("probs", probs_exp), ("theta", new_theta), ("trace", trace_exp), ("weights", w_exp), ("baseline", base_exp),
             ("loss", loss_exp), ("change", change_exp), ("error", error_exp), ("progress", progress_exp),
-        ):
+        )
+        if is_old:
+            approx_checks = (*approx_checks, ("scored", scored_exp))
+        for key, exp in approx_checks:
             if not bool(np.isfinite(exp).all()):
                 raise AssertionError(f"world={_first_world(~np.isfinite(exp))} room={t}: non-finite reconstructed {key}")
             max_err = max(max_err, float(np.max(np.abs(cur[key].astype(np.float64) - exp.astype(np.float64)))))
