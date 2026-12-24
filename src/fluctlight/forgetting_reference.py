@@ -26,8 +26,9 @@ def lives(z, how, force=None):
         return (quota*(examples-x[:, None])**2).sum(1)/how["tests"]
     held, exam = theta[:, 0].copy(), z["exam"]*rule[:, None]
     body, reserve, alive = np.full(n, 6.), np.full(n, 2.), np.ones(n, bool)
-    w, trace, usual = np.zeros((n, 2, 3)), np.zeros((n, 2, 3)), np.zeros(n)
+    w, trace, usual = np.where(has("habit", 1)[:, None, None], np.array([2., -2., 0.]), np.zeros((n, 2, 3))), np.zeros((n, 2, 3)), np.zeros(n)
     awaits, owed = np.zeros(n, bool), np.zeros(n)           # erased since the last lesson; and what that will cost at the next one, where it is not charged at once
+    bill = np.zeros((n, slots+3))                           # what an erasing costs three slots later, in the slot where it is charged
     out = dict(g=np.zeros((n, slots), int), lead=np.full((n, slots), np.inf), chance=np.zeros((n, slots, 2, 3)), e=np.zeros((n, slots, 2)), point=np.zeros((n, slots)), theta=np.zeros((n, slots, 2)),
                which=np.zeros((n, slots), int), fell=np.zeros((n, 2, 3)), lost=np.zeros((n, 2)), push=np.zeros((n, 3, 3)), points=np.zeros((n, 3)))
 
@@ -103,7 +104,8 @@ def lives(z, how, force=None):
         at_lesson = np.where(kind == 1, loss(exam, held)-loss(v, after), np.where(kind == 2, loss(v, held)-loss(v, after), gain+owed))
         at_lesson = np.where((kind == 5) & opening, .15*(g == how["favoured"]), at_lesson)
         at_once = np.where(kind == 3, loss(v, mine)-loss(v, before), np.where(kind == 4, loss(exam, mine)-loss(exam, before), 0.))
-        point = np.where(lesson, at_lesson, 0.)/3+np.where(erases, at_once, 0.)/3
+        bill[:, t+3] = np.where((kind == 7) & erases, loss(v, mine)-loss(v, before), 0.)
+        point = np.where(lesson, at_lesson, 0.)/3+np.where(erases, at_once, 0.)/3+np.where(alive, bill[:, t], 0.)/3
         # second move: the meal
         felt, live = move(1.125, .5625+(lesson*1.+erases)/64)
         trace = np.where(live[:, None, None], how["left"][:, None, None]*trace, trace)

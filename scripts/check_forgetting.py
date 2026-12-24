@@ -1,4 +1,4 @@
-"""Second count of experiments 25 and 25B to 25G from the saved records alone. NumPy only; imports no experiment code.
+"""Second count of experiments 25 and 25B to 25H from the saved records alone. NumPy only; imports no experiment code.
 
 --choices    follows every unit's forecast through its saved choices and its draws, made again from the seeds: errors, losses and rounds must be the saved ones.
 --replay N   also rebuilds N evenly spaced blocks of each part from their seeds (JAX, GPU), compares the SHA-256 of every choice and end weight with
@@ -13,7 +13,7 @@ from statistics import NormalDist
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-FAMILY = dict(plain=13, free=13, change=13, timing=8, aware=5, rare=6, patient=5)       # inequalities judged together
+FAMILY = dict(plain=13, free=13, change=13, timing=8, aware=5, rare=6, patient=5, habit=6)       # inequalities judged together
 CHANCES = {"1/2": .5, "1/4": .25, "1/8": .125, "1/16": .0625, "1/32": .03125, "1/64": .015625, "0": 0.}
 
 
@@ -23,9 +23,9 @@ class Saved:
         with np.load(folder/"units.npz") as f:
             self.a = {k: f[k] for k in f.files}
         s, n = self.s, len(self.a["seed"])
-        assert s["status"] == "ok" and np.array_equal(self.a["seed"], s["seed_base"]+np.arange(s["units"])) and n == s["units"]
+        assert s["status"] in ("ok", "audit failed") and np.array_equal(self.a["seed"], s["seed_base"]+np.arange(s["units"])) and n == s["units"]
         self.index = {k[6:]: {str(v): i for i, v in enumerate(self.a[k])} for k in self.a if k.startswith("names_")}
-        print(f"{s['exp_id']} {s['git_commit'][:7]} units {n}")
+        print(f"{s['exp_id']} {s['git_commit'][:7]} units {n}"+("" if s["status"] == "ok" else f"  AUDIT FAILED: {s['checks']['beyond']}"))
 
     def get(self, what, life, *at):
         """One number per unit."""
@@ -79,7 +79,12 @@ def patient(z):
     return [e("G .95")-e("G .5"), z.get("late", "G .95", 0, 1)-z.get("late", "G .5", 0, 1), e("I .95")-e("I .5"), e("G .95")-e("I .95"), e("D .5")-e("I .5")]
 
 
-PARTS = dict(plain=plain, free=free, change=change, timing=timing, aware=aware, rare=rare, patient=patient)
+def habit(z):
+    p, e = (lambda life, which=0: z.get("late", life, which, 1)), (lambda life: z.get("e_late", life, 0))
+    return [p("G")-p("G sham"), e("G")-e("off"), p("G sees", 1)-p("G sham sees", 1), e("D")-e("off"), e("I")-e("off"), p("G .95")-p("G .5")]
+
+
+PARTS = dict(plain=plain, free=free, change=change, timing=timing, aware=aware, rare=rare, patient=patient, habit=habit)
 
 
 def word(low, high, limit):
@@ -197,7 +202,7 @@ def replay(folder, part, blocks):
     for line in (folder/"digest.txt").read_text().splitlines()[1:]:
         seed, _, sha = line.split()
         want[int(seed)-s["seed_base"]] = sha
-    starts, ways, total = sorted(want), e.WAYS[part](), dict(lives=0, lives_apart=0)
+    starts, ways, total, beyond = sorted(want), e.WAYS[part](), dict(lives=0, lives_apart=0), []
     for i in np.array(starts)[np.linspace(0, len(starts)-1, blocks).astype(int)]:
         seeds, one = s["seed_base"]+np.arange(s["units"])[i:i+e.BATCH[part]], {}
         z = e.draw(seeds, part)
@@ -205,8 +210,8 @@ def replay(folder, part, blocks):
         assert e.stamp(r) == want[int(i)], (part, i)
         few = slice(-e.CHECKED[part], None)                 # other units than those checked in the run
         e.check(part, {k: v[few] for k, v in z.items()}, {k: v[few] for k, v in r.items()}, {k: v[few] for k, v in full.items()}, list(ways.values()), one)
-        total = {k: v+one[k] for k, v in total.items()}
-    print(f"  replay {part}: {blocks} of {len(starts)} blocks rebuilt from seeds with the archived SHA-256; float64 reference on their last units: {total}", flush=True)
+        total, beyond = {k: v+one[k] for k, v in total.items()}, beyond+one["beyond"]
+    print(f"  replay {part}: {blocks} of {len(starts)} blocks rebuilt from seeds with the archived SHA-256; float64 reference on their last units: {total}, rounding beyond its limits: {beyond or 'nowhere'}", flush=True)
 
 
 def one_life(job):
@@ -225,7 +230,7 @@ def second(folder, part, units):
     from multiprocessing import get_context
     e = experiment()
     m = e.m
-    words = dict(task=("periods", "free"), points=("G", "B", "D", "I", "J", None, "L"), erase=("real", "sham", "none"), cue=("none", "match", "coin", "sure"), mind=("learned", "never", "always", "rule"),
+    words = dict(task=("periods", "free"), points=("G", "B", "D", "I", "J", None, "L", "W"), erase=("real", "sham", "none"), cue=("none", "match", "coin", "sure"), mind=("learned", "never", "always", "rule"),
                  world=("still", "by period", "by slot"))
     s, ways = json.loads((folder/"summary.json").read_text()), e.WAYS[part]()
     z, slots, jobs = e.draw(s["seed_base"]+np.arange(units), part), s["slots"], []
@@ -235,7 +240,7 @@ def second(folder, part, units):
             if w["points"] == m.FIXED:
                 how["points"] = ("pays keeping", "pays erasing")[w["favoured"]]
             how |= {k: float(np.float32(w[k])) for k in ("beta", "alpha", "h", "left", "pace")}
-            jobs.append(({k: v[u] for k, v in z.items()}, dict(how, taught=bool(w["taught"]), first=None if w["first"] < 0 else w["first"], tests=w["tests"], reset=bool(w["reset"]))))
+            jobs.append(({k: v[u] for k, v in z.items()}, dict(how, taught=bool(w["taught"]), first=None if w["first"] < 0 else w["first"], tests=w["tests"], reset=bool(w["reset"]), habit=bool(w["habit"]))))
     with get_context("spawn").Pool(4) as pool:
         lives = pool.map(one_life, jobs, chunksize=max(1, len(jobs)//32))
     r, _, full = e.go(z, m.stack(list(ways.values())), True)

@@ -1,6 +1,7 @@
 import itertools
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 import jax
@@ -136,7 +137,9 @@ def broad():
             "always": m.way(mind=m.ALWAYS), "sham": m.way(task=m.FREE, erase=m.SHAM, beta=2.), "none": m.way(task=m.FREE, erase=m.NONE), "pays": m.way(points=m.FIXED, erase=m.SHAM, favoured=1), "first": m.way(points=m.DEBT, first=1),
             "I match": m.way(points=m.AT_ONCE, world=m.BY_PERIOD, h=.5, cue=m.MATCH, beta=2.), "J": m.way(points=m.OLD_TEST, beta=2.),
             "long": m.way(task=m.FREE, points=m.AT_ONCE, left=.95, pace=m.reach(.8)/m.reach(.95)), "short": m.way(task=m.FREE, points=m.DEBT, left=.5, pace=m.reach(.8)/m.reach(.5), beta=2.),
-            "L free": m.way(task=m.FREE, points=m.LATER, beta=2.), "L turning": m.way(task=m.FREE, points=m.LATER, world=m.BY_SLOT, h=1/8, beta=2., alpha=.01), "L": m.way(points=m.LATER, beta=2.)}
+            "L free": m.way(task=m.FREE, points=m.LATER, beta=2.), "L turning": m.way(task=m.FREE, points=m.LATER, world=m.BY_SLOT, h=1/8, beta=2., alpha=.01), "L": m.way(points=m.LATER, beta=2.),
+            "W free": m.way(task=m.FREE, points=m.DELAYED, beta=2.), "W turning": m.way(task=m.FREE, points=m.DELAYED, world=m.BY_SLOT, h=1/8, beta=2.), "W": m.way(points=m.DELAYED, beta=2.),
+            "habit": m.way(task=m.FREE, habit=1, reset=1, beta=2.), "habit D sees": m.way(task=m.FREE, points=m.DEBT, habit=1, reset=1, cue=m.SURE)}
 
 
 class LifeTest(unittest.TestCase):
@@ -160,7 +163,7 @@ class LifeTest(unittest.TestCase):
             g, periods = self.got[name]["g"], way["task"] == m.PERIODS
             turns = (TAPE["turn"] < np.float32(way["h"])) & ((way["world"] == m.BY_SLOT) | ((way["world"] == m.BY_PERIOD) & (np.arange(g.shape[1]) % m.PERIOD == 0)))
             h = st.history(TAPE, g, periods, way["erase"] == m.REAL, way["taught"] > 0, turns)
-            np.testing.assert_allclose(st.points_of("GBDIJ?L"[way["points"]], h, g, periods), self.got[name]["slot_point"], atol=1e-5, err_msg=name)
+            np.testing.assert_allclose(st.points_of("GBDIJ?LW"[way["points"]], h, g, periods), self.got[name]["slot_point"], atol=1e-5, err_msg=name)
             own = 0 if way["erase"] == m.REAL else 1
             np.testing.assert_allclose((h["after"]-.8*h["rule"])**2, self.got[name]["slot_e"][..., own], atol=1e-5, err_msg=name)
 
@@ -204,9 +207,9 @@ class LifeTest(unittest.TestCase):
     def test_what_cannot_differ(self):
         """A sham changes no forecast, so every account is the same; without erasing on offer too; without points nobody can tell what an action does."""
         for task in (m.PERIODS, m.FREE):
-            r = live({**{f"sham {p}": m.way(task=task, points=p, erase=m.SHAM) for p in (m.GAIN, m.DEBT, m.AT_ONCE, m.OLD_TEST, m.LATER)},
+            r = live({**{f"sham {p}": m.way(task=task, points=p, erase=m.SHAM) for p in (m.GAIN, m.DEBT, m.AT_ONCE, m.OLD_TEST, m.LATER, m.DELAYED)},
                       **{f"none {p}": m.way(task=task, points=p, erase=m.NONE) for p in (m.GAIN, m.DEBT)}, "off": m.way(task=task, beta=0.), "off sham": m.way(task=task, beta=0., erase=m.SHAM)})
-            for a, b in (("sham 0", "sham 2"), ("sham 0", "sham 3"), ("sham 0", "sham 4"), ("sham 0", "sham 6"), ("none 0", "none 2"), ("off", "off sham")):
+            for a, b in (("sham 0", "sham 2"), ("sham 0", "sham 3"), ("sham 0", "sham 4"), ("sham 0", "sham 6"), ("sham 0", "sham 7"), ("none 0", "none 2"), ("off", "off sham")):
                 for k in ("g", "slot_chance", "stock", "w"):
                     np.testing.assert_array_equal(r[a][k], r[b][k])
             self.assertTrue((r["sham 0"]["g"] != r["off"]["g"]).any())
@@ -234,6 +237,29 @@ class LifeTest(unittest.TestCase):
                     waiting = 0.
             self.assertGreater(seen, 3)
             self.assertAlmostEqual(late[u].sum()+waiting, at_once[u].sum(), 9)
+
+    def test_the_same_loss_three_slots_later(self):
+        """W beside I on one path of answers: the same amounts, three slots later, on top of whatever that slot earns, a rest and another erasing too."""
+        r, met = self.got["W free"], set()
+        h = st.history(TAPE, r["g"], False, True)
+        at_once, plain = (st.points_of(k, h, r["g"], False) for k in "IG")
+        for u in range(len(SEEDS)):
+            for t in range(192):
+                late = at_once[u, t-3] if t > 2 and r["g"][u, t-3] == 1 else 0.
+                self.assertAlmostEqual(float(r["slot_point"][u, t]), plain[u, t]+late, 5)
+                met |= {int(r["g"][u, t])} if late else set()
+        self.assertEqual(met, {0, 1, 2})
+        self.assertLess(float(np.abs(r["unbalanced"]).max()), 1e-3)
+
+    def test_a_habit_at_birth(self):
+        """Only the weights of the first slot are other ones; an individual with the usual ones is not touched."""
+        want = np.exp([2, -2, 0])/np.exp([2, -2, 0]).sum()
+        np.testing.assert_allclose(self.got["habit"]["slot_chance"][:, 0], np.broadcast_to(want, (len(SEEDS), 2, 3)), atol=1e-6)
+        np.testing.assert_allclose(want, (.8668, .0159, .1173), atol=5e-5)
+        np.testing.assert_allclose(self.got["G sees"]["slot_chance"][:, 0], 1/3, atol=1e-6)
+        r = live({n: m.way(task=m.FREE, habit=i, reset=1, beta=0., first=2) for i, n in enumerate(("usual", "habit"))})
+        for k in ("slot_mine", "slot_point", "slot_e"):     # up to the first answer that differs nothing else can differ
+            np.testing.assert_array_equal(r["usual"][k][:, 0], r["habit"][k][:, 0])
 
     def test_the_body_pays_for_lessons_and_erasing_alike(self):
         for name, way in broad().items():
@@ -356,7 +382,9 @@ class RecordTest(unittest.TestCase):
         r, _, full = e.go(z, m.stack(list(ways.values())), True)
         good = {k: v.copy() for k, v in r.items()}
         e.inspect(good, list(ways.values()), names)
-        e.check("free", z, good, full, list(ways.values()), {})
+        audit = {}
+        e.check("free", z, good, full, list(ways.values()), audit)
+        self.assertEqual((audit["beyond"], audit["lives_apart"], audit["lives"]), ([], 0, len(SEEDS)*len(names)))
         for k, change_ in (("stock", lambda v: v+1/64), ("alive", lambda v: v*False), ("ok", lambda v: v*False), ("unbalanced", lambda v: v+.1), ("g", lambda v: np.where(np.arange(v.shape[1])[None, :, None] == names.index("G sham"), 2-v, v))):
             with self.assertRaises(ValueError, msg=k):
                 e.inspect({**good, k: change_(good[k])}, list(ways.values()), names)
@@ -365,12 +393,32 @@ class RecordTest(unittest.TestCase):
                 e.check("free", z, {**good, k: good[k]+(.01 if k != "fell" else 1)}, full, list(ways.values()), {})
         flipped = good["g"].copy()
         flipped[0, 0, 50] = (flipped[0, 0, 50]+1) % 3
-        with self.assertRaises(ValueError):
-            e.check("free", z, {**good, "g": flipped}, full, list(ways.values()), {})
+        e.check("free", z, {**good, "g": flipped}, full, list(ways.values()), audit)
+        self.assertEqual((len(audit["beyond"]), audit["lives_apart"], audit["first_difference"]), (1, 1, [50]))
         moved = {**full, "chance": full["chance"].copy()}
         moved["chance"][:, 0, 120:] *= np.array([1.001, 1, 1])
-        with self.assertRaises(ValueError):
-            e.check("free", z, good, moved, list(ways.values()), {})
+        e.check("free", z, good, moved, list(ways.values()), audit)
+        self.assertEqual((len(audit["beyond"]), audit["lives_apart"]), (2, 0))       # a jump, and too far for a short life
+
+    def test_rounding_beyond_its_limits_is_kept_with_the_record(self):
+        """Such a run is written down in full, and the recount says so; a wrong number leaves nothing."""
+        usual, held = e.compare, e.check
+        try:
+            for name, spoil in (("written", lambda want, d: (want, {**d, "jump": d["jump"]+1.})), ("stopped", lambda want, d: (want, {**d, "off": {**d["off"], "e": d["off"]["e"]+1.}}))):
+                e.compare = lambda *a, spoil=spoil: spoil(*usual(*a))
+                with tempfile.TemporaryDirectory() as folder:
+                    out, report = Path(folder), dict(_seeds=SEEDS)
+                    if name == "stopped":
+                        with self.assertRaises(ValueError):
+                            e.work("plain", out, report)
+                        self.assertEqual(list(out.iterdir()), [])
+                        continue
+                    e.work("plain", out, report)
+                    self.assertIn("leave the reference in one step", report["checks"]["beyond"][0])
+                    self.assertEqual({p.name for p in out.iterdir()}, {"units.npz", "curves.npz", "checked.npz", "digest.txt"})
+                    self.assertEqual([r["name"] for r in report["table"]], [r[0] for r in st.ROWS["plain"]])
+        finally:
+            e.compare, e.check = usual, held
 
     def test_rounds_two_ways(self):
         rng = np.random.default_rng(3)
@@ -429,7 +477,7 @@ class RecordTest(unittest.TestCase):
         last = st.table("timing", holes, 500)[6]
         self.assertEqual(last["n"], 1000)
         self.assertAlmostEqual(last["mean"], float(np.nanmean(holes[:, 6])), 12)
-        self.assertEqual({p: st.TESTS[p] for p in st.TESTS}, dict(plain=13, free=13, change=13, timing=8, aware=5, rare=6, patient=5))
+        self.assertEqual({p: st.TESTS[p] for p in st.TESTS}, dict(plain=13, free=13, change=13, timing=8, aware=5, rare=6, patient=5, habit=6))
 
     def test_choices_as_bits(self):
         g = np.random.default_rng(0).integers(0, 3, (4, 5, 192)).astype(np.uint8)
@@ -450,7 +498,7 @@ class RecordTest(unittest.TestCase):
         self.assertAlmostEqual(float((many["rule"] > 0).mean()), .5, 1)
 
     def test_seeds_are_new(self):
-        self.assertEqual(len(e.seed_check()["ranges"]), 21)
+        self.assertEqual(len(e.seed_check()["ranges"]), 24)
 
 
 if __name__ == "__main__":

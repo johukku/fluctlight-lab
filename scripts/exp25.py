@@ -1,4 +1,4 @@
-"""Phase 1 experiment 25 (part plain), 25B (free), 25C (change) and the extensions 25D (timing), 25E (aware), 25F (rare), 25G (patient). Run on Linux via scripts/run_jax.sh."""
+"""Phase 1 experiment 25 (part plain), 25B (free), 25C (change) and the extensions 25D (timing), 25E (aware), 25F (rare), 25G (patient), 25H (habit). Run on Linux via scripts/run_jax.sh."""
 import argparse
 import csv
 import datetime as dt
@@ -25,21 +25,23 @@ PLAN, NOTES = "docs/experiments/phase1-forgetting.md", "docs/experiments/phase1-
 PLAN_COMMIT = "bec1d1e4b766053cac3ad7fa51803634622ea1b6"
 REF = "refs/heads/claude/phase1-forgetting"
 ARCHIVE = ROOT/"docs/results/forgetting"
-STUDY = dict(plain="25", free="25B", change="25C", timing="25D", aware="25E", rare="25F", patient="25G")
-BASE = dict(plain=(270, 271, 272), free=(273, 274, 275), change=(276, 277, 278), timing=(279, 280, 281), aware=(282, 283, 284), rare=(285, 286, 287), patient=(288, 289, 290))
+STUDY = dict(plain="25", free="25B", change="25C", timing="25D", aware="25E", rare="25F", patient="25G", habit="25H")
+BASE = dict(plain=(270, 271, 272), free=(273, 274, 275), change=(276, 277, 278), timing=(279, 280, 281), aware=(282, 283, 284), rare=(285, 286, 287), patient=(288, 289, 290),
+            habit=(291, 292, 293))
 UNITS = (8, 1024, None)                                     # confirm: from development
 STAGES = ("smoke", "dev", "confirm")
-SLOTS = dict(plain=192, free=192, change=192, timing=192, aware=1536, rare=1536, patient=1536)
+SLOTS = dict(plain=192, free=192, change=192, timing=192, aware=1536, rare=1536, patient=1536, habit=1536)
 TESTS = dict(free=16, patient=16)                           # test examples drawn for every slot, else one
-BATCH = dict(plain=512, free=512, change=512, timing=512, aware=256, rare=64, patient=128)       # units at once
-CHECKED, SHOWN = dict(plain=32, free=32, change=32, timing=32, aware=256, rare=32, patient=128), 2       # units followed by the reference, units kept slot by slot
+BATCH = dict(plain=512, free=512, change=512, timing=512, aware=256, rare=64, patient=128, habit=128)       # units at once
+CHECKED, SHOWN = dict(plain=32, free=32, change=32, timing=32, aware=256, rare=32, patient=128, habit=128), 2       # units followed by the reference, units kept slot by slot
 WHY = dict(plain="an action that puts one's own forecast back to zero, followed by a lesson; the schedule of lessons is fixed",
            free="lesson, erasing or rest at every slot; points on different accounts",
            change="the rule turns round by chance before each period; one example as a hint; one erasing may be chosen",
-           timing="the same loss charged at the moment of erasing or with the next lesson; a rule that turns round by chance",
+           timing="the same loss charged at the moment of erasing, with the next lesson, or three slots later whatever is done then; a rule that turns round by chance",
            aware="two sets of weights, chosen by how strong one's own forecast is; the body is put back at every slot",
            rare="how often the rule turns round, set at birth; the body is put back at every slot",
-           patient="how much of the trace is left after a move, set at birth, with an equal learning speed; the body is put back at every slot")
+           patient="how much of the trace is left after a move, set at birth, with an equal learning speed; the body is put back at every slot",
+           habit="weights set at birth so that lessons are frequent and erasing is rare; the body is put back at every slot")
 
 
 # ---- draws, one stream per unit and purpose ----
@@ -59,7 +61,7 @@ def draw(seeds, part):
 
 # ---- ways of living ----
 
-PAY = dict(G=m.GAIN, D=m.DEBT, B=m.BALANCE, I=m.AT_ONCE, J=m.OLD_TEST, L=m.LATER)
+PAY = dict(G=m.GAIN, D=m.DEBT, B=m.BALANCE, I=m.AT_ONCE, J=m.OLD_TEST, L=m.LATER, W=m.DELAYED)
 
 
 def usual(**k):
@@ -101,7 +103,7 @@ def timing_ways():
     out = {}
     for w, x in {"": {}, " turning": dict(world=m.BY_SLOT, h=1/32)}.items():
         way = functools.partial(m.way, task=m.FREE, **x)
-        out.update({n+w: way(points=PAY[n]) for n in "GDIJBL"})
+        out.update({n+w: way(points=PAY[n]) for n in "GDIJBLW"})
         out.update({"G sham"+w: way(erase=m.SHAM), "off"+w: way(beta=0.)})
     return out
 
@@ -137,7 +139,16 @@ def patient_ways():
     return out
 
 
-WAYS = dict(plain=plain_ways, free=free_ways, change=change_ways, timing=timing_ways, aware=aware_ways, rare=rare_ways, patient=patient_ways)
+def habit_ways():
+    out = {}
+    for w, x in {"": {}, " sees": dict(cue=m.SURE), " .5": dict(left=.5, pace=m.reach(.8)/m.reach(.5)), " .95": dict(left=.95, pace=m.reach(.8)/m.reach(.95))}.items():
+        way = functools.partial(m.way, task=m.FREE, reset=1, habit=1, **x)
+        out.update({n+w: way(points=PAY[n]) for n in ("GDI" if "." not in w else "GI")})
+        out.update({"G sham"+w: way(erase=m.SHAM), "off"+w: way(beta=0.)})
+    return out
+
+
+WAYS = dict(plain=plain_ways, free=free_ways, change=change_ways, timing=timing_ways, aware=aware_ways, rare=rare_ways, patient=patient_ways, habit=habit_ways)
 
 
 def twins(names):
@@ -198,12 +209,11 @@ def follow(z, ways, n):
     return ref.lives({k: np.repeat(v[:n], lives, 0) for k, v in z.items()}, {k: np.tile(v, n).astype(float if k not in m.WHOLE else int) for k, v in m.stack(ways).items()})
 
 
-def check(part, z, r, full, ways, audit):
-    """The first units once more in float64, from birth to the end, never put back on the recorded path.
+def compare(z, r, full, ways, n):
+    """The first n units once more in float64, from birth to the end, never put back on the recorded path. Returns the reference and, for every life, how far the run is from it.
 
-    An individual that reacts to its own habits lets rounding grow, so two calculations of a long life part at last. They may part only where
-    the chosen answer led by no more than the chances already differed, and that difference must have grown without a jump."""
-    n = min(CHECKED[part], len(r["g"]))
+    An individual that reacts to its own habits lets rounding grow, so two calculations of a long life part at last. They should part only where
+    the chosen answer led by no more than the chances already differed, and that difference should have grown without a jump."""
     q = follow(z, ways, n)
     flat = lambda v: np.asarray(v)[:n].reshape(n*len(ways), *v.shape[2:])
     slots = q["g"].shape[1]
@@ -215,41 +225,50 @@ def check(part, z, r, full, ways, audit):
     together = np.arange(slots) <= at[:, None]              # chances are settled before the choice, so the slot of the first difference still counts
     so_far = np.maximum.accumulate(gap, 1)
     fold = np.tile([2. if w["left"] < .9 else 6. for w in ways], n)      # with a long trace one point moves many past answers at once
-    jump = np.where(together[:, 1:], gap[:, 1:]-fold[:, None]*so_far[:, :-1], 0.).max()
-    require(jump < 1e-5, f"the chances leave the reference in one step: {jump}")
-    lead = q["lead"][apart, at[apart]]
-    allowed = 1e-4+2*gap[apart, at[apart]]
-    require((lead <= allowed).all(), f"a choice differs from the reference with a lead of {lead.max() if len(lead) else 0}")
-    most = np.where(together, gap, 0.).max(1)
-    require(slots > 192 or most.max() < 1e-4, f"the chances of a short life differ by {most.max()}")
-    same = ~apart
+    here = np.arange(len(at)), np.minimum(at, slots-1)
     late = np.arange(slots) >= slots//2
     free = flat(np.broadcast_to(np.array([w["task"] == m.FREE for w in ways]), r["alive"].shape))
     asked = free[:, None] | (np.arange(slots) % m.PERIOD == 0)
     mean = lambda x, on: (x*on.reshape(*on.shape, *[1]*(x.ndim-2))).sum(1)/on.sum(1).reshape(-1, *[1]*(x.ndim-2))
     want = dict(late=mean(q["chance"], asked & late), e=q["e"].mean(1), e_late=q["e"][:, late].mean(1), e_end=q["e"][:, -1], w=q["w"], base=q["base"], stock=q["body"]+q["reserve"], fell=q["fell"], lost=q["lost"],
                 push=q["push"], points=q["points"])
-    off = {k: np.maximum(np.abs(v-flat(r[k]))-3e-5*np.abs(v), 0).reshape(len(same), -1).max(1) for k, v in want.items()}     # a long sum in float32 is only as fine as its size
-    worst = {k: float(v[same].max()) for k, v in off.items()}
-    slack = 2e-3+np.where([slots > 192], 20*most, 0.)       # a short life must agree outright
-    for k, v in off.items():
-        require((v[same] <= (slack[same] if k in ("late", "w", "base", "push") else 2e-3)).all(), f"the reference disagrees: {k} {worst[k]}")
-    audit.update(lives=len(apart), choices=int(apart.size*slots), lives_apart=int(apart.sum()), first_difference=[int(v) for v in np.sort(at[apart])[:3]], widest_lead_there=float(lead.max()) if len(lead) else 0.,
-                 widest_gap_while_together=float(most.max()), largest_step_beyond_allowed=float(jump), worst=worst)
+    off = {k: np.maximum(np.abs(v-flat(r[k]))-3e-5*np.abs(v), 0).reshape(len(at), -1).max(1) for k, v in want.items()}     # a long sum in float32 is only as fine as its size
+    return want, dict(apart=apart, at=at, jump=np.where(together[:, 1:], gap[:, 1:]-fold[:, None]*so_far[:, :-1], 0.).max(1), most=np.where(together, gap, 0.).max(1),
+                      lead=np.where(apart, q["lead"][here], 0.), allowed=np.where(apart, 1e-4+2*gap[here], 0.), off=off)
+
+
+def slack(k, most, slots):
+    """How far a number may be from the reference where both made the same choices: a short life must agree outright."""
+    return 2e-3+(np.where(slots > 192, 20*most, 0.) if k in ("late", "w", "base", "push") else 0.)
+
+
+def check(part, z, r, full, ways, audit):
+    """Wrong numbers stop the run. How rounding grew is only judged and written down (`beyond`): stopping there would open the seeds for nothing."""
+    n, slots = min(CHECKED[part], len(r["g"])), r["g"].shape[-1]
+    want, d = compare(z, r, full, ways, n)
+    apart, same = d["apart"], ~d["apart"]
+    beyond = [text for bad, text in ((d["jump"].max() >= 1e-5, f"the chances leave the reference in one step: {d['jump'].max()}"),
+                                     ((d["lead"] > d["allowed"]).any(), f"a choice differs from the reference with a lead of {d['lead'].max()}"),
+                                     (slots <= 192 and d["most"].max() >= 1e-4, f"the chances of a short life differ by {d['most'].max()}")) if bad]
+    worst = {k: float(v[same].max(initial=0.)) for k, v in d["off"].items()}
+    for k, v in d["off"].items():
+        require((v <= slack(k, d["most"], slots))[same].all(), f"the reference disagrees: {k} {worst[k]}")
+    audit.update(lives=len(apart), choices=int(apart.size*slots), lives_apart=int(apart.sum()), first_difference=[int(v) for v in np.sort(d["at"][apart])[:3]], widest_lead_there=float(d["lead"].max()),
+                 widest_gap_while_together=float(d["most"].max()), largest_step_beyond_allowed=float(d["jump"].max()), worst=worst, beyond=beyond)
     if slots > 192:                                         # and the averages that are judged, with every life in float64
         names = list(WAYS[part]())
         other = {k: whole_parts(k, want[k].reshape(n, len(ways), *want[k].shape[1:])) for k in KEEP[part] if k in want}
         mine = {k: whole_parts(k, r[k][:n]) for k in other}
         if set(KEEP[part]) == set(other):
             x, y = (st.COLUMNS[part](st.Kept(dict(v, **{"names_"+k: names for k in v}))) for v in (mine, other))
-            audit["columns_float32_minus_float64"] = {row[0]: dict(mean=float(d.mean()), error=float(d.std(ddof=1)/np.sqrt(n))) for row, d in zip(st.ROWS[part], (x-y).T)}
+            audit["columns_float32_minus_float64"] = {row[0]: dict(mean=float(c.mean()), error=float(c.std(ddof=1)/np.sqrt(n))) for row, c in zip(st.ROWS[part], (x-y).T)}
             require(all(abs(v["mean"]) <= 4*v["error"]+1e-4 for v in audit["columns_float32_minus_float64"].values()), "single and double precision differ on average")
 
 
 # ---- all lives of a part ----
 
 FOLLOWED = dict(                                            # lives whose every choice goes into the record
-    plain=None, change=None, free=("G", "D", "B", "G sham", "off", "none", "G new", "D new"), timing=("G", "D", "I", "J", "L", "G turning", "I turning"), aware=(), rare=("G 1/2", "D 1/2", "D 1/32"), patient=())
+    plain=None, change=None, free=("G", "D", "B", "G sham", "off", "none", "G new", "D new"), timing=("G", "D", "I", "J", "L", "W", "G turning", "I turning"), aware=(), rare=("G 1/2", "D 1/2", "D 1/32"), patient=(), habit=())
 KEEP = dict(                                                # numbers per unit that go into the record, and for which lives (None: all)
     plain=dict(late=None, e_late=None, odds=lambda n: n.endswith("first"), first=lambda n: n.endswith("first"), e_first=lambda n: n.endswith("first")),
     free=dict(late=None, e=None, e_end=("G", "D", "B", "G sham", "off", "none"), fell=None, lost=("G", "D", "B", "G sham", "off")),
@@ -257,6 +276,7 @@ KEEP = dict(                                                # numbers per unit t
     timing=dict(late=None, e=None, fell=None, e_turned=lambda n: "turning" in n),
     aware=dict(late=None, e_late=None, e_end=None),
     patient=dict(late=None, e_late=None, e_end=None),
+    habit=dict(late=None, e_late=None, e_end=None),
     rare=dict(late=None, e_late=("G 1/2", "D 1/2", "D 1/32"), branch_p=("G 1/2", "D 1/2", "G 1/32", "D 1/32"), branch_error=None))
 
 def whole_parts(what, v):
@@ -289,7 +309,9 @@ def lives(seeds, part, ways, audit):
             check(part, z, r, full, listed, audit)
             del full
         lines.append(f"{s[0]} {len(s)} {stamp(r)}")
-        audit["unbalanced"] = max(audit.get("unbalanced", 0.), float(np.abs(r["unbalanced"]).max()))
+        works = [i for i, w in enumerate(listed) if w["erase"] == m.REAL]
+        for k, v in dict(unbalanced=r["unbalanced"], branch_identity=r["branch_gap_check"][:, works]).items():
+            audit[k] = max(audit.get(k, 0.), float(np.abs(v).max()))
         most = r["end"].max((-1, -2)) if part in ("plain", "free", "timing") else np.zeros(r["alive"].shape)
         now = {k: np.nansum(r[k].astype(float), 0) for k in ("late", "early", "e", "e_late", "e_end", "fell", "lost", "push", "points", "counts", "clips", "stock", "odds", "first", "e_first", "turns", "known", "blank_share",
                                                              "branch_p", "branch_error", "branch_mixed", "branch_by_hint", "branch_right", "branch_split")}
@@ -409,7 +431,7 @@ def differences(part, k, ways):
         return out
     if part == "timing":
         out = {f"{what}, {a}{w} - {b}{w}": d(f(a+w), f(b+w)) for what, f in (("chance of erasing", k.chance), ("chance of a lesson", lambda n: k.chance(n, 0)), ("rounds", k.rounds), ("error", k.error)) for w in ("", " turning")
-               for a, b in (("G", "I"), ("D", "I"), ("J", "I"), ("L", "I"), ("L", "D"), ("G", "D"), ("off", "I"), ("off", "D"), ("off", "G"), ("B", "D"))}
+               for a, b in (("G", "I"), ("D", "I"), ("J", "I"), ("L", "I"), ("L", "D"), ("W", "I"), ("L", "W"), ("G", "D"), ("off", "I"), ("off", "D"), ("off", "G"), ("B", "D"))}
         out.update({f"error in the 16 slots after a turn, {a} - {b}": st.short((lambda x: x[np.isfinite(x)])(k.of("e_turned", a+" turning")-k.of("e_turned", b+" turning"))) for a, b in (("I", "G"), ("D", "G"), ("J", "I"), ("L", "I"), ("off", "I"), ("G sham", "G"), ("I", "D"))})
         return out
     if part == "patient":
@@ -422,10 +444,18 @@ def differences(part, k, ways):
         return out
     if part == "aware":
         e = lambda n: k.error(n, what="e_late")
-        out = {f"error, {a} - {b}": d(e(a), e(b)) for a, b in (("G", "I"), ("D", "I"), ("G", "off"), ("D", "off"), ("I", "off"), ("G sees", "D sees"), ("G sees", "off sees"), ("D sees", "off sees"), ("I sees", "I"), ("D sees", "D"))}
+        out = {f"error, {a} - {b}": d(e(a), e(b)) for a, b in (("G", "I"), ("D", "I"), ("G", "off"), ("D", "off"), ("I", "off"), ("G sees", "D sees"), ("G sees", "off sees"), ("D sees", "off sees"), ("I sees", "I"), ("D sees", "D"), ("off sees", "off"), ("G sham sees", "G sham"))}
         out.update({f"chance of erasing when {w}, {n} - sham": d(k.chance(n+" sees", which=i), k.chance("G sham sees", which=i)) for i, w in enumerate(("not certain", "certain")) for n in "GDI"})
         out.update({f"chance of a lesson when {w}, {n} - no points": d(k.chance(n+" sees", 0, i), k.chance("off sees", 0, i)) for i, w in enumerate(("not certain", "certain")) for n in "GDI"})
         out.update({f"chance of erasing, {n} - sham": d(k.chance(n), k.chance("G sham")) for n in "GDI"})
+        return out
+    if part == "habit":
+        does = ("error", lambda n: k.error(n, what="e_late")), ("chance of erasing", k.chance), ("chance of a lesson", lambda n: k.chance(n, 0))
+        out = {f"{what}, {a}{w} - {b}{w}": d(f(a+w), f(b+w)) for what, f in does for w in ("", " sees", " .5", " .95") for a, b in (("G", "off"), ("D", "off"), ("I", "off"), ("G", "G sham"), ("G", "I"), ("G", "D"))
+               if "D" not in (a, b) or "." not in w}
+        out.update({f"{what}, {n}: sees - does not": d(f(n+" sees"), f(n)) for what, f in does for n in ("G", "D", "I", "G sham", "off")})
+        out.update({f"{what}, {n}: trace .95 - .5": d(f(n+" .95"), f(n+" .5")) for what, f in does for n in ("G", "I", "G sham", "off")})
+        out.update({f"chance of erasing when {w}, {n} - sham": d(k.chance(n+" sees", which=i), k.chance("G sham sees", which=i)) for i, w in enumerate(("not certain", "certain")) for n in "GDI"})
         return out
     out = {}
     for q, h in CHANCES.items():
@@ -483,8 +513,11 @@ FIXED = ("study", "part", "stage", "exp_id", "git_commit", "timestamp", "started
 def seed_check():
     new = [(b*10**6, b*10**6+65536) for p in BASE.values() for b in p]
     with (ROOT/"runs/registry.csv").open(newline="") as stream_:
-        used = {int(b) for r in csv.DictReader(stream_) if not r["exp_id"].startswith("exp25") for b in re.findall(r"\d{6,}", r["seed"])}
+        rows = [(r["exp_id"], int(b)) for r in csv.DictReader(stream_) for b in re.findall(r"\d{6,}", r["seed"])]
+    used = {b for eid, b in rows if not eid.startswith("exp25")}
     require(all(b <= o or o+100_000 <= a for a, b in new for o in used), "seed range already used")
+    own = {f"exp25{p}_{s}": b*10**6 for p, bases in BASE.items() for s, b in zip(STAGES, bases)}
+    require(all(own.get("_".join(eid.split("_")[:2])) == b for eid, b in rows if eid.startswith("exp25")), "a stage of this experiment has used the seeds of another")
     return dict(ranges=new, past_starts=len(used))
 
 
@@ -544,7 +577,7 @@ def main():
         report["_seeds"] = base+np.arange(n)
         work(name, out, report)
         json.dumps({k: v for k, v in report.items() if k != "_seeds"}, allow_nan=False)      # a report that cannot be saved is a failure
-        report["status"] = "ok"
+        report["status"] = "audit failed" if report["checks"]["beyond"] else "ok"
     except BaseException:
         (out/"error.txt").write_text(traceback.format_exc())
         raise
@@ -553,7 +586,7 @@ def main():
         seconds, vram = round(time.perf_counter()-begun, 4), peak()
         rss = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024, 2)
         report.update(duration_sec=seconds, peak_vram_mib=vram, peak_rss_mib=rss)
-        (out/"summary.json").write_text(json.dumps(report if report["status"] == "ok" else {k: v for k, v in report.items() if k in FIXED}, allow_nan=False, indent=1, ensure_ascii=False)+"\n")
+        (out/"summary.json").write_text(json.dumps(report if report["status"] != "failed" else {k: v for k, v in report.items() if k in FIXED}, allow_nan=False, indent=1, ensure_ascii=False)+"\n")
         with (ROOT/"runs/registry.csv").open("a", newline="") as stream_:
             fcntl.flock(stream_, fcntl.LOCK_EX)
             csv.writer(stream_, lineterminator="\n").writerow([

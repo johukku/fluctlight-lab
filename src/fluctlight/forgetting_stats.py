@@ -1,4 +1,4 @@
-"""Scores for experiments 25 and 25B to 25G. float64 NumPy; imports no model code."""
+"""Scores for experiments 25 and 25B to 25H. float64 NumPy; imports no model code."""
 import numpy as np
 
 from fluctlight.durable_stats import describe, z_value
@@ -88,7 +88,12 @@ def patient(k):
     return np.stack([e("G .95")-e("G .5"), k.chance("G .95")-k.chance("G .5"), e("I .95")-e("I .5"), e("G .95")-e("I .95"), e("D .5")-e("I .5")], 1)
 
 
-COLUMNS = dict(plain=plain, free=free, change=change, timing=timing, aware=aware, rare=rare, patient=patient)
+def habit(k):
+    e = lambda n: k.error(n, what="e_late")
+    return np.stack([k.chance("G")-k.chance("G sham"), e("G")-e("off"), k.chance("G sees", which=1)-k.chance("G sham sees", which=1), e("D")-e("off"), e("I")-e("off"), k.chance("G .95")-k.chance("G .5")], 1)
+
+
+COLUMNS = dict(plain=plain, free=free, change=change, timing=timing, aware=aware, rare=rare, patient=patient, habit=habit)
 ROWS = dict(                                                # name, limit (a number to exceed, or a pair to stay inside of), wanted half width
     plain=[("A1 chance of erasing, G - its sham", .02, .005), ("A2 chance of erasing, G - D", .02, .005), ("A3 error, G - D", .005, .002)],
     free=[("B1 chance of erasing, G - its sham", .01, .004), ("B2 rounds, G - the schedule of its sham", .5, .15), ("B3 rounds, G - no points", .5, .15),
@@ -103,7 +108,9 @@ ROWS = dict(                                                # name, limit (a num
     rare=[("F1 1/2: error, always - D", .01, .004), ("F2 1/2: error, D - rule", .01, .004), ("F3 1/32: error, D - never", .01, .004), ("F4 1/64: error, rule - never", .005, .002),
           ("F5 1/32: error, G - D", .01, .004), ("F6 1/2: D: chance of erasing, hint does not fit - fits", .2, .01)],
     patient=[("G1 G: error, trace .95 - .5", .05, .01), ("G2 G: chance of erasing, trace .95 - .5", .05, .01), ("G3 I: error, trace .95 - .5", .02, .01), ("G4 .95: error, G - I", .05, .01),
-             ("G5 .5: error, D - I", .05, .01)])
+             ("G5 .5: error, D - I", .05, .01)],
+    habit=[("H1 chance of erasing, G - its sham", .02, .005), ("H2 error, G - no points", .02, .005), ("H3 sees: chance of erasing when certain, G - its sham", .05, .01),
+           ("H4 error, D - no points", (-np.inf, .02), .005), ("H5 error, I - no points", (-np.inf, .02), .005), ("H6 G: chance of erasing, trace .95 - .5", .05, .01)])
 ASTRA = ("plain", "free", "change")                         # one family of 13 columns over three parts
 TESTS = {p: sum(len(ROWS[q]) for q in ASTRA) if p in ASTRA else len(ROWS[p]) for p in ROWS}
 REPS = {p: 50_000 if p in ASTRA else 20_000 for p in ROWS}
@@ -164,13 +171,15 @@ def history(z, g, periods, erase_works, taught=True, turns=None):
 
 
 def points_of(way, h, g, periods):
-    """The points of a life from its choices and the draws. way: G, B, D, I, J or L."""
+    """The points of a life from its choices and the draws. way: G, B, D, I, J, L or W."""
     loss = lambda v, x: (v-x)**2
     lesson, erased = periods | (g == 0), g == 1
     v, u = h["test"], h["after"]
     after = dict(B=lambda: loss(h["exam"], h["held"])-loss(v, u), D=lambda: loss(v, h["held"])-loss(v, u)).get(way, lambda: loss(v, h["before"])-loss(v, u))()
-    at_once = dict(I=lambda: loss(v, h["start"])-loss(v, h["before"]), L=lambda: loss(v, h["start"])-loss(v, h["before"]), J=lambda: loss(h["exam"], h["start"])-loss(h["exam"], h["before"])).get(way, lambda: np.zeros_like(v))()
-    losses = np.where(erased, at_once, 0)
+    fall = lambda: loss(v, h["start"])-loss(v, h["before"])
+    losses = np.where(erased, dict(I=fall, L=fall, W=fall, J=lambda: loss(h["exam"], h["start"])-loss(h["exam"], h["before"])).get(way, lambda: np.zeros_like(v))(), 0)
+    if way == "W":                                          # each loss arrives three slots later; what would arrive after the end is never charged
+        losses = np.concatenate([np.zeros((len(g), 3)), losses[:, :-3]], 1)
     if way == "L":                                          # each loss waits for the next lesson; what no lesson follows is never charged
         total = np.cumsum(losses, 1)
         settled = np.maximum.accumulate(np.where(lesson, np.arange(lesson.shape[1]), -1), 1)
