@@ -17,6 +17,7 @@ PARTS = ("plain", "free", "change", "timing", "aware", "rare", "patient")
 ODDS = ("0", "1/64", "1/32", "1/16", "1/8", "1/4", "1/2")
 DOTS = (0, (1, 1.4))
 BLANK = .64
+COLOR = dict(G=GOLD, D=VIOLET, I=TEAL, L=VIOLET, B=GRAY, off=GRAY)              # one colour for one way of paying, in every panel
 
 
 def load(root, stage):
@@ -40,19 +41,20 @@ class Curves:
 def more(ax, s, c):
     ax.set_title("① 消した後の上達にも点が付くと、消す手が増える", loc="left", pad=12)
     x = np.arange(1, 25)
-    for life, color, line, name in (("G", GOLD, "-", "消した後の上達にも点（G）"), ("G sham", INK, DOTS, "同じ点、消去は見せかけ"), ("B", VIOLET, "-", "損も引く・別の見本で（B）"), ("D", TEAL, "-", "消した分を次の練習で引く（D）")):
+    for life, color, line, name in (("G", GOLD, "-", "消した後の上達にも点（G）"), ("G sham", INK, DOTS, "同じ点、消去は見せかけ"), ("B", GRAY, "-", "損も引く・別の見本で（B）"), ("D", VIOLET, "-", "消した分を次の練習で引く（D）")):
         ax.plot(x, c["plain"].erasing(life), color=color, ls=line, lw=2.4 if line == "-" else 1.8, label=name)
     percent(ax)
     ax.set_xlim(1, 24)
     ax.set_xticks([1, 6, 12, 18, 24])
-    ax.set_xlabel("何回目の機会か（実験25、8枠に一度だけ選べる。必ず練習が続く。50%が「どちらでもない」）")
+    ax.set_xlabel("何回目の機会か（実験25、8枠に一度だけ選び、必ず練習が続く。50%＝五分五分）")
     legend(ax)
 
 
 def knows(ax, s, _):
     ax.set_title("② いつでも消せる個体は、どの払い方でも知識の多くを失う", loc="left", pad=12)
     free, timing = s["free"], s["timing"]
-    got = (("消す手が無い", free, "none", 1, INK), ("その場で引く（I）", timing, "I", 0, TEAL), ("消した後の上達にも点（G）", free, "G", 0, GOLD), ("損も引く・別の見本で（B）", free, "B", 0, GRAY), ("次の練習で引く（D）", free, "D", 0, GRAY), ("点がない", free, "off", 0, GRAY))
+    got = (("消す手が無い", free, "none", 1, INK), ("消した瞬間に引く（I）", timing, "I", 0, TEAL), ("消した後の上達にも点（G）", timing, "G", 0, GOLD), ("損も引く・別の見本で（B）", timing, "B", 0, GRAY), ("次の練習で引く（D）", timing, "D", 0, VIOLET),
+           ("Iと同じ額を次の練習で（L）", timing, "L", 0, VIOLET), ("点がない", timing, "off", 0, GRAY))
     for y, (_, t, life, side, color) in enumerate(got):
         v = t["lives"][life]["e"][side]
         ax.barh(y, v, height=.56, color=color)
@@ -61,14 +63,14 @@ def knows(ax, s, _):
     ax.axvline(BLANK, color=INK, lw=1.2, ls=":")
     ax.text(BLANK-.01, -.5, "白紙のまま 0.64", ha="right", va="top", fontsize=10)
     ax.set_xlim(0, .7)
-    ax.set_xlabel("一生の外れの平均（実験25B、「その場で引く」だけ25D。小さいほどよく知っている）")
+    ax.set_xlabel("一生の外れの平均（実験25D、「消す手が無い」だけ25B。小さいほどよく知っている）")
 
 
 def pushed(ax, s, _):
     ax.set_title("③ 遅れて届く減点は、消す手ではなく、練習する気を削る", loc="left", pad=12)
     late, once = s["timing"]["lives"]["D"]["push"][0], s["timing"]["lives"]["I"]["push"][2]
     x = np.arange(3)
-    for k, (v, color, name) in enumerate(((late, GOLD, "次の練習で引く（D）：消した後、最初の練習で届く点"), (once, TEAL, "その場で引く（I）：消した枠で届く点"))):
+    for k, (v, color, name) in enumerate(((late, VIOLET, "次の練習で引く（D）：消した後、最初の練習で届く点"), (once, TEAL, "消した瞬間に引く（I）：消した枠で届く点"))):
         ax.bar(x+.4*k-.2, v, width=.36, color=color, label=name)
         for a, b in zip(x, v):
             ax.text(a+.4*k-.2, b+(.03 if b >= 0 else -.03), number(b, 2), ha="center", va="bottom" if b >= 0 else "top", fontsize=10.5)
@@ -84,12 +86,12 @@ def seldom(ax, s, _):
     ax.set_title("④ 変化がまれな世界では、消す手は知識を悪くするだけ", loc="left", pad=12)
     lives, x = s["rare"]["lives"], np.arange(len(ODDS))
     h = np.array([0, 1/64, 1/32, 1/16, 1/8, 1/4, 1/2])
-    for life, color, line, name in (("G", GOLD, "-", "Gで払われる個体"), ("D", TEAL, "-", "Dで払われる個体"), ("never", INK, "-", "決まり：必ず残す"), ("always", GRAY, "--", "決まり：必ず消す"), ("rule", VIOLET, "--", "決まり：手がかりと合わなければ消す")):
+    for life, color, line, name in (("G", GOLD, "-", "Gで払われる個体"), ("D", VIOLET, "-", "Dで払われる個体"), ("never", INK, "--", "決まり：必ず残す"), ("always", GRAY, "--", "決まり：必ず消す"), ("rule", TEAL, "--", "決まり：手がかりと合わなければ消す")):
         e = np.array([lives[f"{life} {q}"]["branch_error"] for q in ODDS])
         ax.plot(x, (1-h)*e[:, 0]+h*e[:, 1], ls=line, marker="o", ms=5, color=color, lw=2.4 if line == "-" else 1.8, label=name)
     ax.set_xticks(x, ["裏返らない", *ODDS[1:]])
     ax.set_ylim(0, None)
-    ax.set_xlabel("8枠ごとに規則が裏返る確率（実験25F、手がかりを見て選んだ後、最初の練習での外れ）")
+    ax.set_xlabel("8枠ごとに規則が裏返る確率（実験25F、選んだ後の最初の練習での外れ）")
     legend(ax)
 
 
@@ -116,18 +118,18 @@ def loop(ax, s, c):
 
 def patient(ax, s, _):
     ax.set_title("⑥ 先まで見る個体ほど、よく知っているか", loc="left", pad=12)
-    lives, x, n = s["patient"]["lives"], np.arange(3), s["patient"]["units"]
-    for life, color, name in (("off", GRAY, "点がない"), ("G", GOLD, "G"), ("D", VIOLET, "D"), ("I", TEAL, "I")):
+    lives, x = s["patient"]["lives"], np.arange(3)
+    for life, name in (("off", "点がない"), ("G", "G"), ("D", "D"), ("I", "I")):
         y = [lives[f"{life} {t}"]["e_late"][0] for t in (".5", ".8", ".95")]
-        ax.plot(x, y, "-o", ms=6, color=color, lw=2.4, label=name)
+        ax.plot(x, y, "-o", ms=6, color=COLOR[life], lw=2.4, label=name)
         for a, b in zip(x, y):
-            ax.text(a, b+.014, f"{b:.2f}", ha="center", fontsize=10)
+            low = life in "DI"                              # above or below the point, so that no two numbers meet
+            ax.text(a, b+(-.016 if low else .014), f"{b:.2f}", ha="center", va="top" if low else "bottom", fontsize=10)
     ax.set_xticks(x, ["短い（0.5）", "いつもの（0.8）", "長い（0.95）"])
     ax.set_xlim(-.3, 2.3)
     ax.set_ylim(0, None)
-    ax.set_xlabel("点が、どれだけ前の行動まで届くか（実験25G、一手ごとに残る割合。一生の後半の外れ）")
+    ax.set_xlabel("点がどれだけ前の行動まで届くか（実験25G、一手ごとに残る割合。後半の外れ）")
     legend(ax, 4)
-    assert n
 
 
 def plot(root, stage, path):
