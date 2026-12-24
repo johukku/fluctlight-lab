@@ -30,7 +30,7 @@ BASE = dict(plain=(270, 271, 272), free=(273, 274, 275), change=(276, 277, 278),
 UNITS = (8, 1024, None)                                     # confirm: from development
 STAGES = ("smoke", "dev", "confirm")
 SLOTS = dict(plain=192, free=192, change=192, timing=192, aware=1536, rare=1536, patient=1536)
-TESTS = dict(free=16)                                       # test examples drawn for every slot, else one
+TESTS = dict(free=16, patient=16)                           # test examples drawn for every slot, else one
 BATCH = dict(plain=512, free=512, change=512, timing=512, aware=256, rare=64, patient=128)       # units at once
 CHECKED, SHOWN = dict(plain=32, free=32, change=32, timing=32, aware=256, rare=32, patient=128), 2       # units followed by the reference, units kept slot by slot
 WHY = dict(plain="an action that puts one's own forecast back to zero, followed by a lesson; the schedule of lessons is fixed",
@@ -133,6 +133,7 @@ def patient_ways():
         way = functools.partial(m.way, task=m.FREE, reset=1, left=left, pace=m.reach(.8)/m.reach(left))
         out.update({f"{n} {name}": way(points=PAY[n]) for n in "GDI"})
         out.update({f"G sham {name}": way(erase=m.SHAM), f"off {name}": way(beta=0.)})
+        out.update({f"{n} {name} 16 tests": way(points=PAY[n], tests=16) for n in "GI" if left != .8})
     return out
 
 
@@ -416,6 +417,8 @@ def differences(part, k, ways):
         out = {f"{what}, {t}: {a} - {b}": d(f(f"{a} {t}"), f(f"{b} {t}")) for what, f in (("error", e), ("chance of erasing", k.chance), ("chance of a lesson", lambda n: k.chance(n, 0))) for t in times
                for a, b in (("G", "I"), ("D", "I"), ("G", "D"), ("G", "off"), ("D", "off"), ("I", "off"), ("G", "G sham"))}
         out.update({f"{what}, {n}: {a} - {b}": d(f(f"{n} {a}"), f(f"{n} {b}")) for what, f in (("error", e), ("chance of erasing", k.chance)) for n in ("G", "D", "I", "off") for a, b in ((".8", ".5"), (".95", ".8"), (".95", ".5"))})
+        out.update({f"{what}, {n} with 16 tests: .95 - .5": d(f(f"{n} .95 16 tests"), f(f"{n} .5 16 tests")) for what, f in (("error", e), ("chance of erasing", k.chance)) for n in "GI"})
+        out["error, .95 with 16 tests: G - I"] = d(e("G .95 16 tests"), e("I .95 16 tests"))
         return out
     if part == "aware":
         e = lambda n: k.error(n, what="e_late")

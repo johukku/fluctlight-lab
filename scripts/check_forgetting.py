@@ -209,35 +209,58 @@ def replay(folder, part, blocks):
     print(f"  replay {part}: {blocks} of {len(starts)} blocks rebuilt from seeds with the archived SHA-256; float64 reference on their last units: {total}", flush=True)
 
 
-def second(folder, part, units):
-    """Every life of the first units, by the other implementation. Long lives part by rounding, so there only the first 400 slots are compared."""
-    e = experiment()
+def one_life(job):
+    """By the other implementation, in a process of its own."""
+    import sys
+    sys.path[:0] = [str(ROOT/"src")]
     from fluctlight import forgetting_second
+    tape, how = job
+    return forgetting_second.live(tape, **how)
+
+
+def second(folder, part, units):
+    """Every life of the first units, by the implementation written from the plan alone. A short life must be that of the run, from birth to the end.
+    In a long one rounding grows about tenfold in 100 slots, so the run (float32) is compared over 200 slots, and the float64 reference of the run over the whole life."""
+    from multiprocessing import get_context
+    e = experiment()
     m = e.m
-    words = dict(task=("periods", "free"), points=("G", "B", "D", "I", "J", None), erase=("real", "sham", "none"), cue=("none", "match", "coin", "sure"), mind=("learned", "never", "always", "rule"),
+    words = dict(task=("periods", "free"), points=("G", "B", "D", "I", "J", None, "L"), erase=("real", "sham", "none"), cue=("none", "match", "coin", "sure"), mind=("learned", "never", "always", "rule"),
                  world=("still", "by period", "by slot"))
-    s, ways = json.loads((folder/"summary.json").read_text()), {k: w for k, w in e.WAYS[part]().items() if w["left"] == m.WAY["left"] and w["pace"] == 1}      # settings that came later are not in it
-    z, stop, worst, lives = e.draw(s["seed_base"]+np.arange(units), part), min(s["slots"], 400), {}, 0
-    r, _, full = e.go(z, m.stack(list(ways.values())), True)
+    s, ways = json.loads((folder/"summary.json").read_text()), e.WAYS[part]()
+    z, slots, jobs = e.draw(s["seed_base"]+np.arange(units), part), s["slots"], []
     for u in range(units):
-        tape = {k: v[u] for k, v in z.items()}
-        tape = {k: v[:stop] if k in ("v", "z", "noise", "turn") else v for k, v in tape.items()}
-        for i, (name, w) in enumerate(ways.items()):
+        for w in ways.values():
             how = {k: v[w[k]] for k, v in words.items()}
             if w["points"] == m.FIXED:
                 how["points"] = ("pays keeping", "pays erasing")[w["favoured"]]
-            q = forgetting_second.live(tape, **how, beta=float(np.float32(w["beta"])), alpha=float(np.float32(w["alpha"])), h=float(np.float32(w["h"])), taught=bool(w["taught"]), first=None if w["first"] < 0 else w["first"],
-                                       tests=w["tests"], reset=bool(w["reset"]))
-            assert np.array_equal(q["g"], r["g"][u, i, :stop]), (part, name, u)
-            drawn = (q["kit"] >= 0) & (how["mind"] == "learned")    # elsewhere it writes 1 for the only answer that is open
-            pairs = [("chance", q["chance"][drawn], full["chance"][u, i, :stop][drawn]), ("point", q["point"], full["point"][u, i, :stop]), ("error", q["e"], full["e"][u, i, :stop])]
-            if stop == s["slots"]:
-                pairs += [("w", q["w"], r["w"][u, i]), ("stock", q["body"]+q["reserve"], r["stock"][u, i]), ("fell", q["fell"], r["fell"][u, i]), ("lost", q["lost"], r["lost"][u, i])]
-            for k, a, b in pairs:
-                worst[k] = max(worst.get(k, 0.), float(np.abs(np.asarray(a, float)-b).max()))
-            lives += 1
-    assert max(worst.values()) < 5e-3, worst
-    print(f"  second implementation, {part}: {lives} lives, {lives*stop} choices, all the same; largest differences {({k: float(f'{v:.1e}') for k, v in worst.items()})}", flush=True)
+            how |= {k: float(np.float32(w[k])) for k in ("beta", "alpha", "h", "left", "pace")}
+            jobs.append(({k: v[u] for k, v in z.items()}, dict(how, taught=bool(w["taught"]), first=None if w["first"] < 0 else w["first"], tests=w["tests"], reset=bool(w["reset"]))))
+    with get_context("spawn").Pool(4) as pool:
+        lives = pool.map(one_life, jobs, chunksize=max(1, len(jobs)//32))
+    r, _, full = e.go(z, m.stack(list(ways.values())), True)
+    flat = lambda v: np.asarray(v).reshape(len(jobs), *np.shape(v)[2:])
+    run = {k: flat(v) for k, v in dict(full, **{k: r[k] for k in ("g", "w", "stock", "fell", "lost")}).items()}
+    sides, worst, ends = [("run", run, slots if slots <= 200 else 200)], {}, []
+    if slots > 200:
+        q = e.follow(z, list(ways.values()), units)
+        sides.append(("reference", dict(q, stock=q["body"]+q["reserve"]), slots))
+    for side, those, stop in sides:
+        for i, (q, (_, how)) in enumerate(zip(lives, jobs)):
+            differ = np.flatnonzero(q["g"][:stop] != those["g"][i, :stop])
+            to = int(differ[0]) if len(differ) else stop
+            assert to == stop or (side == "reference" and to >= 1000), (part, side, list(ways)[i % len(ways)], i//len(ways), to)
+            ends += [to == stop] if side == "reference" else []
+            drawn = (q["kit"][:to] >= 0) & (how["mind"] == "learned")       # elsewhere it writes 1 for the only answer that is open
+            pairs = [("chance", q["chance"][:to][drawn], those["chance"][i, :to][drawn]), ("point", q["point"][:to], those["point"][i, :to]), ("error", q["e"][:to], those["e"][i, :to])]
+            if to == slots:
+                pairs += [("w", q["w"], those["w"][i]), ("stock", q["body"]+q["reserve"], those["stock"][i]), ("fell", q["fell"], those["fell"][i]), ("lost", q["lost"], those["lost"][i])]
+            for k, x, y in pairs:
+                assert np.size(x) or how["mind"] != "learned"
+                worst[side, k] = max(worst.get((side, k), 0.), float(np.abs(np.asarray(x, float)-y).max(initial=0.)))
+    assert max(v for (side, k), v in worst.items() if side == "run") < 5e-3 and max((v for (side, k), v in worst.items() if side == "reference"), default=0) < .05, worst
+    for side, _, stop in sides:
+        print(f"  second implementation, {part}: {len(jobs)} lives against the {side}, first {stop} of {slots} slots, all choices the same{f' ({sum(ends)} lives to the very end, the others past slot 1000)' if side == 'reference' else ''}; "
+              f"largest differences {({k: float(f'{v:.1e}') for (at, k), v in worst.items() if at == side})}", flush=True)
 
 
 if __name__ == "__main__":
