@@ -2,7 +2,8 @@
 
 --after prints the counts made after the confirmation (when lives ended, who was saved or lost, survivors alone); none is judged.
 --replay N also rebuilds N evenly spaced blocks of each part from their seeds (needs JAX and a GPU) and compares the
-SHA-256 with the archived digest. --old reads the nine prices of 22B again.
+SHA-256 with the archived digest. --old reads the nine prices of 22B again. --review recounts what the review after the experiment
+found in 23C and 23R; --forecast asks whether the other series D was ever learned (rebuilds 1,024 units of development draws; needs JAX).
 """
 import argparse
 import json
@@ -259,6 +260,66 @@ def after(root, stage):
                 print(f"  {x} - {y}: {d.mean():+.2f} +- {half(d):.2f}")
 
 
+def spoken(text, x):
+    half = 1.96*x.std(ddof=1)/np.sqrt(len(x))
+    print(f"  {text}: {x.mean():+.3f} [{x.mean()-half:+.3f}, {x.mean()+half:+.3f}], sd {x.std(ddof=1):.3f}, units above/at/below zero {(x > 0).sum()}/{(x == 0).sum()}/{(x < 0).sum()}")
+
+
+def review(root, stage):
+    """After the fact: who paid how much for the useless rule D, and where the difference between A and W comes from."""
+    a, _ = load(root/"audit"/stage)
+    n = {str(k): i for i, k in enumerate(a["names"])}
+    of = lambda what, k: a[what][:, :, n[k]].astype(float)
+    for arm in ("progress", "R50", "surprise"):
+        q, days, last = ({c: of(k, f"{arm}|{c}") for c in "UDN"} for k in ("q", "paid", "last"))
+        print(f"{arm}: chance at the end, days paid, share of lived days paid, days lived")
+        for c in "UDN":
+            print(f"  {c}: {100*q[c].mean():.2f}%, {days[c].mean():.2f}, {100*days[c].sum()/last[c].sum():.1f}%, {last[c].mean():.2f}")
+        for x, y in ("DN", "DU"):
+            spoken(f"{x} - {y}, chance (points)", 100*(q[x]-q[y]).mean(1))
+            spoken(f"{x} - {y}, days", (days[x]-days[y]).mean(1))
+    net = lambda s, k, late: ((s("food", k)-late*s("food48", k))/8-(s("fee", k)-late*s("fee48", k))/16)
+    print("the cue starts to work on day 49: A - W")
+    whole, late = (net(of, "A|NU", v)-net(of, "W|NU", v) for v in (0, 1))
+    both = (of("last", "A|NU") >= 48) & (of("last", "W|NU") >= 48)
+    spoken("whole life", whole.mean(1))
+    spoken("after day 48, everyone born", late.mean(1))
+    some = both.any(1)
+    spoken(f"after day 48, both alive then ({both.sum()} pairs), mean per unit", (late*both).sum(1)[some]/both.sum(1)[some])
+    print(f"  the same, mean of pairs {late[both].mean():+.3f}; dead by day 48: A {100*(of('last', 'A|NU') < 48).mean():.1f}%, W {100*(of('last', 'W|NU') < 48).mean():.1f}%")
+    b, _ = load(root/"switch"/stage)
+    m = {str(k): i for i, k in enumerate(b["names"])}
+    of = lambda what, k: b[what][:, :, m[k]].astype(float)
+    x, ends = net(of, "R90 reads|NU", 1)-net(of, "R90|NU", 1), [of("last", k) == 256 for k in ("R90 reads|NU", "R90|NU")]
+    for text, k in (("both live to the end", ends[0] & ends[1]), ("only one does", ends[0] ^ ends[1]), ("neither", ~ends[0] & ~ends[1])):
+        print(f"  23R, reads - usual after day 48, {text}: {k.sum()} pairs, share of the mean {x[k].sum()/x.size:+.3f}")
+    print(f"  23R, all: {x.mean():+.3f}")
+
+
+def forecast(units=1024):
+    """One day ahead, paying every morning: does the forecaster of 23C ever know D better than nothing at all (1)?"""
+    import sys
+    sys.path[:0] = [str(ROOT/"scripts"), str(ROOT/"src")]
+    import exp23 as e
+    _, cues, signs = e.draw(241_000_000+np.arange(units))
+    each = np.arange(units)
+    for name, kind in (("U", 1), ("D", 3), ("N", 0)):
+        for w in range(3):
+            theta, held, seen, miss, got = np.zeros((units, 3)), np.zeros((units, 3)), np.zeros((units, 3), int), [], []
+            for day in range(4, signs.shape[2]):
+                p = signs[:, w, day-4:day].T
+                shape = np.where((p[1] == p[2]) & (p[2] != p[3]), 1, np.where((p[0] == p[1]) & (p[1] != p[2]) & (p[2] == p[3]), 2, 0))
+                x, old, store = p[3]*cues[:, w, kind, day], theta[each, shape], held[each, shape]
+                odd = seen[each, shape] % 2 == 0                 # every other example is only kept, to test the next change
+                new = np.where(odd, old, old+.25*(x-old))
+                miss.append((x-old)**2)
+                got.append(np.where(odd, 0, (store-old)**2-(store-new)**2))
+                held[each, shape], theta[each, shape] = np.where(odd, x, store), new
+                seen[each, shape] += 1
+            x = np.stack(miss[64:], 1).mean(1)
+            print(f"  {name}, world {'ABC'[w]}: mean squared miss {x.mean():.3f} +- {1.96*x.std()/units**.5:.3f} (knows nothing: 1), scored improvement {np.mean(got[64:]):+.4f}")
+
+
 JOBS = dict(price=price, main=main_part, switch=switch, audit=audit)
 
 
@@ -289,12 +350,19 @@ if __name__ == "__main__":
     parser.add_argument("--replay", type=int, default=0)
     parser.add_argument("--old", action="store_true", help="the nine prices of 22B only")
     parser.add_argument("--after", action="store_true", help="counts made after the confirmation, nothing judged")
+    parser.add_argument("--review", action="store_true", help="the counts of the review after the experiment, nothing judged")
+    parser.add_argument("--forecast", action="store_true", help="was the other series D ever learned? nothing judged")
     parser.add_argument("--dry-run", action="store_true", help="the same as --old: reads one small file")
     o = parser.parse_args()
     if o.old or o.dry_run:
         nine_old_prices()
     elif o.after:
         after(o.root, o.stage)
+    elif o.review or o.forecast:
+        if o.review:
+            review(o.root, o.stage)
+        if o.forecast:
+            forecast()
     else:
         only = [o.part] if o.part else list(JOBS)
         for name in only:

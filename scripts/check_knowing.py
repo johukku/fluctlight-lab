@@ -73,7 +73,7 @@ def plain(z):
     ready = .5*z.get("taught", "own other|L", 1)+.5*z.get("taught", "own other|R", 0)-.5*z.get("taught", "own now|L", 1)-.5*z.get("taught", "own now|R", 0)
     print(f"  condition of H4: right after the lessons the unknown side is {ready.mean():.4f} better known, asked 0.15")
     left = {t: (.5*z.get("at", "own|L", "self", t, 1)+.5*z.get("at", "own|R", "self", t, 0)).mean() for t in (80, 96, 112, 128)}
-    print("  condition of H5 and H7: error of the unknown side after", {t: round(v, 4) for t, v in left.items()}, "asked at most 0.10 in all")
+    print("  condition of H5 and H7: error of the unknown side after", {t: round(float(v), 4) for t, v in left.items()}, "asked at most 0.10 in all")
     return dict(main=main+[loan], swap=[swapped[i]-main[i] for i in (0, 3, 5)])
 
 
