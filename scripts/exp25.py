@@ -217,7 +217,7 @@ def check(part, z, r, full, ways, audit):
     mean = lambda x, on: (x*on.reshape(*on.shape, *[1]*(x.ndim-2))).sum(1)/on.sum(1).reshape(-1, *[1]*(x.ndim-2))
     want = dict(late=mean(q["chance"], asked & late), e=q["e"].mean(1), e_late=q["e"][:, late].mean(1), e_end=q["e"][:, -1], w=q["w"], base=q["base"], stock=q["body"]+q["reserve"], fell=q["fell"], lost=q["lost"],
                 push=q["push"], points=q["points"])
-    off = {k: np.abs(v-flat(r[k])).reshape(len(same), -1).max(1) for k, v in want.items()}
+    off = {k: np.maximum(np.abs(v-flat(r[k]))-3e-5*np.abs(v), 0).reshape(len(same), -1).max(1) for k, v in want.items()}     # a long sum in float32 is only as fine as its size
     worst = {k: float(v[same].max()) for k, v in off.items()}
     slack = 2e-3+np.where([slots > 192], 20*most, 0.)       # a short life must agree outright
     for k, v in off.items():
@@ -333,7 +333,7 @@ def story(part, z, names, choices, ways):
             first = np.where(e(h["after"])[:, t] <= .1, t, first)
         d["learned_at_birth"], d["never_learned"] = float(at_birth.mean()), float(((first == slots) & ~at_birth).mean())
         for limit in (.05, .1, .2):
-            r = st.rounds(works, g, limit)
+            r = st.rounds(works, g, limit, turns is not None)
             if limit == .1:
                 fell = (falls & (e(works["start"]) <= limit)).sum(1)
                 require(np.array_equal(r["done"], np.maximum(fell-1, 0)), "two ways of counting rounds disagree")
@@ -355,8 +355,8 @@ def story(part, z, names, choices, ways):
             rank = np.where(idle, z["order"], 2.).argsort(1).argsort(1)
             mixed = np.where(lesson, 0, np.where(rank < falls.sum(1)[:, None], 1, 2)).astype(np.uint8)
             if w["erase"] != m.NONE:
-                other = st.rounds(st.history(z, mixed, False, True, w["taught"] > 0, turns), mixed, .1)["done"]
-                d["rounds, own - erasing and rest exchanged"] = st.short(st.rounds(works, g, .1)["done"]-other)
+                other = st.rounds(st.history(z, mixed, False, True, w["taught"] > 0, turns), mixed, .1, turns is not None)["done"]
+                d["rounds, own - erasing and rest exchanged"] = st.short(st.rounds(works, g, .1, turns is not None)["done"]-other)
         if turns is None:                                   # losses on the lessons of childhood and on examples nobody used
             past, fresh = (z["early"]*z["rule"][:, None]).mean(1), (z["fresh"]*z["rule"][:, None]).mean(1)
             loss = lambda mean, x: 1-2*x*mean[:, None]+x**2

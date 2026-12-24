@@ -163,15 +163,18 @@ def points_of(way, h, g, periods):
     return (np.where(lesson, after, 0)+np.where(erased, at_once, 0))/3
 
 
-def rounds(h, g, limit):
+def rounds(h, g, limit, turning=False):
     """Goes through life in order: known and erased, known again, erased again. Returns finished rounds, times it was learned again,
-    whether it was left unlearned at the end, slots from the last such erasing to the end, and slots needed each time (nan: none)."""
+    whether it was left unlearned at the end, slots from the last such erasing to the end, and slots needed each time (nan: none).
+    turning: where the rule turns round, a forecast may also become right again without a lesson; that counts as known again."""
     error = lambda x: (x-.8*h["rule"])**2
     n, slots = g.shape
     before, after = error(h["start"]) <= limit, error(h["after"]) <= limit
     state = np.zeros(n, int)                                # 0: nothing known was erased yet, 1: erased and not learned again, 2: learned again
     done, again, at, wait = np.zeros(n, int), np.zeros(n, int), np.zeros(n, int), np.zeros(n)
     for t in range(slots):
+        if turning:
+            state = np.where((state == 1) & before[:, t], 2, state)
         falls = (g[:, t] == 1) & before[:, t]
         done += falls & (state == 2)
         state, at = np.where(falls, 1, state), np.where(falls, t, at)
