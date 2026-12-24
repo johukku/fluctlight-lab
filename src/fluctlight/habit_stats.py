@@ -1,4 +1,6 @@
 """Scores for experiments 23, 23P, 23B, 23S, 23C and the price test. float64 NumPy; imports no model code."""
+import math
+
 import numpy as np
 
 from fluctlight.checking_stats import frequency, items, judge, rows   # noqa: F401 (used by exp23.py)
@@ -102,9 +104,31 @@ GROUPS = dict(main={"1": (0,), "2": (1,), "3": (2,), "4": (3,), "5": (4,), "6": 
 HALF = dict(main=(.003,)*4+(15.,)*5, poor=(.003,)*4, switch=(.01, .01, 15., 15., .01, .01, 15.), sated=(.01,)*3, audit=(15.,)*7+(.01, 15.)+(.01,)*3)
 
 
+def at_most(k, n, tail):
+    """Exact upper bound (Clopper-Pearson) for a share, k of n seen: the share at which k or fewer has the chance `tail`."""
+    logs = [math.lgamma(n+1)-math.lgamma(i+1)-math.lgamma(n-i+1) for i in range(k+1)]
+    a, b = k/n, 1.
+    for _ in range(60):
+        p = (a+b)/2
+        if p in (a, b):
+            break
+        seen = sum(math.exp(c+i*math.log(p)+(n-i)*math.log1p(-p)) for i, c in enumerate(logs))
+        a, b = (p, b) if seen > tail else (a, p)
+    return b
+
+
 def table(family, x):
+    """Items that ask for no difference in survival are judged by the wider of two intervals. The second needs no spread:
+    a unit differs by at most 1, so the mean cannot be further from 0 than the share of units that differ at all."""
     names, limits = zip(*ITEMS[family])
-    return rows(np.stack(x, 1), names, limits, len(names), seed=23)
+    out = rows(np.stack(x, 1), names, limits, len(names), seed=23)
+    for r, v in zip(out, x):
+        if family == "poor" and isinstance(r["limit"], tuple):
+            k = int((v != 0).sum())
+            u = at_most(k, len(v), .025/len(names)) if k < .05*len(v) else 1.
+            r.update(differ=k, bound=u, lower=min(r["lower"], -u), upper=max(r["upper"], u))
+            r["verdict"] = r["resampled_verdict"] = judge(r["lower"], r["upper"], r["limit"])
+    return out
 
 
 def judged(family, t):

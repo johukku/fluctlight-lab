@@ -31,9 +31,22 @@ def word(low, high, limit):
     return "support" if low > limit else "reject" if high < limit else "hold"
 
 
+def share_bound(k, n, tail):
+    """Largest share for which seeing k or fewer of n still has the chance `tail`, by scanning shares."""
+    p = np.linspace(0, .2, 400001)[1:]
+    term, seen = np.exp(n*np.log1p(-p)), 0.
+    for i in range(k+1):
+        seen = seen+term
+        term = term*(n-i)/(i+1)*p/(1-p)
+    return float(p[seen > tail].max())
+
+
 def agree(columns, rows):
     for x, r in zip(columns, rows, strict=True):
         m, low, high = interval(x, len(rows))
+        if "bound" in r:                                     # no difference asked for: the wider of two intervals
+            u = share_bound(int(np.count_nonzero(x)), len(x), .025/len(rows))
+            low, high = min(low, -u), max(high, u)
         v = word(low, high, r["limit"]) if high > low else "hold"
         assert v == r["verdict"] and all(abs(a-r[k]) < 2e-6*max(1, abs(a)) for k, a in (("mean", m), ("lower", low), ("upper", high))), (r["name"], m, low, high, v, r)
         print(f"  {r['name']}: {m:+.4f} [{low:+.4f}, {high:+.4f}] {v}")

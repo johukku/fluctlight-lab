@@ -436,7 +436,7 @@ def audit_part(out, report):
 # ---- 22B again: the price at which the lesson turns ----
 
 RAISED = (("extend", "trace"), ("extend", "reflect"))
-PRICE_BATCH = 16
+PRICE_BATCH = 16                                            # copies of so many units at once; lives are raised BATCH at a time
 
 
 def raised(seeds):
@@ -447,27 +447,34 @@ def raised(seeds):
     require(r["ok"].all(), "invalid step in a life")
     old.sound(r, h.PER)
     e22.balance(r, ways)
-    return z, signs, r["middle"], digest(*(r["middle"][k] for k in ("w", "past", "alive")))
+    return z, signs, r["middle"]
 
 
 def price_ways():
     return h.stack([learner(.5, "U", False), learner(.5, "U", True)])
 
 
+def priced(seeds):
+    """Raise some units and send their copies through a day at every price."""
+    z, signs, kept = raised(seeds)
+    f, grid = e22.tomorrow(seeds, z["role"], 3, h.PER), np.asarray(PRICES, np.float32)
+    at = [slice(i, i+PRICE_BATCH) for i in range(0, len(seeds), PRICE_BATCH)]
+    return signs, kept, f, join([jax.device_get(run_prices(part(kept, a), price_ways(), part(f, a), grid, False)) for a in at])
+
+
 def price_part(out, report):
     seeds, audit, parts, lines = report["_seeds"], {}, [], []
     ways, grid = price_ways(), np.asarray(PRICES, np.float32)
-    for i in range(0, len(seeds), PRICE_BATCH):
-        s = seeds[i:i+PRICE_BATCH]
-        z, signs, kept, sha = raised(s)
-        f = e22.tomorrow(s, z["role"], 3, h.PER)
-        c = jax.device_get(run_prices(kept, ways, f, grid, False))
+    for i in range(0, len(seeds), BATCH):
+        s = seeds[i:i+BATCH]
+        signs, kept, f, c = priced(s)
         require(c["ok"].all(), "a copy is invalid")
         full = 3*e22.FUTURES
         require((c["lived"][kept["alive"]] == full).all(), "a copy died in the common body")
         require((c["paid"][..., 0][kept["alive"]] == full).all() and not c["paid"][..., 1].any(), "a forced choice was not made")
         if i == 0:
-            check_prices(kept, ways, f, grid, c, audit)
+            n = slice(PRICE_BATCH)
+            check_prices(part(kept, n), ways, part(f, n), grid, part(c, n), audit)
         p = np.stack([aw.chance(signs[:, w, :DAYS//2], w)[0] for w in range(3)], 1)
         r = weighed(c, p[:, :, None, None])
         parts.append(dict(r, alive=kept["alive"], seed=s))
@@ -548,11 +555,9 @@ WORK = dict(price=price_part, main=main_part, switch=switch_part, audit=audit_pa
 
 def rebuild(name, s, first):
     """Make one archived block again from its seeds. Returns its SHA-256."""
-    size = PRICE_BATCH if name == "price" else BATCH
-    seeds = s["seed_base"]+np.arange(s["units"])[first:first+size]
+    seeds = s["seed_base"]+np.arange(s["units"])[first:first+BATCH]
     if name == "price":
-        z, _, kept, _ = raised(seeds)
-        c = jax.device_get(run_prices(kept, price_ways(), e22.tomorrow(seeds, z["role"], 3, h.PER), np.asarray(PRICES, np.float32), False))
+        c = priced(seeds)[-1]
         return digest(c["locked"], c["later"], c["body"])
     ways = WAYS[name](s["picks"].get("by_age"))
     return stamp(live(seeds, list(ways.values()), (TURN, 2*TURN) if name == "switch" else ())[3])

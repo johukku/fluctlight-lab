@@ -261,6 +261,16 @@ class ScoreTest(unittest.TestCase):
         x[7] = 1+rng.normal(size=300)*100
         self.assertEqual(st.judged("main", st.table("main", x))["6"], "hold")
 
+    def test_items_that_ask_for_no_difference(self):
+        """All units equal gives no spread; then the share of units that could differ unseen is what counts."""
+        for k, n, tail, want in ((0, 1000, .025, 1-.025**(1/1000)), (0, 50, .01, 1-.01**(1/50))):
+            self.assertAlmostEqual(st.at_most(k, n, tail), want, 9)
+        self.assertAlmostEqual(st.at_most(3, 200, .025), .0432, 4)                                  # tabulated Clopper-Pearson bound
+        rng = np.random.default_rng(5)
+        rows = lambda n: st.table("poor", [.1+rng.normal(size=n), np.zeros(n), np.r_[np.ones(3), np.zeros(n-3)], .1+rng.normal(size=n)])
+        self.assertEqual([r["verdict"] for r in rows(16384)[1:3]], ["support"]*2)
+        self.assertEqual([r["verdict"] for r in rows(300)[1:3]], ["hold"]*2)                        # too few units to exclude half a point
+
     def test_totals(self):
         v = st.Lives(dict(food=np.uint16([[[80, 40]]*3]), food48=np.uint16([[[8, 8]]*3]), fee=np.uint16([[[4, 0]]*3]), fee48=np.uint16([[[4, 0]]*3]), last=np.uint16([[[47, 48]]*3])), ["a", "b"])
         self.assertEqual((v.net("a")[0], v.net("a", True)[0], v.net("b")[0]), (9.75, 9., 5.))
