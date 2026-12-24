@@ -19,3 +19,8 @@ G: error, trace .95 - .8: pace 1/1 0.087+-0.007; pace 1/4 0.072+-0.002
 D: error, trace .95 - .8: pace 1/1 0.114+-0.013; pace 1/4 0.115+-0.010
 I: error, trace .95 - .8: pace 1/1 0.213+-0.014; pace 1/4 0.126+-0.009
 1024 units, seeds 925100000+i, peak MiB 360
+commit 3b08d15e066c3488000586a14260e2313ddf36d1
+pace 1/16, 24576 slots, I 0.8    error 0.071+-0.000; chance of a lesson 0.839+-0.004 erasing 0.013+-0.000; units with a chance above 0.9 of one answer at the end 0.270
+pace 1/16, 24576 slots, I 0.95   error 0.145+-0.004; chance of a lesson 0.636+-0.014 erasing 0.049+-0.003; units with a chance above 0.9 of one answer at the end 0.188
+I: error, trace .95 - .8: pace 1/16 0.074+-0.004
+1024 units, seeds 925100000+i, float64 on the CPU

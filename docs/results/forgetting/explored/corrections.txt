@@ -1,0 +1,20 @@
+1  error after the first lesson, long run
+   turns with chance 1/2: always keep 0.7059 (drawn 0.7060+-0.0005), always erase 0.3825, erase on a mismatch 0.2852+-0.0003, mismatch - keep -0.4207
+   turns with chance 1/28: always keep 0.1030 (drawn 0.1031+-0.0002), always erase 0.3825, erase on a mismatch 0.0990+-0.0001, mismatch - keep -0.0040
+   turns with chance 1/31.4: always keep 0.0974 (drawn 0.0975+-0.0002), always erase 0.3825, erase on a mismatch 0.0974+-0.0001, mismatch - keep +0.0000
+   turns with chance 1/32: always keep 0.0966 (drawn 0.0966+-0.0002), always erase 0.3825, erase on a mismatch 0.0972+-0.0001, mismatch - keep +0.0006
+   turns with chance 1/64: always keep 0.0741 (drawn 0.0741+-0.0001), always erase 0.3825, erase on a mismatch 0.0908+-0.0001, mismatch - keep +0.0167
+2  points per slot under G
+   erase after 1 lesson: 0.0429+-0.0000
+   erase after 2 lessons: 0.0446+-0.0000
+   erase after 3 lessons: 0.0403+-0.0000
+   erase after one lawful lesson, go on after an exception (cannot be told apart by the individual): 0.0495+-0.0000
+   erase as soon as |forecast| >= 0.5: 0.0404+-0.0000
+   erase with chance 0.3, else a lesson: 0.0298+-0.0000
+   erase with chance 0.35, else a lesson: 0.0308+-0.0000
+   erase with chance 0.4, else a lesson: 0.0311+-0.0000
+   erase with chance 0.45, else a lesson: 0.0307+-0.0000
+   erase with chance 0.5, else a lesson: 0.0298+-0.0000
+3  pay for erasing a forecast of the wrong sign, world that turns with 1/32
+   no lesson since the turn: I +0.239, J -0.136 (52376 erasings, 32%)
+   after a lesson under the new rule: I +0.126, J +0.125 (111647 erasings, 68%)
