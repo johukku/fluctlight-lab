@@ -9,7 +9,7 @@ from matplotlib import pyplot as plt
 import numpy as np
 
 from fluctlight.rule_plot import INK, GOLD, GRAY
-from plot_anomaly import VIOLET, number, rows, whisker
+from plot_anomaly import VIOLET, number, rows
 from plot_checking import style
 from plot_knowing import TEAL, legend, percent
 
@@ -35,11 +35,6 @@ class Curves:
 
     def error(self, life):
         return self.z["own"][self.n[life]]
-
-
-def between(mean, sd, n):
-    half = 1.96*sd/np.sqrt(n)
-    return dict(mean=mean, lower=mean-half, upper=mean+half)
 
 
 def more(ax, s, c):
