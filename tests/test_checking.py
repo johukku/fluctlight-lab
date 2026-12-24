@@ -251,6 +251,33 @@ def test_same_number_at_random_is_the_formula():
     assert np.allclose(even[:, [6, 7, 8]], 0) and np.allclose(even[:, 9], -even[:, 12])
 
 
+def test_the_dead_are_not_counted_as_undecided():
+    """Development of 22B once drew the growing curve with the dead at one half, from day 128 on."""
+    alive = np.ones((1, 3, 1, 32), bool)
+    alive[0, 1, 0, 9:] = False
+    on = st.started(alive)
+    r = dict(alive=alive, kind=np.zeros(alive.shape, np.int8), hope=np.where(on, 2., 0.), food=on*8, paid=on, rooms=np.array([[[512], [150], [512]]]))
+    total, days = st.curve(r, 16)
+    assert days[:, 0, :, 0].tolist() == [[16, 16], [10, 0], [16, 16]] and np.allclose(total[1, 0, 0, 0]/10, 1/(1+np.exp(-2)))
+    assert st.sound(r, 16).sum() == 74
+    for bad in (dict(food=np.ones(alive.shape)), dict(rooms=np.full((1, 3, 1), 512))):
+        try:
+            st.sound(dict(r, **bad), 16)
+        except Exception as e:
+            assert "death" in str(e) or "days" in str(e)
+        else:
+            raise AssertionError("a broken life passed")
+
+
+def test_the_number_of_units_follows_the_formula():
+    x = np.random.default_rng(5).normal(size=(4000, 15))*.01
+    x[:, 14] *= 90_000
+    usable = np.arange(4000) % 4 > 0
+    r, z = st.units(x, usable), st.z_value(15)
+    assert np.isclose(r["need"][14], (z*x[:, 14].std(ddof=1)/23)**2) and np.isclose(r["need"][9], (z*x[usable, 9].std(ddof=1)/.0025)**2/.75)
+    assert r["units"] % 1024 == 0 and r["units"] >= max(r["need"]) and r["units"]-max(r["need"]) < 1024 and not r["capped"]
+
+
 def test_verdicts():
     assert st.judge(.1, .2, 0) == "support" and st.judge(-.2, -.1, 0) == "reject" and st.judge(-.1, .1, 0) == "hold"
     assert st.judge(-.05, .05, (-.1, .1)) == "support" and st.judge(.11, .2, (-.1, .1)) == "reject" and st.judge(.05, .15, (-.1, .1)) == "hold"

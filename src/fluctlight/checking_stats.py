@@ -5,6 +5,7 @@ import numpy as np
 
 from fluctlight.anomaly_worlds import WORLDS, chance, shapes
 from fluctlight.durable_stats import describe, resample, verdict, z_value
+from fluctlight.nutrient_stats import require
 
 ONE = 46.                                                   # one percent of a life's standard food (4096 rooms)
 BRANCHES = ("own", "buy", "skip", "late", "fake", "free")
@@ -89,7 +90,7 @@ NAMES = ("1 B one: goes to the new side", "1 C one: goes to the new side", "2 d(
          "3 q(B one) - q(C one)", "3 the same minus after two", "4 own - same number at random", *(f"5 own - {k}" for k in RULES),
          "6 told before - told after", "7 a life: own - best fixed rule")
 LIMITS = (0., 0., 0., 0., 0., 0., .02, .02, 0., .005, .005, .005, .005, 0., 0.)
-HALF = (None, None, .0025, .0025, .0025, .0025, .01, .01, .0025, .0025, .0025, .0025, .0025, .0025, 23.)
+HALF = (None, None, .01, .01, .01, .01, .01, .01, .0025, .0025, .0025, .0025, .0025, .01, 23.)   # .0025 throughout in the original plan
 GROUPS = {"1": (0, 1), "2": (2, 3), "3": (6, 7), "4": (8,), "5": (9, 10, 11, 12), "6": (13,), "7": (14,)}
 
 
@@ -105,11 +106,39 @@ def fifteen(q, y, went, life):
                      (early[:, B, 0]+early[:, B, 1]+early[:, C, 1])/3, life], 1)
 
 
-def units(x, share, block=1024, low=8192, high=65536):
-    """The planned formula: (z SD / half width)^2, for the units that can be used."""
-    z, sd = z_value(len(NAMES)), x.std(0, ddof=1)
+def units(x, usable, block=1024, low=8192, high=65536):
+    """The planned formula: (z SD / half width)^2, for the units that can be used; a life counts for every unit."""
+    z, sd, share = z_value(len(NAMES)), x[usable].std(0, ddof=1), usable.mean()
+    sd[14] = x[:, 14].std(ddof=1)
     need = [0. if h is None else float((z*s/h)**2/(1 if i == 14 else share)) for i, (s, h) in enumerate(zip(sd, HALF))]
     return dict(need=need, sd=sd.tolist(), units=int(np.clip(np.ceil(max(need)/block)*block, low, high)), capped=max(need) > high)
+
+
+# ---- whole lives, 22 and 22B ----
+
+def started(alive):
+    """Days that began with a living individual."""
+    return np.concatenate([np.ones_like(alive[..., :1]), alive[..., :-1]], -1)
+
+
+def sound(r, per):
+    """What holds in every life, whatever shape it was compiled in: nothing happens after death, and rooms fill days."""
+    on = started(r["alive"])
+    require(not (r["alive"] & ~on).any(), "someone came back from death")
+    require(not any(r[k][~on].any() for k in ("food", "paid", "hope")), "something happened after death")
+    require(np.array_equal(-(-r["rooms"]//per), on.sum(-1)), "the rooms of a life do not fill its days")
+    return on
+
+
+def curve(r, block):
+    """Chance of paying by age and shape, over the living: sums and counts, [world, condition, block, shape]."""
+    p, on = 1/(1+np.exp(-np.clip(r["hope"].astype(float), -50, 50))), started(r["alive"])
+    out = []
+    for k in range(3):
+        at = on & (r["kind"] == k)
+        cut = lambda v: v.reshape(*v.shape[:-1], -1, block).sum((0, -1))
+        out.append(np.stack([cut(p*at), cut(at.astype(float))]))
+    return np.stack(out, -1)
 
 
 # ---- 22B ----

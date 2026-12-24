@@ -176,7 +176,7 @@ def ledger(out, rooms):
     day = {k: v.reshape(-1, rooms, *v.shape[1:]) for k, v in out.items()}
     food = day["food"].astype(jnp.int32)
     return dict(food=food.sum(1).astype(jnp.int16), alive=day["alive"][:, -1], paid=day["paid"][:, 0], kind=day["kind"][:, 0],
-                hope=day["hope"][:, 0], begun=day["gate"][:, 0] >= 0, rooms=(out["gate"] >= 0).sum(), whole=out["alive"].sum(),
+                hope=day["hope"][:, 0], rooms=(out["gate"] >= 0).sum(), whole=out["alive"].sum(),
                 ok=out["ok"].all(), clips=out["clips"].sum())
 
 
@@ -231,10 +231,10 @@ def morning(m, a, w_, b, rooms, lock, upto, trail=False):
     same = lambda v: jnp.broadcast_to(v, (upto, *jnp.shape(v)))
     seq = (a[0][:upto], a[1][:upto], a[2][:upto], same(pay), same(a[4]), same(a[5]), same(a[6]), jnp.arange(upto))
     end, out = jax.lax.scan(lambda s, i: room(s, i, w_, rooms, lock), m, seq)
-    food, g = out["food"].astype(jnp.int32), out["gate"][1]
+    food, g, on = out["food"].astype(jnp.int32), out["gate"][1], out["alive"][0]
     lean = a[5].astype(jnp.float32)
     seen = dict(locked=food[1:lock+1].sum(), later=food[lock+1:].sum(), paid=out["paid"][0], lived=end["alive"],
-                went=jnp.where(g >= 0, a[5][jnp.maximum(g, 0)], 0),         # +1: where the first room was rich, -1: where it was poor
-                lean=jnp.where(g >= 0, out["probs"][1] @ lean, 0.),         # the same as an expectation
+                went=jnp.where(on, a[5][jnp.maximum(g, 0)], 0),             # +1: where the first room was rich, -1: where it was poor
+                lean=jnp.where(on, out["probs"][1] @ lean, 0.),             # the same as an expectation
                 moved=end["w"][PAY:]-m["w"][PAY:], spent=m["body"]+m["reserve"]+food.sum()/8-end["body"]-end["reserve"], ok=out["ok"].all())
     return dict(seen, gate=out["gate"], side=out["side"], end=end["w"]) if trail else seen

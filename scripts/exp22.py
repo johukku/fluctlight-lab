@@ -134,7 +134,7 @@ def run_prices(kept, ways, z):
             return m.morning(m.copy_of(kept, kept["past"], level=True), (*a, lean, sign), dict(w_, price=price), b, per, lock, per)
         many = jax.vmap(jax.vmap(go, (None, None, None, 0)), (None, None, 0, 0))
         r = jax.vmap(jax.vmap(many, (None, 0, None, None)), (0, None, None, None))(jnp.array([1, -1]), arms, jnp.asarray(LAYOUTS), tuple(z[k] for k in DRAWS))
-        return dict(locked=r["locked"].sum((2, 3)), moved=r["moved"][..., m.kind_of(kept["past"])].mean((2, 3)), paid=r["paid"].sum((2, 3)),
+        return dict(locked=r["locked"].sum((2, 3)), later=r["later"].sum((2, 3)), moved=r["moved"][..., m.kind_of(kept["past"])].mean((2, 3)), paid=r["paid"].sum((2, 3)),
                     dead=(~r["lived"]).sum((2, 3)), ok=r["ok"].all())
     price = jax.vmap(one, (None, None, 0, None))
     way = jax.vmap(price, (0, 0, None, None))
@@ -158,6 +158,22 @@ def run_recheck_shown(x, y, z, signs, other, leans, uses, passed):
     return jax.vmap(jax.vmap(cond, (None, None, None, 0, 0, None, 0, None, None)), (0,)*6+(None,)*3)(x, y, z, signs, other, leans, jnp.arange(3), uses, passed)
 
 
+def stamp_lives(r):
+    return digest(r["food"], r["paid"], r["alive"], r["end"]["w"])
+
+
+def stamp_copies(r):
+    return digest(r["locked"], r["paid"], r["old"])
+
+
+def stamp_prices(r):
+    return digest(r["locked"], r["paid"])
+
+
+def stamp_recheck(r):
+    return digest(r["food"], r["lived"], r["weights"])
+
+
 # ---- lives of 22 and 22B ----
 
 def chunks(n):
@@ -176,11 +192,25 @@ def balance(r, ways):
     require(np.array_equal(gone[live], 0*gone[live]), "food in, cost out and stock do not balance")
 
 
+def again(seeds, name, ways, parts, at, audit):
+    """The units checked room by room, once more in the compiled shape that all others use. Rounding may part a life at a near tie."""
+    if len(seeds) < BATCH:
+        return
+    z, signs = draw(seeds[:BATCH], name)
+    r = jax.device_get(run_lives({k: z[k] for k in DRAWS}, signs, z["leans"], m.stack(ways), name, False))
+    st.sound(r, DAY[name][0])
+    b, a = totals(r, ways), {k: np.concatenate([p[k] for p in parts])[:BATCH][:, :, at] for k in ("food", "paid", "last")}
+    apart = np.any([a[k] != b[k] for k in a], 0)
+    audit.update(again=audit.get("again", 0)+apart.size, again_apart=audit.get("again_apart", 0)+int(apart.sum()))
+    require(apart.mean() <= .02, f"{int(apart.sum())} of {apart.size} lives change with the size of the batch")
+
+
 def live(seeds, name, ways, full, audit, save=None):
     z, signs = draw(seeds, name)
     put = {k: z[k] for k in DRAWS}
     r = jax.device_get(run_lives(put, signs, z["leans"], m.stack(ways), name, full))
     require(r["ok"].all(), "invalid step in a life")
+    on = st.sound(r, DAY[name][0])
     balance(r, ways)
     audit["clips"] = audit.get("clips", 0)+int(r["clips"].sum())
     if full:
@@ -193,6 +223,9 @@ def live(seeds, name, ways, full, audit, save=None):
                           dict(gate=flat(r["all_gate"]), side=flat(r["all_side"]), paid=flat(r["all_paid"]), state=flat(r["state"])), per, lock)
         require(q["worst"] <= 1e-3, f"sixteen rooms differ by {q['worst']}")
         require(np.array_equal(q["food"]*8, flat(r["food"])) and np.array_equal(q["alive"], flat(r["alive"])), "a life differs from the reference")
+        every = {k: r["all_"+k].reshape(*on.shape, per) for k in ("gate", "paid")}
+        require(np.array_equal(every["gate"][..., 0] >= 0, on) and np.array_equal(every["paid"][..., 0], r["paid"]) and not every["paid"][..., 1:].any(),
+                "the days differ from the rooms")
         ok = q["alive"][:, -1]
         for k, mine in dict(theta=q["me"].th, says=q["me"].says, visits=q["me"].k, heard=q["me"].heard, past=q["me"].past).items():
             require(np.abs(flat(r["end"][k])[ok]-mine[ok]).max(initial=0) <= 1e-4, f"the end differs in {k}")
@@ -209,17 +242,6 @@ def totals(r, ways):
                 net=r["food"].astype(int).sum(-1)/8-price*paid)
 
 
-def curve(r, block):
-    """Chance of paying by age and shape, over the living: sums and counts, [world, condition, block, shape]."""
-    p = 1/(1+np.exp(-np.clip(r["hope"].astype(float), -50, 50)))
-    out = []
-    for k in range(3):
-        at = r["begun"] & (r["kind"] == k)
-        cut = lambda v: v.reshape(*v.shape[:-1], -1, block).sum((0, -1))
-        out.append(np.stack([cut(p*at), cut(at.astype(float))]))
-    return np.stack(out, -1)
-
-
 def story(name, a, ways, names):
     """Plain description of every condition."""
     days, out = DAY[name][2], {}
@@ -234,6 +256,17 @@ def story(name, a, ways, names):
 
 # ---- 22 ----
 
+def conditions(stage):
+    """The lives of the first units, those of all others, and the rule chosen in development."""
+    if stage != "confirm":
+        return LIVES, LIVES, None
+    dev = json.loads((ARCHIVE/"main/dev/summary.json").read_text())
+    best, spend = dev["best_rule"], dev["spending"]
+    keep = (NEVER, ALWAYS, "buy_001", "own_cut", "never_cut", "always_cut", "own_rich", "never_rich", "always_rich")
+    every = dict(own=LIVES["own"], best=RULES[best], **{k: LIVES[k] for k in keep}, random=fixed(spend, spend, spend))
+    return every, {k: every[k] for k in ("own", "best")}, best
+
+
 def scored(r, older, price=.25):
     """Net gain in the fixed rooms, [unit, world, shape, branch], and the share that went to the new side when passing by."""
     n = 3*FUTURES
@@ -247,30 +280,25 @@ def scored(r, older, price=.25):
 
 def main_part(out, report):
     seeds, stage, audit, shown = report["_seeds"], report["stage"], {}, {}
-    dev = json.loads((ARCHIVE/"main/dev/summary.json").read_text()) if stage == "confirm" else None
-    if stage == "confirm":
-        best, spend = dev["best_rule"], dev["spending"]
-        every = dict(own=LIVES["own"], best=RULES[best], **{k: LIVES[k] for k in (NEVER, ALWAYS, "buy_001", "own_cut", "never_cut", "always_cut", "own_rich", "never_rich", "always_rich")},
-                     random=fixed(spend, spend, spend))
-    else:
-        every = LIVES
-    few = {k: every[k] for k in ("own", "best")} if stage == "confirm" else every
+    every, few, best = conditions(stage)
     parts, lines, kept, role = [], [], [], []
     curves = 0.
     for i, j, full in chunks(len(seeds)):
         now = every if i < FIRST else few
         ways = list(now.values())
+        if i == CHECKED or i == FIRST:
+            again(seeds, "main", ways, [p for p, _ in parts if p][:BATCH//SHOWN], [list(every).index(k) for k in now], audit)
         z, signs, r = live(seeds[i:j], "main", ways, full, audit, shown if i == 0 else None)
         a = totals(r, ways)
         a["weight"] = r["end"]["w"]
         if i < FIRST:
-            curves = curves+curve(r, 16)
+            curves = curves+st.curve(r, 16)
             parts.append((dict(a, seed=seeds[i:j]), None))
         else:
             parts.append((None, dict({k: v for k, v in a.items() if k != "weight"}, seed=seeds[i:j])))
         kept.append(jax.tree.map(lambda v: v[:, :, 0], dict(middle=r["middle"], end=r["end"])))
         role.append(z["role"])
-        lines.append(" ".join(map(str, (seeds[i], j-i, digest(r["food"], r["paid"], r["alive"], r["end"]["w"])))))
+        lines.append(" ".join(map(str, (seeds[i], j-i, stamp_lives(r)))))
     a = join([p for p, _ in parts if p])
     late = [q for _, q in parts if q]
     b = join(late) if late else None
@@ -291,7 +319,7 @@ def main_part(out, report):
         r = jax.device_get(run_copies(part(kept["middle"], s), one, f, 9, False, False))
         inspect(r, True)
         got.append(r)
-        lines.append(" ".join(map(str, (seeds[i], len(seeds[s]), digest(r["locked"], r["paid"], r["old"])))))
+        lines.append(" ".join(map(str, (seeds[i], len(seeds[s]), stamp_copies(r)))))
         if i < CHECKED:
             check_copies(part(kept["middle"], s), one, f, r, audit)
     r = join(got)
@@ -316,7 +344,7 @@ def main_part(out, report):
     names = [f"{w} {c}" for w in aw.WORLDS for c in ("one", "two")]
     flat = lambda v: dict(zip(names, sum(cells(v), [])))
     report.update(
-        main=main, items=st.items(main, st.GROUPS), all_units=st.rows(table, st.NAMES, st.LIMITS, 15), size=st.units(x[both], both.mean()),
+        main=main, items=st.items(main, st.GROUPS), all_units=st.rows(table, st.NAMES, st.LIMITS, 15), size=st.units(x, both),
         expected=st.rows(st.fifteen(q, want, new, life)[both][:, 2:14], st.NAMES[2:14], st.LIMITS[2:14], 15),
         q=flat(q), d=flat(d), felt=flat(felt), branches={n: flat(y[..., i]-y[..., st.SKIP]) for i, n in enumerate(m.BRANCHES)},
         swap=dict(zip(("own weights for paying - the other world's, B", "C"),
@@ -402,6 +430,8 @@ def check_copies(kept, one, f, r, audit):
                    dict(gate=t["gate"].reshape(size, -1), side=t["side"].reshape(size, -1), paid=t["paid"].reshape(size)), 64, 8, 9)
     locked = (q["locked"]*8).reshape(shape).sum((-2, -1))
     require(np.array_equal(locked, r["locked"][:n]), "a copy differs from the reference")
+    went = np.take_along_axis(LAYOUTS[l], t["gate"][..., 1].reshape(-1, 1).astype(int), 1)[:, 0]*mirror
+    require(np.array_equal(went.reshape(shape).sum((-2, -1)), r["old"][:n]), "a copy went elsewhere than its rooms say")
     worst = float(np.abs(q["w"]-t["end"].reshape(size, -1)).max())
     require(worst <= 1e-3, f"a copy differs by {worst}")
     audit.update(copy_error=max(audit.get("copy_error", 0.), worst), copies_checked=audit.get("copies_checked", 0)+size, near=audit.get("near", 0)+q["near"])
@@ -416,11 +446,13 @@ def extend_part(out, report):
     pair = m.stack([ways[i] for i in at])
     days = DAY["extend"][2]
     for i, j, full in chunks(len(seeds)):
+        if i == CHECKED:
+            again(seeds, "extend", ways, parts[:BATCH//SHOWN], list(range(len(ways))), audit)
         z, signs, r = live(seeds[i:j], "extend", ways, full, audit, shown if i == 0 else None)
         a = totals(r, ways)
         parts.append(dict(a, seed=seeds[i:j], weight=r["end"]["w"]))
-        curves = curves+curve(r, 16)
-        lines.append(" ".join(map(str, (seeds[i], j-i, digest(r["food"], r["paid"], r["alive"], r["end"]["w"])))))
+        curves = curves+st.curve(r, 16)
+        lines.append(" ".join(map(str, (seeds[i], j-i, stamp_lives(r)))))
         if i < COPIED:
             kept = jax.tree.map(lambda v: v[:, :, at], r["middle"])
             c = jax.device_get(run_prices(kept, pair, tomorrow(seeds[i:j], z["role"], 3, 16)))
@@ -431,9 +463,9 @@ def extend_part(out, report):
             want = np.stack([ref.next_plus(signs[:, w, :days//2], w) for w in range(3)], 1)
             require(np.abs(chance-want).max() < 1e-12, "the true chance differs")
             p = np.stack([chance, 1-chance], -1)[:, :, None, None, :, None]
-            prices.append(dict(locked=(c["locked"]/8/(3*FUTURES)*p).sum(4), moved=(c["moved"].astype(float)*p).sum(4)/1.5, alive=live_,
+            prices.append(dict(locked=(c["locked"]/8/(3*FUTURES)*p).sum(4), later=(c["later"]/8/(3*FUTURES)*p).sum(4), moved=(c["moved"].astype(float)*p).sum(4)/1.5, alive=live_,
                                kind=np.asarray(kind_np(kept["past"]))))
-            lines.append(" ".join(map(str, (seeds[i], j-i, digest(c["locked"], c["paid"])))))
+            lines.append(" ".join(map(str, (seeds[i], j-i, stamp_prices(c)))))
     a, c = join(parts), join(prices)
     q = 1/(1+np.exp(-2*a["weight"][..., m.PAY:].astype(float)))
     cols = {n: i for i, n in enumerate(names)}
@@ -454,7 +486,7 @@ def extend_part(out, report):
         lives=story("extend", a, ways, names), curves=(curves[0]/np.maximum(curves[1], 1)).tolist(), names=[text(n) for n in names],
         frequency=st.frequency().tolist(), copied=dict(units=len(both), used=int(both.sum()), alive=c["alive"].mean(0).tolist()),
         lesson={k: dict(prices=PRICES.tolist(), felt=felt[both][:, :, j].mean((0, 1)).tolist(), felt_sem=(felt[both][:, :, j].mean(1).std(0, ddof=1)/np.sqrt(both.sum())).tolist(),
-                        true=float(gain[both][:, :, j, 0].mean()), turning=float(st.crossing(felt[both][:, :, j].mean((0, 1)), PRICES)),
+                        true=float(gain[both][:, :, j, 0].mean()), true_later=float((c["later"][..., 0]-c["later"][..., 1])[both][:, :, j, 0].mean()), turning=float(st.crossing(felt[both][:, :, j].mean((0, 1)), PRICES)),
                         true_by_price=gain[both][:, :, j].mean((0, 1)).tolist(),
                         true_by_shape=[[average(gain[:, w, j, 0][(c["kind"][:, w, j] == s) & c["alive"][:, w, j]]) for s in range(3)] for w in range(3)])
                 for j, k in enumerate(("trace", "reflect"))},
@@ -484,15 +516,24 @@ def kind_np(past):
 
 # ---- the second look at 21C ----
 
+def cuts():
+    return np.stack([m21.mask(k) for k, _ in RECHECK]), np.float32([p for _, p in RECHECK])
+
+
+def relive(seeds, full, uses, passed):
+    n = m21.SPAN*m21.ROOMS
+    z, signs, other = lives_of(seeds)
+    put = (z["marks"][:, :n], z["labels"][:, :n], z["noise"][:, :n], signs[..., :m21.SPAN].astype(np.int32), other[..., :m21.SPAN].astype(np.int32), z["leans"][:, :m21.SPAN])
+    return z, signs, other, jax.device_get((run_recheck_shown if full else run_recheck)(*put, uses, passed))
+
+
 def recheck_part(out, report):
-    seeds, uses, passed = report["_seeds"], np.stack([m21.mask(k) for k, _ in RECHECK]), np.float32([p for _, p in RECHECK])
+    seeds, (uses, passed) = report["_seeds"], cuts()
     at = [6+m21.SOURCES.index(k) for k in m21.SHAPED]
     parts, lines, audit, shown = [], [], {}, {}
     n = m21.SPAN*m21.ROOMS
     for i, j, full in chunks(len(seeds)):
-        z, signs, other = lives_of(seeds[i:j])
-        put = (z["marks"][:, :n], z["labels"][:, :n], z["noise"][:, :n], signs[..., :m21.SPAN].astype(np.int32), other[..., :m21.SPAN].astype(np.int32), z["leans"][:, :m21.SPAN])
-        r = jax.device_get((run_recheck_shown if full else run_recheck)(*put, uses, passed))
+        z, signs, other, r = relive(seeds[i:j], full, uses, passed)
         require(r["ok"].all(), "invalid step in a life")
         food, live_ = r["food"].astype(int).sum(-1), r["alive"][..., -1]
         require(np.array_equal(r["stock"][live_], (8+food/8-n*1.125)[live_]), "food in, cost out and stock do not balance")
@@ -500,7 +541,7 @@ def recheck_part(out, report):
         audit["clips"] = audit.get("clips", 0)+int(r["clips"].sum())
         parts.append(dict(seed=seeds[i:j], food=food.astype(np.int32), last=r["alive"].sum(-1).astype(np.int8),
                           weights=np.stack([r["weights"][:, :, RECHECK.index(("own", p))][..., at] for p in (0, 1)], 2)))
-        lines.append(" ".join(map(str, (seeds[i], j-i, digest(r["food"], r["lived"], r["weights"])))))
+        lines.append(" ".join(map(str, (seeds[i], j-i, stamp_recheck(r)))))
         if full:
             u, c = j-i, len(RECHECK)
             flat, rep = lambda v: v.reshape(u*3*c, *v.shape[3:]), lambda v: np.repeat(v, 3*c, 0)
@@ -530,6 +571,25 @@ def recheck_part(out, report):
 
 
 # ---- running ----
+
+def rebuild(name, s, first):
+    """Make one archived block again from its seeds. Returns its SHA-256, in the order of the archived lines."""
+    seeds = s["seed_base"]+np.arange(s["units"])
+    i, j, full = next(c for c in chunks(len(seeds)) if c[0] <= first < c[1])
+    if name == "recheck":
+        return [stamp_recheck(relive(seeds[i:j], full, *cuts())[-1])]
+    ways = list(conditions(s["stage"])[i >= FIRST].values()) if name == "main" else list(EXTEND.values())
+    z, _, r = live(seeds[i:j], name, ways, full, {})
+    out = [stamp_lives(r)]
+    if name == "main":
+        kept = jax.tree.map(lambda v: v[:, :, 0], r["middle"])
+        one = {k: np.float32(v) for k, v in m.way().items()}
+        out.append(stamp_copies(jax.device_get(run_copies(kept, one, tomorrow(seeds[i:j], z["role"], 6, 9), 9, False, False))))
+    elif i < COPIED:
+        at = [list(EXTEND).index((k, 1)) for k in ("trace", "reflect")]
+        out.append(stamp_prices(jax.device_get(run_prices(jax.tree.map(lambda v: v[:, :, at], r["middle"]), m.stack([ways[k] for k in at]), tomorrow(seeds[i:j], z["role"], 3, 16)))))
+    return out
+
 
 def seed_check():
     new = [(b*10**6, b*10**6+65536) for p in BASE.values() for b in p]
