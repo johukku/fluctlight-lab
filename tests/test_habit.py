@@ -114,7 +114,8 @@ class LifeTest(unittest.TestCase):
     def setUpClass(cls):
         cls.ways = dict(F50=e.fixed(.5), T50=e.learner(.5, slow=False), R50=e.learner(.5), T90N=e.learner(.9, "N", False), R90=e.learner(.9), R90N=e.learner(.9, "N"), F90=e.fixed(.9), F100=e.fixed(1.),
                         F0=e.fixed(0.), stop=e.learner(.9, hold=1., later=0.), turn=e.learner(.9, later=0.), stay=e.learner(.9, later=1.), hungry=e.learner(.9, hungry=1.),
-                        W=h.way(kind=e.CUE["N"], **e.W), A=h.way(kind=e.CUE["N"], **e.A), WU=h.way(**e.W), rich=e.fixed(.5, stock=40.), shock=e.fixed(.5, shock=1.), late=e.aged((.1, .9, .5)))
+                        W=h.way(kind=e.CUE["N"], **e.W), A=h.way(kind=e.CUE["N"], **e.A), WU=h.way(**e.W), rich=e.fixed(.5, stock=40.), shock=e.fixed(.5, shock=1.), late=e.aged((.1, .9, .5)),
+                        plain=e.learner(.9, "N", later=1.), reads=e.learner(.9, "N", later=1., read=1.1))
         cls.z, cls.cues, cls.signs, cls.r, cls.at = runs(cls.ways)
 
     def same(self, a, b, days=slice(None), keys=("food", "paid", "alive", "pay", "body", "reserve")):
@@ -137,7 +138,7 @@ class LifeTest(unittest.TestCase):
         # The two programs round differently, and that grows over 4096 rooms. The yardstick is measured, not chosen:
         # how far the same lives drift between 32 and 64 bits when nothing is taken over, without one choice changing.
         drift = e.loose(SEEDS, [self.ways[k] for k in ("T50", "R50", "F100", "F50", "F0")])
-        self.assertEqual((drift["choices_that_differ"], drift["lives_with_other_food"]), (0, 0))
+        self.assertEqual((drift["choices_that_differ"], drift["first_day"]), (0, None))
         gap = max(np.abs(r["end"]["w"][:, :, j]-self.r["end_w"][:, :, self.at[k]]).max() for j, k in enumerate(("T50", "R50", "F100", "F50", "F0")))
         self.assertLess(gap, drift["worst_state"])
 
@@ -172,6 +173,15 @@ class LifeTest(unittest.TestCase):
         pay, cue, at = self.r["pay"][:, :, self.at["stop"]], self.r["cue"][:, :, self.at["stop"]], h.TURN-1
         np.testing.assert_array_equal(pay[:, :, at:], np.broadcast_to(pay[:, :, at:at+1], pay[:, :, at:].shape))
         self.assertTrue((cue[:, :, at] != cue[:, :, -1]).any())
+
+    def test_the_reading_is_one_weight_on_one_morning(self):
+        self.same("plain", "reads", slice(0, h.TURN), ("food", "paid", "alive", "pay", "body", "reserve", "cue"))
+        a, b = (self.r["state"][:, :, self.at[k], h.TURN] for k in ("plain", "reads"))
+        idle = self.r["alive"][:, :, self.at["plain"], h.TURN] & ~self.r["paid"][:, :, self.at["plain"], h.TURN]
+        self.assertTrue(idle.any())                                                                 # lives that did not buy on day 49 never use it that day
+        np.testing.assert_array_equal(np.delete(a, m.CUE, -1)[idle], np.delete(b, m.CUE, -1)[idle])
+        np.testing.assert_allclose(b[idle][:, m.CUE], 1.1, rtol=1e-6)
+        self.assertTrue((self.r["food"][:, :, self.at["plain"], h.TURN:] != self.r["food"][:, :, self.at["reads"], h.TURN:]).any())
 
     def test_nothing_known_before_paying(self):
         """Other signs, cues and tomorrow's draws: the chance of paying on that morning is the same to the bit."""
@@ -253,7 +263,7 @@ class ScoreTest(unittest.TestCase):
         np.testing.assert_array_equal(e.at_day(q, np.array([4])), [3.])
 
     def test_columns_and_verdicts(self):
-        self.assertEqual({k: len(v) for k, v in st.ITEMS.items()}, dict(main=9, poor=4, switch=7, sated=3, audit=12))
+        self.assertEqual({k: len(v) for k, v in st.ITEMS.items()}, dict(main=9, poor=4, switch=7, sated=3, read=3, audit=12))
         self.assertEqual({k: len(v) for k, v in st.HALF.items()}, {k: len(v) for k, v in st.ITEMS.items()})
         rng = np.random.default_rng(4)
         x = [m_+.01*rng.normal(size=300) for m_ in (1, 1, 1, 1, 1, 1, 1, -1, 1)]

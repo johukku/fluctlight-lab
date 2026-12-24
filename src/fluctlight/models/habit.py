@@ -19,6 +19,7 @@ EXTRA = dict(born=0.,       # weight for paying at birth; the chance is 1/(1+exp
              hold=0.,       # 1: the weights for paying stay as they are from day 49
              hungry=0.,     # 1: every morning from day 49 starts with body 6 and reserve 2
              shock=0.,      # 1: only the morning of day 49 does
+             read=0.,       # above 0: on the morning of day 49 the weight that ties a bought cue to an entrance is set to this
              tally=0., hit=0., miss=0., keep=1.,            # 1: paying follows a count of right and wrong cues, which fades by `keep` a day
              sham=0.)       # 1: a coin says whether the cue was right
 MORNING = dict(gain=2., own_cue=1., night_gate=1., beta=0., useful=0.)      # as in 22B; the cue of the day is handed in
@@ -53,6 +54,7 @@ def life(z, cues, signs, leans, w_, full=False, marks=()):
         back = s["alive"] & (((w_["hungry"] > 0) & late) | ((w_["shock"] > 0) & (d == TURN)))
         gift = jnp.where(back, 8.-s["body"]-s["reserve"], 0.)
         s = dict(s, body=jnp.where(back, 6., s["body"]), reserve=jnp.where(back, 2., s["reserve"]))
+        s = dict(s, w=s["w"].at[m.CUE].set(jnp.where(s["alive"] & (w_["read"] > 0) & (d == TURN), w_["read"], s["w"][m.CUE])))
         still, mine = counts | ((w_["hold"] > 0) & late), s["w"][m.PAY:]
         put = lambda v, new: v.at[m.PAY:].set(jnp.where(still, new, v[m.PAY:]))
         s = dict(s, e=put(s["e"], 0.))

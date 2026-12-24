@@ -97,11 +97,12 @@ ITEMS = dict(
     switch=(("B1 raised with U: Q, stays - turns useless", .02), ("B2 raised with N: Q, turns useful - stays", .02), ("B3 U to N: food after, learning - stopped", 0.),
             ("B4 N to U: food after, learning - stopped", 0.), ("B5 U to N: Q falls", 0.), ("B6 N to U: Q rises", 0.), ("B7 four paths: food after, learning - best rule by age", 0.)),
     sated=(("S1 R90, N: Q, as usual - hungry", .02), ("S2 R90, U to N: the same", .02), ("S3 R50, N: the same", .02)),
+    read=(("R1 N to U, given the reading: Q rises", 0.), ("R2 given the reading: Q, turns useful - stays", .02), ("R3 N to U: food after, given the reading - as usual", 0.)),
     audit=(("C1 half and half: W - never", 0.), ("C2 W - best rule by age", 0.), ("C3 W - R90", 0.), ("C4 W - A", 0.), ("C5 A - never", 0.), ("C6 with slips: W - never", 0.),
            ("C7 with slips: A - W", 0.), ("C8 N to U: Q, A - W", .1), ("C9 U: W - W told by a coin", 0.), ("C10 A: Q, useful - other series", .1),
            ("C11 surprise: the same", (-.1, .1)), ("C12 progress: other series - useful", -.1)))
 GROUPS = dict(main={"1": (0,), "2": (1,), "3": (2,), "4": (3,), "5": (4,), "6": (5, 6, 7, 8)})
-HALF = dict(main=(.003,)*4+(15.,)*5, poor=(.003,)*4, switch=(.01, .01, 15., 15., .01, .01, 15.), sated=(.01,)*3, audit=(15.,)*7+(.01, 15.)+(.01,)*3)
+HALF = dict(main=(.003,)*4+(15.,)*5, poor=(.003,)*4, switch=(.01, .01, 15., 15., .01, .01, 15.), sated=(.01,)*3, read=(.01, .01, 15.), audit=(15.,)*7+(.01, 15.)+(.01,)*3)
 
 
 def at_most(k, n, tail):

@@ -153,7 +153,11 @@ GROUPS_B = {f"H{i+1}": at for i, at in enumerate(((0,), (1,), (2,), (3,), (4,), 
 
 
 def crossing(felt, prices):
-    """The price at which the lesson turns from buy to do not buy (felt falls with the price)."""
+    """The price at which the lesson turns from buy to do not buy (felt falls with the price).
+
+    Kept only to reproduce the published 22B: without a turn inside the prices it draws the last two points on.
+    New work uses habit_stats.turning, which then gives no number.
+    """
     i = int(np.clip(np.searchsorted(-felt, 0.)-1, 0, len(prices)-2))
     return prices[i]+(prices[i+1]-prices[i])*felt[i]/(felt[i]-felt[i+1])
 

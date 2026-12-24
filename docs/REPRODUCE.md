@@ -56,7 +56,9 @@ R=docs/results/when-to-check
 ./scripts/run_jax.sh python scripts/replay_checking.py $R/extend/confirm /tmp/loss.gif --example loss
 ```
 
-**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はA・B・C、形の順は「一度・二度」（22）または「その他・一度・二度」（22B）。
+**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はA・B・C、形の順は「一度・二度」（22）または「その他・一度・二度」（22B）。22Bの値段の検査は、確認版では 0、1/16、2/16、……、8/16 の**9つ**（計画の文書に挙げた5つを含む）。
+
+`checking_stats.crossing` と `check_checking.py` の交点は、範囲の中で符号が変わらなくても、端の2点を延ばして値を出す。22Bの公開値を再現するためだけに残している。[H12の値はこの延長だった](RESULTS.md#when-to-check-correction)。`check_habit.py --old` は、同じ記録から、交点が範囲の外にあることと、延ばし方による違いを表示する。
 
 - `main/confirm/decisions.npz`　未来の乱数を使う前に書いた、32期目の本人の状態と払う確率。
 - `main/confirm/units.npz`　locked は固定8室の摂取を96未来（配置3・鏡像2・各16本）で合計した値［組, 世界, 形, 次の期が古い側・新しい側, 枝］。枝の順は、本人・払う・払わない・後出し・偽の合図・無料。paid_own は本人の枝で払った回数、pay は払う重み、food・paid・last は一生の摂取・支払い回数・生きた期数。`_rest` は、本人と最強の固定規則だけを動かした残りの組。

@@ -137,11 +137,13 @@ def switch(d):
     then = s["picks"]["then"]
     last = lambda k: a["last"][:, :, b.n[k]].astype(int)
     for k, (x, y, cap) in {"UU-UN": ("R90|UU", "R90|UN", 96), "NU-NN": ("R90|NU", "R90|NN", 96), "S1": ("R90|NN", "R90 hungry|NN", 256), "S2": ("R90|UN", "R90 hungry|UN", 256),
-                           "S3": ("R50|NN", "R50 hungry|NN", 256), "fall UN": ("R90|UN", "R90|UN", 96), "rise NU": ("R90|NU", "R90|NU", 96)}.items():
+                           "S3": ("R50|NN", "R50 hungry|NN", 256), "fall UN": ("R90|UN", "R90|UN", 96), "rise NU": ("R90|NU", "R90|NU", 96),
+                           "reads rise NU": ("R90 reads|NU", "R90 reads|NU", 96), "reads NU-NN": ("R90 reads|NU", "R90 reads|NN", 96)}.items():
         assert np.array_equal(a["days"][:, :, pairs.index(k)], np.minimum(np.minimum(last(x), last(y)), cap)), k
     agree([diff("UU-UN"), diff("NU-NN"), b.after("R90|UN")-b.after("R90 stop|UN"), b.after("R90|NU")-b.after("R90 stop|NU"), -diff("fall UN"), diff("rise NU"),
            sum(b.after("R90|"+p) for p in PATHS)/4-sum(b.after(f"{then}|{p}") for p in PATHS)/4], s["tables"]["switch"])
     agree([diff(k) for k in ("S1", "S2", "S3")], s["tables"]["sated"])
+    agree([diff("reads rise NU"), diff("reads NU-NN"), b.after("R90 reads|NU")-b.after("R90|NU")], s["tables"]["read"])
     if s["stage"] != "confirm":
         assert then == max(("then0", "then10", "then50", "then90", "then100"), key=lambda n: sum(b.after(f"{n}|{p}").mean() for p in PATHS))
     with np.load(d/"checked.npz") as f:                      # the first two units keep every day: chances from the weights themselves

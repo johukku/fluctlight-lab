@@ -13,7 +13,11 @@ class Keeper(Payers):
 
     def __init__(self, n, way):
         super().__init__(n, {k: way[k] for k in PLAIN})
-        self.fee = np.zeros(n)
+        self.fee, self.apart = np.zeros(n), np.zeros(n)
+
+    def tie(self, ok, gap, near):
+        super().tie(ok, gap, near)
+        self.apart += ~ok
 
     def act(self, meal, extra=0.):
         total, on = self.b+self.s+meal, self.alive.copy()
@@ -36,7 +40,7 @@ def lives(z, cues, signs, way, seen, reload=True, near=1e-3):
     me, i, tally, gift = Keeper(n, way), np.arange(n), np.zeros(n), np.zeros(n)
     counts = way["tally"] > 0
     me.w[:, 11:] = way["born"][:, None]
-    out = {k: np.zeros((n, DAYS)) for k in ("food", "alive", "fee", "gift", "body", "pay", "gap")}
+    out = {k: np.zeros((n, DAYS)) for k in ("food", "alive", "fee", "gift", "body", "pay", "gap", "apart")}
     for d in range(DAYS):
         late = d >= 48
         kind = np.where(late & (way["later"] >= 0), way["later"], way["kind"]).astype(int)
@@ -47,9 +51,10 @@ def lives(z, cues, signs, way, seen, reload=True, near=1e-3):
         back = me.alive & (((way["hungry"] > 0) & late) | ((way["shock"] > 0) & (d == 48)))
         gift = np.where(back, 8-me.b-me.s, 0.)
         me.b, me.s = np.where(back, 6., me.b), np.where(back, 2., me.s)
+        me.w[:, 10] = np.where(me.alive & (way["read"] > 0) & (d == 48), way["read"], me.w[:, 10])
         still, mine = counts | ((way["hold"] > 0) & late), me.w[:, 11:].copy()
         me.e[still, 11:] = 0
-        fee, at = me.fee.copy(), slice(d*PER, (d+1)*PER)
+        fee, apart, at = me.fee.copy(), me.apart.copy(), slice(d*PER, (d+1)*PER)
         gate, side, paid = seen["gate"][:, d], seen["side"][:, d], seen["paid"][:, d]
         gap = np.zeros(n)
 
@@ -67,7 +72,7 @@ def lives(z, cues, signs, way, seen, reload=True, near=1e-3):
                 me.load(seen["state"][:, d])
         food = me.day(z["marks"][:, at], z["labels"][:, at], z["noise"][:, at].astype(float), z["pay"][:, d].astype(float), said, lean, sign,
                       gate, side, paid, PER, LOCK, near, sync=sync)
-        for k, v in dict(food=food.sum(1), alive=me.alive, fee=me.fee-fee, gift=gift, body=me.b, pay=me.w[:, 11:].sum(1), gap=gap).items():
+        for k, v in dict(food=food.sum(1), alive=me.alive, fee=me.fee-fee, gift=gift, body=me.b, pay=me.w[:, 11:].sum(1), gap=gap, apart=me.apart-apart).items():
             out[k][:, d] = v
     return dict(out, near=me.near, me=me, tally=tally)
 

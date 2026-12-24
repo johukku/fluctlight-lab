@@ -73,6 +73,7 @@ def main_ways(_):
 
 
 PATHS = {a+b: (a, dict(later=float(CUE[b]))) for a, b in ("UU", "UN", "NN", "NU")}
+READING = 1.1                                               # 23R: the weight that ties a bought cue to an entrance, about what a useful cue leaves by day 48
 THEN = {f"then{int(100*q)}": q for q in (0., .1, .5, .9, 1.)}
 
 
@@ -81,6 +82,7 @@ def switch_ways(_):
     for q in (.9, .5):
         for name, extra in (("", {}), (" stop", dict(hold=1.)), (" hungry", dict(hungry=1.))):
             out.update({f"R{int(100*q)}{name}|{p}": learner(q, c, **k, **extra) for p, (c, k) in PATHS.items()})
+    out.update({f"R90 reads|{p}": learner(.9, c, read=READING, **k) for p, (c, k) in PATHS.items() if c == "N"})
     out.update({f"{n}|{p}": learner(.9, c, rate=(-1., q, q), **k) for n, q in THEN.items() for p, (c, k) in PATHS.items()})
     return out
 
@@ -199,14 +201,16 @@ def check(z, cues, signs, r, ways, audit):
 
 
 def loose(seeds, ways):
-    """Two units from birth to the end without ever taking the recorded state over."""
+    """Two units from birth to the end without ever taking the recorded state over. The reference follows the recorded
+    choices, so its food cannot differ by itself: what is reported is how the state drifts apart, and every choice it would have made otherwise."""
     z, cues, signs = draw(seeds[:2])
     r = jax.device_get(run({k: z[k] for k in DRAWS}, cues, signs, z["leans"], h.stack(ways), True, ()))
     q, flat = follow(z, cues, signs, r, ways, False)
-    apart = q["food"]*8 != flat(r["food"])
-    days = np.where(apart.any(1), apart.argmax(1), DAYS)
-    return dict(lives=len(days), choices_that_differ=q["near"], worst_state=float(q["gap"].max()), lives_with_other_food=int((days < DAYS).sum()), first_day=int(days.min())+1,
-                largest_food_gap=float(np.abs(q["food"].sum(1)-flat(r["food"]).astype(int).sum(1)/8).max()))
+    apart, gap, at = q["apart"], q["gap"], [0, 15, 47, 95, 127, 255]
+    i, first = int(gap.max(1).argmax()), np.flatnonzero(apart.any(0))
+    return dict(lives=len(gap), rooms=int(h.PER*q["alive"].sum()), choices_that_differ=int(apart.sum()), lives_that_differ=int(apart.any(1).sum()),
+                first_day=int(first[0])+1 if len(first) else None, days=[d+1 for d in at], median_state=np.median(gap[:, at], 0).tolist(), largest_state=gap[:, at].max(0).tolist(),
+                worst_state=float(gap.max()), worst=dict(unit=i//(3*len(ways)), world=i//len(ways) % 3, condition=i % len(ways), day=int(gap[i].argmax())+1, choices_that_differ=int(apart[i].sum())))
 
 
 def totals(r, q, on):
@@ -320,8 +324,9 @@ def main_part(out, report):
 
 PAIRS = {"UU-UN": ("R90|UU", "R90|UN", 96), "NU-NN": ("R90|NU", "R90|NN", 96), "S1": ("R90|NN", "R90 hungry|NN", 256), "S2": ("R90|UN", "R90 hungry|UN", 256),
          "S3": ("R50|NN", "R50 hungry|NN", 256), "R50 UU-UN": ("R50|UU", "R50|UN", 96), "R50 NU-NN": ("R50|NU", "R50|NN", 96),
-         "UU-UN at the end": ("R90|UU", "R90|UN", 256), "NU-NN at the end": ("R90|NU", "R90|NN", 256)}
-OWN = {"fall UN": "R90|UN", "rise NU": "R90|NU", "R50 fall UN": "R50|UN", "R50 rise NU": "R50|NU"}
+         "UU-UN at the end": ("R90|UU", "R90|UN", 256), "NU-NN at the end": ("R90|NU", "R90|NN", 256),
+         "reads NU-NN": ("R90 reads|NU", "R90 reads|NN", 96), "reads NU-NN at the end": ("R90 reads|NU", "R90 reads|NN", 256)}
+OWN = {"fall UN": "R90|UN", "rise NU": "R90|NU", "reads rise NU": "R90 reads|NU", "reads rise NN": "R90 reads|NN", "R50 fall UN": "R50|UN", "R50 rise NU": "R50|NU"}
 STATES = (("raised with U", 48, "R90|UU"), ("raised with N", 48, "R90|NN"), *((p, 96, "R90|"+p) for p in PATHS))
 
 
@@ -363,12 +368,14 @@ def switch_part(out, report):
     gap = {n: -g if "fall" in n else g for n, g in gap.items()}
     four = {n: float(np.mean([v.net(f"{n}|{p}", True).mean() for p in PATHS])) for n in THEN}
     pick = picks("switch", "confirm") if report["stage"] == "confirm" else dict(then=max(THEN, key=four.get))
-    t = dict(switch=st.table("switch", st.seven(v, gap, pick["then"])), sated=st.table("sated", [gap[k] for k in ("S1", "S2", "S3")]))
+    t = dict(switch=st.table("switch", st.seven(v, gap, pick["then"])), sated=st.table("sated", [gap[k] for k in ("S1", "S2", "S3")]),
+             read=st.table("read", [gap["reads rise NU"], gap["reads NU-NN"], v.net("R90 reads|NU", True)-v.net("R90|NU", True)]))
     more = {}
     for q in ("R90", "R50"):
         for p in PATHS:
             for o in ("stop", "hungry"):
                 more[f"{q} {p}: food after, as usual - {o}"] = st.summary(v.net(f"{q}|{p}", True)-v.net(f"{q} {o}|{p}", True))
+    more["R90 NN: food after, given the reading - as usual"] = st.summary(v.net("R90 reads|NN", True)-v.net("R90|NN", True))
     for n in THEN:
         for p in PATHS:
             more[f"{p}: food after, learning - {n}"] = st.summary(v.net("R90|"+p, True)-v.net(f"{n}|{p}", True))
