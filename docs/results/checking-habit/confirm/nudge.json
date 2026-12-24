@@ -1,0 +1,95 @@
+{
+ "exp_id": "exp23nudge_check_20261224_233728",
+ "git_commit": "23026d9e5e4b3c38115d3880ba4d8b081b81f2b3",
+ "timestamp": "2026-12-24T23:37:28+09:00",
+ "units": 512,
+ "size": 1e-06,
+ "changed_value": "gain (sharpness of every choice)",
+ "dtype": "float32",
+ "tf32_disabled": true,
+ "peak_vram_mib": 256.0,
+ "duration_sec": 9.4,
+ "rows": {
+  "R90|UU": {
+   "changed": 0.0013020833333333333,
+   "other_last_day": 0.0,
+   "net": 4881.234130859375,
+   "net_moves": 0.0,
+   "net_moves_se": 0.0001152015508343252,
+   "chance_moves": -8.48606977945967e-09,
+   "chance_moves_se": 1.7402418240861588e-08
+  },
+  "R90|UN": {
+   "changed": 0.041015625,
+   "other_last_day": 0.0,
+   "net": 4780.539388020833,
+   "net_moves": -0.012288411458333334,
+   "net_moves_se": 0.01827360734384136,
+   "chance_moves": -0.0001119927272785174,
+   "chance_moves_se": 0.00033562186123532056
+  },
+  "R90|NN": {
+   "changed": 0.014322916666666666,
+   "other_last_day": 0.0,
+   "net": 3916.3211263020835,
+   "net_moves": -0.00016276041666666652,
+   "net_moves_se": 0.006272929235731337,
+   "chance_moves": -8.813825802275167e-05,
+   "chance_moves_se": 7.145947306433745e-05
+  },
+  "R90|NU": {
+   "changed": 0.009114583333333334,
+   "other_last_day": 0.0,
+   "net": 3935.14501953125,
+   "net_moves": -0.0008138020833333334,
+   "net_moves_se": 0.0007889611136765693,
+   "chance_moves": 5.039466465818019e-07,
+   "chance_moves_se": 5.838016320566065e-06
+  },
+  "R90 stop|UN": {
+   "changed": 0.046223958333333336,
+   "other_last_day": 0.0006510416666666666,
+   "net": 4774.3623046875,
+   "net_moves": -0.040120442708333336,
+   "net_moves_se": 0.02541653974678292,
+   "chance_moves": -1.3874932080152013e-08,
+   "chance_moves_se": 2.934223959302886e-09
+  },
+  "R90 stop|NU": {
+   "changed": 0.0078125,
+   "other_last_day": 0.0,
+   "net": 3931.8465983072915,
+   "net_moves": 0.0013834635416666665,
+   "net_moves_se": 0.0009924583412398342,
+   "chance_moves": -9.673049553045089e-08,
+   "chance_moves_se": 5.281495561359456e-09
+  },
+  "R90 hungry|NN": {
+   "changed": 0.458984375,
+   "other_last_day": 0.0,
+   "net": 3962.2372233072915,
+   "net_moves": -0.023681640625000003,
+   "net_moves_se": 0.031140196755247262,
+   "chance_moves": 3.616249827200483e-05,
+   "chance_moves_se": 0.0007087388554951661
+  },
+  "R90 hungry|UN": {
+   "changed": 0.4524739583333333,
+   "other_last_day": 0.0,
+   "net": 4819.185953776042,
+   "net_moves": 0.0007324218749999987,
+   "net_moves_se": 0.023944863597381266,
+   "chance_moves": -0.000876543142805369,
+   "chance_moves_se": 0.00044575678063101985
+  },
+  "R90 reads|NU": {
+   "changed": 0.004557291666666667,
+   "other_last_day": 0.0,
+   "net": 3996.2491861979165,
+   "net_moves": 0.000244140625,
+   "net_moves_se": 0.00029350884041994,
+   "chance_moves": -2.375779103162364e-07,
+   "chance_moves_se": 8.907489376411934e-08
+  }
+ }
+}

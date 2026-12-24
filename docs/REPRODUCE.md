@@ -6,7 +6,7 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜22Bの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜23Cの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -20,6 +20,57 @@ git log -1 --oneline
 nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
+
+<a id="checking-habit"></a>
+## 実験23・23B・23Cと価格の再検証　生まれつきの確かめ癖
+
+[Astraの原案](experiments/phase1-checking-habit.md) · [査読の採否・変更の説明・実行の記録](experiments/phase1-checking-habit-execution.md) · 確認の実行前記録：[価格](results/checking-habit/price/confirm/prediction.md)・[23](results/checking-habit/main/confirm/prediction.md)・[23B](results/checking-habit/switch/confirm/prediction.md)・[23C](results/checking-habit/audit/confirm/prediction.md) · [結果](RESULTS.md#checking-habit)
+
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+for p in price main switch audit; do ./scripts/run_jax.sh python scripts/exp23.py --part $p --dry-run; done
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_habit.py'
+```
+
+`price` が価格の再検証、`main` が23と23P、`switch` が23B・23S・23R、`audit` が23C。`--dry-run` は計画外の種で8組を動かし、参照計算との照合とピークVRAMを表示する。何も保存しない。
+
+**実験コードを読み込まない別集計。** 全ての不等式の値・区間・判定、割合の範囲、値段の反転が範囲の中にあること、全条件の一生の手取りと生存を照合する。GPUは要らない。
+
+```bash
+./scripts/run_jax.sh python scripts/check_habit.py
+./scripts/run_jax.sh python scripts/check_habit.py --after
+./scripts/run_jax.sh python scripts/check_habit.py --old
+./scripts/run_jax.sh python scripts/check_habit.py --replay 3
+```
+
+`--after` は、死亡の時期などの確認後の集計。`--old` は、実験22Bの9つの値段だけから、交点が範囲の外にあることと、延ばし方で値が1.24〜1.32に変わることを示す。`--replay 3` は、四つの部分から3区画ずつを種から作り直し、SHA-256を照合する（GPU）。JAXの版やGPUが違うと、SHA-256は変わりうる。
+
+**丸めへの敏感さ。** 選び方の鋭さを100万分の1ずらして23Bの先頭512組を生き直させ、変わった一生の割合と、平均の動きを比べる（GPU、確認後の検査）。値は `confirm/nudge.json`。コミット済みの版からだけ動く。`--dry-run` は32組で、何も保存しない。
+
+```bash
+./scripts/run_jax.sh python scripts/nudge_habit.py --dry-run
+```
+
+**図とリプレイ。** 図は保存記録だけを読む。リプレイは、選んだ一組の一生を種から動かし直し、摂取量・支払い・死亡日が保存値と一致しなければ止まる（GPU）。例を選ぶ規則は `replay_habit.py` の冒頭にある。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/checking-habit
+./scripts/run_jax.sh python scripts/plot_habit.py $R /tmp/comparison.png --stage confirm
+for k in helped harmed parted quit; do ./scripts/run_jax.sh python scripts/replay_habit.py $R /tmp/$k.gif --stage confirm --example $k; done
+```
+
+**記録の読み方。** 食べた量は1/8、払った料金は1/16を単位とする整数。世界の順はA・B・C。条件の順は `names`。`R90|UN` は「9割で生まれ、振り返りで学び、49日目に本物からでたらめへ変わる」。合図は U＝本物、N＝硬貨、M＝1割外れる本物、D＝別の系列。`F` は固定、`T` はいつもの学び方、`R` は振り返り、`W` は一度外れたらやめる、`A` は答え合わせ。`50-10` は「48日目まで50%、その後10%」。
+
+- `price/confirm/units.npz`　felt（教訓）・gain（固定12室の得）・gain_all（1日の得）・body・square（夜の身体の平均と二乗平均）。[組, 学び方, 値段, 枝]。三世界の平均。
+- `main`・`switch`・`audit` の `confirm/units.npz`　food・fee（一生）、food48・fee48（48日まで）、last（生きて終えた最後の日）、paid（払った日数）［組, 世界, 条件］。`switch` の pair は、比べる二つの条件の、共通して生きた最後の日の払う確率。
+- `*/confirm/curves.npz`　生きている個体の、日ごとの合計（図に使う）。
+- `*/confirm/checked.npz`　先頭2組の全行動。`*/confirm/digest.txt`　区画ごとのSHA-256。
+
+固定確率の個体では、記録の q を読まない。払う重みを使わないので、生まれたときの値のまま動かない。
 
 <a id="when-to-check"></a>
 ## 実験22・22Bと21Cの再点検　自分の判断を、いつ確かめるか
@@ -56,7 +107,9 @@ R=docs/results/when-to-check
 ./scripts/run_jax.sh python scripts/replay_checking.py $R/extend/confirm /tmp/loss.gif --example loss
 ```
 
-**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はA・B・C、形の順は「一度・二度」（22）または「その他・一度・二度」（22B）。
+**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はA・B・C、形の順は「一度・二度」（22）または「その他・一度・二度」（22B）。22Bの値段の検査は、確認版では 0、1/16、2/16、……、8/16 の**9つ**（計画の文書に挙げた5つを含む）。
+
+`checking_stats.crossing` と `check_checking.py` の交点は、範囲の中で符号が変わらなくても、端の2点を延ばして値を出す。22Bの公開値を再現するためだけに残している。[H12の値はこの延長だった](RESULTS.md#when-to-check-correction)。`check_habit.py --old` は、同じ記録から、交点が範囲の外にあることと、延ばし方による違いを表示する。
 
 - `main/confirm/decisions.npz`　未来の乱数を使う前に書いた、32期目の本人の状態と払う確率。
 - `main/confirm/units.npz`　locked は固定8室の摂取を96未来（配置3・鏡像2・各16本）で合計した値［組, 世界, 形, 次の期が古い側・新しい側, 枝］。枝の順は、本人・払う・払わない・後出し・偽の合図・無料。paid_own は本人の枝で払った回数、pay は払う重み、food・paid・last は一生の摂取・支払い回数・生きた期数。`_rest` は、本人と最強の固定規則だけを動かした残りの組。
