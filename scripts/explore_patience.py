@@ -3,7 +3,8 @@
 Two candidates. Incentive: with a long trace the loss at the erasing and the gains of learning again cancel, so little is left to learn from; this much is in
 the averages (docs/results/forgetting/explored/averages_patience.txt). Noise: every point is also credited to some twenty earlier answers that did
 not earn it, so habits wander. Learning four times more slowly through a life four times as long leaves the average path as it is and makes the wandering
-smaller. Lives of 25G at the usual pace and slowed down; other seeds than any part. --slower: once more at a sixteenth of the pace, for I alone.
+smaller. Lives of 25G at the usual pace and slowed down; other seeds than any part. --slower: once more at a sixteenth of the pace, for I alone,
+with the float64 reference on the CPU, because over 24,576 slots the ledger of points is rounded more than its check allows in float32.
 Run on Linux via scripts/run_jax.sh.
 """
 import argparse
@@ -32,9 +33,16 @@ if __name__ == "__main__":
     kept = {}
     for slow in speeds:
         slots, lives, got = 1536*slow, ways(slow, who), []
-        for i in range(0, n, 64):
-            r = e.go(stack([e.tape(925_100_000+u, slots, 1) for u in range(i, min(i+64, n))]), m.stack(list(lives.values())))[0]
-            e.inspect(r, list(lives.values()), list(lives))
+        size = 256 if o.slower else 64
+        for i in range(0, n, size):
+            z = stack([e.tape(925_100_000+u, slots, 1) for u in range(i, min(i+size, n))])
+            if o.slower:
+                q, shape = e.follow(z, list(lives.values()), size), (len(z["rule"]), len(lives))
+                assert q["alive"].all()
+                r = {k: v.reshape(*shape, *v.shape[1:]) for k, v in dict(e_late=q["e"][:, slots//2:].mean(1), late=q["chance"][:, slots//2:].mean(1), end=q["chance"][:, -1]).items()}
+            else:
+                r = e.go(z, m.stack(list(lives.values())))[0]
+                e.inspect(r, list(lives.values()), list(lives))
             got.append({k: r[k] for k in ("e_late", "late", "end")})
         kept[slow] = {k: np.concatenate([g[k] for g in got]).astype(float) for k in got[0]}
         for j, name in enumerate(lives):
@@ -44,4 +52,4 @@ if __name__ == "__main__":
     for name in [w for w in who if w != "off"]:
         a, b = (list(ways(1, who)).index(f"{name} {v}") for v in (.95, .8))
         print(f"{name}: error, trace .95 - .8: " + "; ".join(f"pace 1/{s} {bar(kept[s]['e_late'][:, a, 0]-kept[s]['e_late'][:, b, 0])}" for s in kept))
-    print(f"{n} units, seeds 925100000+i, peak MiB {jax.devices()[0].memory_stats()['peak_bytes_in_use']/2**20:.0f}")
+    print(f"{n} units, seeds 925100000+i, "+("float64 on the CPU" if o.slower else f"peak MiB {jax.devices()[0].memory_stats()['peak_bytes_in_use']/2**20:.0f}"))
