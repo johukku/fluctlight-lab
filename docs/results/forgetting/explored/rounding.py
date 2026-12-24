@@ -40,13 +40,14 @@ def survey(part, first, last):
     return {k: np.concatenate(v) for k, v in out.items()}, names
 
 
-def tell(part, got, names):
+def tell(part, got, names, first):
     n, group = len(got["jump"]), e.CHECKED[part]
     beyond = dict(jump=got["jump"] >= 1e-5, lead=got["above"])
     if e.SLOTS[part] <= 192:
         beyond["most"] = got["most"] >= 1e-4
     any_ = np.logical_or.reduce(list(beyond.values())).any(1)
     say = dict(part=part, units=n, lives=len(names), lives_apart=int(got["apart"].sum()), units_beyond={k: int(v.any(1).sum()) for k, v in beyond.items()}, lives_beyond={names[j]: int(c) for j, c in enumerate(sum(v.astype(int) for v in beyond.values()).sum(0)) if c},
+               which=[(int(e.BASE[part][1]*10**6+first+i), names[j]) for i, j in np.argwhere(np.logical_or.reduce(list(beyond.values())))],
                runs_that_would_have_stopped=f"{sum(any_[i:i+group].any() for i in range(0, n, group))} of {n//group} groups of {group}", largest=dict(jump=float(got["jump"].max()), most=float(got["most"].max()), lead=float(got["lead"].max())),
                share_of_the_limit_that_stops={k[5:]: round(float(v.max()), 3) for k, v in got.items() if k.startswith("near ") and v.max() > .001})
     if "columns" in got:
@@ -109,4 +110,5 @@ if __name__ == "__main__":
     elif sys.argv[1] == "--try":
         attempt(sys.argv[2])
     else:
-        tell(sys.argv[1], *survey(sys.argv[1], *((int(v) for v in sys.argv[2:4]) if len(sys.argv) > 2 else (0, 1024))))
+        where = [int(v) for v in sys.argv[2:4]] or [0, 1024]
+        tell(sys.argv[1], *survey(sys.argv[1], *where), where[0])
