@@ -145,7 +145,7 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
         chance = [_softmax(w[q], _open(task, erase, mind, opening, q)) for q in (0, 1)]
         answer = max(_open(task, erase, mind, opening, kit), key=lambda i: w[kit][i] + draws["noise"][t][i])
         if t == 0 and first is not None:
-            answer = first                                       # goes into the trace as if drawn with its chance
+            answer = int(first)                                  # goes into the trace as if drawn with its chance
         out["g"][t], out["chance"][t], out["rule"][t], out["kit"][t] = answer, chance, rule, kit if asked else -1
 
         # 4  First action: nothing to eat. (Where only one answer is open, 1 - 1 = 0 is added to the trace.)

@@ -256,7 +256,7 @@ KEEP = dict(                                                # numbers per unit t
     timing=dict(late=None, e=None, fell=None, e_turned=lambda n: "turning" in n),
     aware=dict(late=None, e_late=None, e_end=None),
     patient=dict(late=None, e_late=None, e_end=None),
-    rare=dict(late=None, branch_p=("G 1/2", "D 1/2", "G 1/32", "D 1/32"), branch_error=None))
+    rare=dict(late=None, e_late=("G 1/2", "D 1/2", "D 1/32"), branch_p=("G 1/2", "D 1/2", "G 1/32", "D 1/32"), branch_error=None))
 
 def whole_parts(what, v):
     """As they are kept: chances and squared errors in whole parts, counts as they are."""
@@ -323,60 +323,58 @@ def tell(q, names, n):
 
 # ---- what happened between the choices ----
 
-def story(part, z, names, choices, ways):
-    """Rounds, waits and losses of the followed lives, from their choices and the draws alone."""
+def chapter(w, z, g):
+    """Rounds, waits and losses of a followed life, from its choices and the draws alone: one number per unit, and sums with what they are divided by."""
+    periods, (n, slots), turns = w["task"] == m.PERIODS, g.shape, None
+    if w["world"] != m.STILL:
+        turns = (z["turn"] < np.float32(w["h"])) & ((w["world"] == m.BY_SLOT) | (np.arange(slots) % m.PERIOD == 0))
+    h = st.history(z, g, periods, w["erase"] == m.REAL, w["taught"] > 0, turns)
+    works = h if w["erase"] == m.REAL else st.history(z, g, periods, True, w["taught"] > 0, turns)      # of a sham life: what its schedule would have done
+    e = lambda x: (x-m.TRUE*h["rule"])**2
+    falls, lesson, at_birth = g == m.ERASE, periods | (g == m.LESSON), (h["birth"]-m.TRUE*z["rule"])**2 <= .1
+    one = dict(lessons=lesson.sum(1), erased=falls.sum(1), lost=np.where(falls, .64-e(h["start"]), 0).sum(1), already_zero=(falls & (h["start"] == 0)).sum(1))
+    two = dict(learned_when_erased=((falls & (e(h["start"]) <= .1)).sum(), falls.sum()), learned_at_birth=(at_birth.sum(), n), never_learned=((~at_birth & ~(e(h["after"]) <= .1).any(1)).sum(), n))
+    for limit in (.05, .1, .2):
+        r = st.rounds(works, g, limit, turns is not None)
+        one[f"rounds at {limit}"] = r["done"]
+        if limit == .1:
+            require(np.array_equal(r["done"], np.maximum((falls & (e(works["start"]) <= limit)).sum(1)-1, 0)), "two ways of counting rounds disagree")
+            one["learned_again"], own = r["again"], r["done"]
+            two.update(open_at_end=(r["open"].sum(), n), open_since=(r["since"][r["open"]].sum(), r["open"].sum()), wait=(np.nansum(r["wait"]), np.isfinite(r["wait"]).sum()))
+    now = e(works["after"]) <= .1                           # learned only if it holds after two slots in a row
+    held = np.concatenate([at_birth[:, None] & now[:, :1], now[:, 1:] & now[:, :-1]], 1)
+    known = np.concatenate([at_birth[:, None], held[:, :-1]], 1) & falls & (e(works["start"]) <= .1)
+    one["rounds, learned twice in a row"] = np.maximum(known.sum(1)-1, 0)
+    if not periods:                                         # slots from erasing to the next lesson, and lives that end without one
+        at, waits, many = np.full(n, -1), np.zeros(n), np.zeros(n)
+        for t in range(slots):
+            at = np.where(falls[:, t] & (at < 0), t, at)
+            hit = lesson[:, t] & (at >= 0)
+            waits, many, at = waits+np.where(hit, t-at, 0), many+hit, np.where(hit, -1, at)
+        two.update(slots_to_next_lesson=(waits.sum(), many.sum()), unsettled=((at >= 0).sum(), n))
+        if w["erase"] != m.NONE:                            # exchange erasing and rest among the slots without a lesson, numbers unchanged
+            rank = np.where(lesson, 2., z["order"]).argsort(1).argsort(1)
+            mixed = np.where(lesson, 0, np.where(rank < falls.sum(1)[:, None], 1, 2)).astype(np.uint8)
+            one["rounds, own - erasing and rest exchanged"] = own-st.rounds(st.history(z, mixed, False, True, w["taught"] > 0, turns), mixed, .1, turns is not None)["done"]
+    if periods and turns is not None:                       # error at the 1st to 8th slot of the later periods, by whether the rule has just turned round
+        half = slots//m.PERIOD//2
+        by_slot, new = e(h["after"]).reshape(n, -1, m.PERIOD)[:, half:], turns[:, ::m.PERIOD][:, half:]
+        two.update({f"error within a period, rule {k}": (by_slot[on].sum(0), on.sum()) for k, on in (("stayed", ~new), ("turned", new))})
+    if turns is None:                                       # losses on the lessons of childhood and on examples nobody used
+        loss = lambda x: (1-2*(x*z["rule"][:, None]).mean(1)[:, None]*h["after"]+h["after"]**2).sum()
+        two.update({"loss on childhood examples": (loss(z["early"]), g.size), "loss on unseen examples": (loss(z["fresh"]), g.size), "error + 0.36": (e(h["after"]).sum()+.36*g.size, g.size)})
+    return one, two
+
+
+def story(z, names, choices, ways, block=1024):
+    """The same for all units, a block at a time: a long life fills the memory."""
     out = {}
     for j, name in enumerate(names):
-        w, g = ways[name], choices[:, j]
-        periods, slots = w["task"] == m.PERIODS, g.shape[1]
-        turns = None
-        if w["world"] != m.STILL:
-            turns = (z["turn"] < np.float32(w["h"])) & ((w["world"] == m.BY_SLOT) | (np.arange(slots) % m.PERIOD == 0))
-        h = st.history(z, g, periods, w["erase"] == m.REAL, w["taught"] > 0, turns)
-        works = h if w["erase"] == m.REAL else st.history(z, g, periods, True, w["taught"] > 0, turns)      # of a sham life: what its schedule would have done
-        e = lambda x, h=h: (x-m.TRUE*h["rule"])**2
-        falls, at_birth = g == m.ERASE, (h["birth"]-m.TRUE*z["rule"])**2 <= .1
-        first = np.full(len(g), slots)
-        d = dict(lessons=st.short((periods | (g == 0)).sum(1)), erased=st.short(falls.sum(1)), lost=st.short((np.where(falls, .64-e(h["start"]), 0)).sum(1)),
-                 already_zero=st.short((falls & (h["start"] == 0)).sum(1)), learned_when_erased=float((falls & (e(h["start"]) <= .1)).sum()/max(falls.sum(), 1)))
-        for t in range(slots-1, -1, -1):
-            first = np.where(e(h["after"])[:, t] <= .1, t, first)
-        d["learned_at_birth"], d["never_learned"] = float(at_birth.mean()), float(((first == slots) & ~at_birth).mean())
-        for limit in (.05, .1, .2):
-            r = st.rounds(works, g, limit, turns is not None)
-            if limit == .1:
-                fell = (falls & (e(works["start"]) <= limit)).sum(1)
-                require(np.array_equal(r["done"], np.maximum(fell-1, 0)), "two ways of counting rounds disagree")
-                d.update(learned_again=st.short(r["again"]), open_at_end=float(r["open"].mean()), open_since=float(r["since"][r["open"]].mean()) if r["open"].any() else 0., wait=float(np.nanmean(r["wait"])) if (r["again"] > 0).any() else None)
-            d[f"rounds at {limit}"] = dict(st.short(r["done"]), any=float((r["done"] > 0).mean()))
-        now = e(works["after"]) <= .1                       # learned only if it holds after two slots in a row
-        held = np.concatenate([at_birth[:, None] & now[:, :1], now[:, 1:] & now[:, :-1]], 1)
-        known = np.concatenate([at_birth[:, None], held[:, :-1]], 1) & falls & (e(works["start"]) <= .1)
-        d["rounds, learned twice in a row"] = st.short(np.maximum(known.sum(1)-1, 0))
-        if not periods:                                     # slots from erasing to the next lesson, and lives that end without one
-            lesson = g == 0
-            at, waits, many = np.full(len(g), -1), np.zeros(len(g)), np.zeros(len(g))
-            for t in range(slots):
-                at = np.where(falls[:, t] & (at < 0), t, at)
-                hit = lesson[:, t] & (at >= 0)
-                waits, many, at = waits+np.where(hit, t-at, 0), many+hit, np.where(hit, -1, at)
-            d.update(slots_to_next_lesson=float(waits.sum()/max(many.sum(), 1)), unsettled=float((at >= 0).mean()))
-            idle = ~lesson                                  # exchange erasing and rest among the slots without a lesson, numbers unchanged
-            rank = np.where(idle, z["order"], 2.).argsort(1).argsort(1)
-            mixed = np.where(lesson, 0, np.where(rank < falls.sum(1)[:, None], 1, 2)).astype(np.uint8)
-            if w["erase"] != m.NONE:
-                other = st.rounds(st.history(z, mixed, False, True, w["taught"] > 0, turns), mixed, .1, turns is not None)["done"]
-                d["rounds, own - erasing and rest exchanged"] = st.short(st.rounds(works, g, .1, turns is not None)["done"]-other)
-        if periods and turns is not None:                   # error at the 1st to 8th slot of the later periods, by whether the rule has just turned round
-            by_slot, new = e(h["after"]).reshape(len(g), -1, m.PERIOD), turns[:, ::m.PERIOD]
-            half = by_slot.shape[1]//2
-            d["error within a period"] = {k: by_slot[:, half:][on[:, half:]].mean(0).tolist() for k, on in (("rule stayed", ~new), ("rule turned", new))}
-        if turns is None:                                   # losses on the lessons of childhood and on examples nobody used
-            past, fresh = (z["early"]*z["rule"][:, None]).mean(1), (z["fresh"]*z["rule"][:, None]).mean(1)
-            loss = lambda mean, x: 1-2*x*mean[:, None]+x**2
-            d["loss on childhood examples"], d["loss on unseen examples"] = float(loss(past, h["after"]).mean()), float(loss(fresh, h["after"]).mean())
-            d["error + 0.36"] = float(e(h["after"]).mean()+.36)
-        out[name] = d
+        got = [chapter(ways[name], {k: v[i:i+block] for k, v in z.items()}, choices[i:i+block, j]) for i in range(0, len(choices), block)]
+        out[name] = {k: st.short(np.concatenate([one[k] for one, _ in got])) for k in got[0][0]}
+        for k in got[0][1]:
+            total, by = (sum(np.asarray(two[k][i], float) for _, two in got) for i in (0, 1))
+            out[name][k] = (total/by).tolist() if by > 0 else None
     return out
 
 
@@ -452,7 +450,7 @@ def work(part, out, report):
     columns = st.COLUMNS[part](k)
     rows = st.table(part, columns, None if len(seeds) > 100 else 2_000)
     audit["twins"] = [list(c) for c in twins(names)]
-    report.update(table=rows, size=st.units(part, rows), told=differences(part, k, ways), story=story(part, drawn, ours, choices, ways), lives=tell(sums, names, len(seeds)), checks=audit, proceed=True)
+    report.update(table=rows, size=st.units(part, rows), told=differences(part, k, ways), story=story(drawn, ours, choices, ways), lives=tell(sums, names, len(seeds)), checks=audit, proceed=True)
     if out:
         extra = dict(choices=packed(choices, part in ("plain", "change", "rare")), names_choices=np.array(ours)) if ours else {}
         np.savez_compressed(out/"units.npz", seed=seeds, **held, **extra)
