@@ -1,4 +1,4 @@
-"""Scores for experiments 25 and 25B to 25F. float64 NumPy; imports no model code."""
+"""Scores for experiments 25 and 25B to 25G. float64 NumPy; imports no model code."""
 import numpy as np
 
 from fluctlight.durable_stats import describe, z_value
@@ -83,7 +83,12 @@ def rare(k):
                      r("G", "1/32")-r("D", "1/32"), k.chance("D 1/2", which=1)-k.chance("D 1/2")], 1)
 
 
-COLUMNS = dict(plain=plain, free=free, change=change, timing=timing, aware=aware, rare=rare)
+def patient(k):
+    e = lambda n: k.error(n, what="e_late")
+    return np.stack([e("G .95")-e("G .5"), k.chance("G .95")-k.chance("G .5"), e("I .95")-e("I .5"), e("G .95")-e("I .95"), e("D .5")-e("I .5")], 1)
+
+
+COLUMNS = dict(plain=plain, free=free, change=change, timing=timing, aware=aware, rare=rare, patient=patient)
 ROWS = dict(                                                # name, limit (a number to exceed, or a pair to stay inside of), wanted half width
     plain=[("A1 chance of erasing, G - its sham", .02, .005), ("A2 chance of erasing, G - D", .02, .005), ("A3 error, G - D", .005, .002)],
     free=[("B1 chance of erasing, G - its sham", .01, .004), ("B2 rounds, G - the schedule of its sham", .5, .15), ("B3 rounds, G - no points", .5, .15),
@@ -95,7 +100,9 @@ ROWS = dict(                                                # name, limit (a num
     aware=[("E1 sees: chance of erasing when certain, G - its sham", .05, .01), ("E2 sees: error, G - I", .05, .01), ("E3 G: error, sees - does not", .02, .01),
            ("E4 does not see: error, G - D", .02, .01), ("E5 sees: error, D - I", .02, .01)],
     rare=[("F1 1/2: error, always - D", .01, .004), ("F2 1/2: error, D - rule", .01, .004), ("F3 1/32: error, D - never", .01, .004), ("F4 1/64: error, rule - never", .005, .002),
-          ("F5 1/32: error, G - D", .01, .004), ("F6 1/2: D: chance of erasing, hint does not fit - fits", .2, .01)])
+          ("F5 1/32: error, G - D", .01, .004), ("F6 1/2: D: chance of erasing, hint does not fit - fits", .2, .01)],
+    patient=[("G1 G: error, trace .95 - .5", .05, .01), ("G2 G: chance of erasing, trace .95 - .5", .05, .01), ("G3 I: error, trace .95 - .5", .02, .01), ("G4 .95: error, G - I", .05, .01),
+             ("G5 .5: error, D - I", .05, .01)])
 ASTRA = ("plain", "free", "change")                         # one family of 13 columns over three parts
 TESTS = {p: sum(len(ROWS[q]) for q in ASTRA) if p in ASTRA else len(ROWS[p]) for p in ROWS}
 REPS = {p: 50_000 if p in ASTRA else 20_000 for p in ROWS}

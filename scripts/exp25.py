@@ -1,4 +1,4 @@
-"""Phase 1 experiment 25 (part plain), 25B (free), 25C (change) and the extensions 25D (timing), 25E (aware), 25F (rare). Run on Linux via scripts/run_jax.sh."""
+"""Phase 1 experiment 25 (part plain), 25B (free), 25C (change) and the extensions 25D (timing), 25E (aware), 25F (rare), 25G (patient). Run on Linux via scripts/run_jax.sh."""
 import argparse
 import csv
 import datetime as dt
@@ -25,20 +25,21 @@ PLAN, NOTES = "docs/experiments/phase1-forgetting.md", "docs/experiments/phase1-
 PLAN_COMMIT = "bec1d1e4b766053cac3ad7fa51803634622ea1b6"
 REF = "refs/heads/claude/phase1-forgetting"
 ARCHIVE = ROOT/"docs/results/forgetting"
-STUDY = dict(plain="25", free="25B", change="25C", timing="25D", aware="25E", rare="25F")
-BASE = dict(plain=(270, 271, 272), free=(273, 274, 275), change=(276, 277, 278), timing=(279, 280, 281), aware=(282, 283, 284), rare=(285, 286, 287))
+STUDY = dict(plain="25", free="25B", change="25C", timing="25D", aware="25E", rare="25F", patient="25G")
+BASE = dict(plain=(270, 271, 272), free=(273, 274, 275), change=(276, 277, 278), timing=(279, 280, 281), aware=(282, 283, 284), rare=(285, 286, 287), patient=(288, 289, 290))
 UNITS = (8, 1024, None)                                     # confirm: from development
 STAGES = ("smoke", "dev", "confirm")
-SLOTS = dict(plain=192, free=192, change=192, timing=192, aware=1536, rare=1536)
+SLOTS = dict(plain=192, free=192, change=192, timing=192, aware=1536, rare=1536, patient=1536)
 TESTS = dict(free=16)                                       # test examples drawn for every slot, else one
-BATCH = dict(plain=512, free=512, change=512, timing=512, aware=256, rare=64)       # units at once
-CHECKED, SHOWN = dict(plain=32, free=32, change=32, timing=32, aware=256, rare=32), 2       # units followed by the reference, units kept slot by slot
+BATCH = dict(plain=512, free=512, change=512, timing=512, aware=256, rare=64, patient=128)       # units at once
+CHECKED, SHOWN = dict(plain=32, free=32, change=32, timing=32, aware=256, rare=32, patient=128), 2       # units followed by the reference, units kept slot by slot
 WHY = dict(plain="an action that puts one's own forecast back to zero, followed by a lesson; the schedule of lessons is fixed",
            free="lesson, erasing or rest at every slot; points on different accounts",
            change="the rule turns round by chance before each period; one example as a hint; one erasing may be chosen",
            timing="the same loss charged at the moment of erasing or with the next lesson; a rule that turns round by chance",
            aware="two sets of weights, chosen by how strong one's own forecast is; the body is put back at every slot",
-           rare="how often the rule turns round, set at birth; the body is put back at every slot")
+           rare="how often the rule turns round, set at birth; the body is put back at every slot",
+           patient="how much of the trace is left after a move, set at birth, with an equal learning speed; the body is put back at every slot")
 
 
 # ---- draws, one stream per unit and purpose ----
@@ -126,7 +127,16 @@ def rare_ways():
     return out
 
 
-WAYS = dict(plain=plain_ways, free=free_ways, change=change_ways, timing=timing_ways, aware=aware_ways, rare=rare_ways)
+def patient_ways():
+    out = {}
+    for name, left in ((".5", .5), (".8", .8), (".95", .95)):
+        way = functools.partial(m.way, task=m.FREE, reset=1, left=left, pace=m.reach(.8)/m.reach(left))
+        out.update({f"{n} {name}": way(points=PAY[n]) for n in "GDI"})
+        out.update({f"G sham {name}": way(erase=m.SHAM), f"off {name}": way(beta=0.)})
+    return out
+
+
+WAYS = dict(plain=plain_ways, free=free_ways, change=change_ways, timing=timing_ways, aware=aware_ways, rare=rare_ways, patient=patient_ways)
 
 
 def twins(names):
@@ -203,7 +213,8 @@ def check(part, z, r, full, ways, audit):
     at = np.where(apart, differ.argmax(1), slots)
     together = np.arange(slots) <= at[:, None]              # chances are settled before the choice, so the slot of the first difference still counts
     so_far = np.maximum.accumulate(gap, 1)
-    jump = np.where(together[:, 1:], gap[:, 1:]-2*so_far[:, :-1], 0.).max()
+    fold = np.tile([2. if w["left"] < .9 else 6. for w in ways], n)      # with a long trace one point moves many past answers at once
+    jump = np.where(together[:, 1:], gap[:, 1:]-fold[:, None]*so_far[:, :-1], 0.).max()
     require(jump < 1e-5, f"the chances leave the reference in one step: {jump}")
     lead = q["lead"][apart, at[apart]]
     allowed = 1e-4+2*gap[apart, at[apart]]
@@ -223,7 +234,7 @@ def check(part, z, r, full, ways, audit):
     for k, v in off.items():
         require((v[same] <= (slack[same] if k in ("late", "w", "base", "push") else 2e-3)).all(), f"the reference disagrees: {k} {worst[k]}")
     audit.update(lives=len(apart), choices=int(apart.size*slots), lives_apart=int(apart.sum()), first_difference=[int(v) for v in np.sort(at[apart])[:3]], widest_lead_there=float(lead.max()) if len(lead) else 0.,
-                 widest_gap_while_together=float(most.max()), largest_step_beyond_double=float(jump), worst=worst)
+                 widest_gap_while_together=float(most.max()), largest_step_beyond_allowed=float(jump), worst=worst)
     if slots > 192:                                         # and the averages that are judged, with every life in float64
         names = list(WAYS[part]())
         other = {k: whole_parts(k, want[k].reshape(n, len(ways), *want[k].shape[1:])) for k in KEEP[part] if k in want}
@@ -237,13 +248,14 @@ def check(part, z, r, full, ways, audit):
 # ---- all lives of a part ----
 
 FOLLOWED = dict(                                            # lives whose every choice goes into the record
-    plain=None, change=None, free=("G", "D", "B", "G sham", "off", "none", "G new", "D new"), timing=("G", "D", "I", "J", "G turning", "I turning"), aware=(), rare=("G 1/2", "D 1/2", "D 1/32"))
+    plain=None, change=None, free=("G", "D", "B", "G sham", "off", "none", "G new", "D new"), timing=("G", "D", "I", "J", "G turning", "I turning"), aware=(), rare=("G 1/2", "D 1/2", "D 1/32"), patient=())
 KEEP = dict(                                                # numbers per unit that go into the record, and for which lives (None: all)
     plain=dict(late=None, e_late=None, odds=lambda n: n.endswith("first"), first=lambda n: n.endswith("first"), e_first=lambda n: n.endswith("first")),
     free=dict(late=None, e=None, e_end=("G", "D", "B", "G sham", "off", "none"), fell=None, lost=("G", "D", "B", "G sham", "off")),
     change=dict(late=None, e_late=None, branch_p=None, branch_error=None, branch_mixed=("G", "D", "B", "D coin"), branch_by_hint=("G", "D", "never", "always", "rule")),
     timing=dict(late=None, e=None, fell=None, e_turned=lambda n: "turning" in n),
     aware=dict(late=None, e_late=None, e_end=None),
+    patient=dict(late=None, e_late=None, e_end=None),
     rare=dict(late=None, branch_p=("G 1/2", "D 1/2", "G 1/32", "D 1/32"), branch_error=None))
 
 def whole_parts(what, v):
@@ -278,7 +290,7 @@ def lives(seeds, part, ways, audit):
         lines.append(f"{s[0]} {len(s)} {stamp(r)}")
         audit["unbalanced"] = max(audit.get("unbalanced", 0.), float(np.abs(r["unbalanced"]).max()))
         most = r["end"].max((-1, -2)) if part in ("plain", "free", "timing") else np.zeros(r["alive"].shape)
-        now = {k: np.nansum(r[k].astype(float), 0) for k in ("late", "early", "e", "e_late", "e_end", "fell", "lost", "push", "points", "counts", "clips", "stock", "odds", "first", "e_first", "turns",
+        now = {k: np.nansum(r[k].astype(float), 0) for k in ("late", "early", "e", "e_late", "e_end", "fell", "lost", "push", "points", "counts", "clips", "stock", "odds", "first", "e_first", "turns", "known", "blank_share",
                                                              "branch_p", "branch_error", "branch_mixed", "branch_by_hint", "branch_right", "branch_split")}
         now.update(e_turned=np.nansum(r["e_turned"], 0), with_turns=np.isfinite(r["e_turned"]).sum(0), stuck=(most > .6).sum(0), did=np.stack([(r["g"] == c).sum((0, 2)) for c in range(3)], -1),
                    open=r["blank"].sum(0), curves=curves)
@@ -298,7 +310,7 @@ def lives(seeds, part, ways, audit):
 def tell(q, names, n):
     """Plain description of every life, from means over units. Chances and counts: lesson (or keep), erase, rest."""
     short = lambda v: np.round(np.asarray(v, float)/n, 6).tolist()
-    keys = ("late", "early", "e", "e_late", "e_end", "fell", "lost", "push", "points", "counts", "did", "stuck", "open", "clips", "stock", "odds", "first", "e_first", "turns",
+    keys = ("late", "early", "e", "e_late", "e_end", "fell", "lost", "push", "points", "counts", "did", "stuck", "open", "clips", "stock", "odds", "first", "e_first", "turns", "known", "blank_share",
             "branch_p", "branch_error", "branch_mixed", "branch_by_hint", "branch_right", "branch_split")
     out = {a: {k: short(q[k][i]) for k in keys} for i, a in enumerate(names)}
     for i, a in enumerate(names):
@@ -355,6 +367,10 @@ def story(part, z, names, choices, ways):
             if w["erase"] != m.NONE:
                 other = st.rounds(st.history(z, mixed, False, True, w["taught"] > 0, turns), mixed, .1, turns is not None)["done"]
                 d["rounds, own - erasing and rest exchanged"] = st.short(st.rounds(works, g, .1, turns is not None)["done"]-other)
+        if periods and turns is not None:                   # error at the 1st to 8th slot of the later periods, by whether the rule has just turned round
+            by_slot, new = e(h["after"]).reshape(len(g), -1, m.PERIOD), turns[:, ::m.PERIOD]
+            half = by_slot.shape[1]//2
+            d["error within a period"] = {k: by_slot[:, half:][on[:, half:]].mean(0).tolist() for k, on in (("rule stayed", ~new), ("rule turned", new))}
         if turns is None:                                   # losses on the lessons of childhood and on examples nobody used
             past, fresh = (z["early"]*z["rule"][:, None]).mean(1), (z["fresh"]*z["rule"][:, None]).mean(1)
             loss = lambda mean, x: 1-2*x*mean[:, None]+x**2
@@ -396,6 +412,12 @@ def differences(part, k, ways):
         out = {f"{what}, {a}{w} - {b}{w}": d(f(a+w), f(b+w)) for what, f in (("chance of erasing", k.chance), ("chance of a lesson", lambda n: k.chance(n, 0)), ("rounds", k.rounds), ("error", k.error)) for w in ("", " turning")
                for a, b in (("G", "I"), ("D", "I"), ("J", "I"), ("G", "D"), ("off", "I"), ("off", "D"), ("off", "G"), ("B", "D"))}
         out.update({f"error in the 16 slots after a turn, {a} - {b}": st.short((lambda x: x[np.isfinite(x)])(k.of("e_turned", a+" turning")-k.of("e_turned", b+" turning"))) for a, b in (("I", "G"), ("D", "G"), ("J", "I"), ("off", "I"), ("G sham", "G"), ("I", "D"))})
+        return out
+    if part == "patient":
+        e, times = lambda n: k.error(n, what="e_late"), (".5", ".8", ".95")
+        out = {f"{what}, {t}: {a} - {b}": d(f(f"{a} {t}"), f(f"{b} {t}")) for what, f in (("error", e), ("chance of erasing", k.chance), ("chance of a lesson", lambda n: k.chance(n, 0))) for t in times
+               for a, b in (("G", "I"), ("D", "I"), ("G", "D"), ("G", "off"), ("D", "off"), ("I", "off"), ("G", "G sham"))}
+        out.update({f"{what}, {n}: {a} - {b}": d(f(f"{n} {a}"), f(f"{n} {b}")) for what, f in (("error", e), ("chance of erasing", k.chance)) for n in ("G", "D", "I", "off") for a, b in ((".8", ".5"), (".95", ".8"), (".95", ".5"))})
         return out
     if part == "aware":
         e = lambda n: k.error(n, what="e_late")

@@ -47,7 +47,7 @@ def lives(z, how, force=None):
     def learn(signal, live):
         nonlocal w, usual
         surprise = signal-usual
-        w = np.where(live[:, None, None], np.clip((1-how["alpha"])[:, None, None]*w+1.5*surprise[:, None, None]*trace, -16, 16), w)
+        w = np.where(live[:, None, None], np.clip((1-how["alpha"])[:, None, None]*w+(1.5*how["pace"]*surprise)[:, None, None]*trace, -16, 16), w)
         usual = np.where(live, usual+.1*surprise, usual)
 
     for t in range(slots):
@@ -81,7 +81,7 @@ def lives(z, how, force=None):
         out["g"][:, t], out["chance"][:, t], out["which"][:, t] = g, p, which
         # first move: nothing to eat, but the trace of the answer is laid
         felt, live = move(0., .5625)
-        trace = np.where(live[:, None, None], .8*trace, trace)
+        trace = np.where(live[:, None, None], how["left"][:, None, None]*trace, trace)
         laid = np.where((chooses & live)[:, None], (np.arange(3) == g[:, None])-p[each, which], 0.)
         trace[each, which] += laid
         learn(felt, live)
@@ -105,11 +105,11 @@ def lives(z, how, force=None):
         point = np.where(lesson, at_lesson, 0.)/3+np.where(erases, at_once, 0.)/3
         # second move: the meal
         felt, live = move(1.125, .5625+(lesson*1.+erases)/64)
-        trace = np.where(live[:, None, None], .8*trace, trace)
+        trace = np.where(live[:, None, None], how["left"][:, None, None]*trace, trace)
         learn(felt+how["beta"]*point, live)
         # the books
         row = np.where(~lesson, 2, np.where(awaits | erases, 0, 1))
-        out["push"][each, row] += (1.5*how["beta"]*point)[:, None]*trace.sum(1)
+        out["push"][each, row] += (1.5*how["pace"]*how["beta"]*point)[:, None]*trace.sum(1)
         out["points"][each, row] += point
         awaits = np.where(lesson, False, awaits | erases)
         held, exam = np.where(lesson, after, held), np.where(lesson[:, None], v, exam)

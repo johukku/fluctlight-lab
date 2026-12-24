@@ -28,7 +28,7 @@ def drift(kind, p, x, r, Y):
 def run(kind, beta=.5, T=192, start=None):
     w, e = np.zeros(3), EINF+Y0*RHO**8
     ps, es = [], []
-    for t in range(T):
+    for _ in range(T):
         q = np.exp(w-w.max())
         q /= q.sum()
         ps.append(q)

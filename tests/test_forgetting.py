@@ -134,7 +134,8 @@ def broad():
             "J turning": m.way(task=m.FREE, points=m.OLD_TEST, world=m.BY_SLOT, h=1/8, beta=2.), "D match": m.way(points=m.DEBT, world=m.BY_PERIOD, h=.5, cue=m.MATCH, beta=2.),
             "G sees": m.way(task=m.FREE, cue=m.SURE, reset=1, beta=2.), "D coin": m.way(points=m.DEBT, world=m.BY_PERIOD, h=.5, cue=m.COIN), "rule": m.way(world=m.BY_PERIOD, h=.25, cue=m.MATCH, mind=m.RULE),
             "always": m.way(mind=m.ALWAYS), "sham": m.way(task=m.FREE, erase=m.SHAM, beta=2.), "none": m.way(task=m.FREE, erase=m.NONE), "pays": m.way(points=m.FIXED, erase=m.SHAM, favoured=1), "first": m.way(points=m.DEBT, first=1),
-            "I match": m.way(points=m.AT_ONCE, world=m.BY_PERIOD, h=.5, cue=m.MATCH, beta=2.), "J": m.way(points=m.OLD_TEST, beta=2.)}
+            "I match": m.way(points=m.AT_ONCE, world=m.BY_PERIOD, h=.5, cue=m.MATCH, beta=2.), "J": m.way(points=m.OLD_TEST, beta=2.),
+            "long": m.way(task=m.FREE, points=m.AT_ONCE, left=.95, pace=m.reach(.8)/m.reach(.95)), "short": m.way(task=m.FREE, points=m.DEBT, left=.5, pace=m.reach(.8)/m.reach(.5), beta=2.)}
 
 
 class LifeTest(unittest.TestCase):
@@ -182,6 +183,16 @@ class LifeTest(unittest.TestCase):
                 self.assertAlmostEqual(float(r["first"][u]), float(points(name[0], a, b, was, v, z)), 5)
                 self.assertAlmostEqual(float(r["e_first"][u, 0]), float(error(learnt(b, z), .8*s)), 5)
         np.testing.assert_allclose((got["D 1"]["first"]-got["G 1"]["first"]), -(got["D 1"]["slot_mine"][:, 0]*(2*TAPE["rule"]*TAPE["v"][:, 0, 0]-got["D 1"]["slot_mine"][:, 0]))/3, atol=1e-5)
+
+    def test_a_point_reaches_its_own_answer_equally_for_every_trace(self):
+        """The pace of 25G, against the rule of learning itself: one point, one answer, and what is left of it after a long time."""
+        for left in (.5, .8, .95):
+            pace, w, trace, usual = m.reach(.8)/m.reach(left), 0., 1., 0.
+            for i in range(400):                            # the trace has just been laid; the point comes with the second move
+                trace *= left
+                surprise = (1. if i == 0 else 0.)-usual
+                w, usual = w+1.5*pace*surprise*trace, usual+.1*surprise
+            self.assertAlmostEqual(w, 1.5*.8*(1-.08/.28), 6)
 
     def test_the_control_pays_where_it_should(self):
         for i in (0, 1):
@@ -397,7 +408,7 @@ class RecordTest(unittest.TestCase):
         last = st.table("timing", holes, 500)[6]
         self.assertEqual(last["n"], 1000)
         self.assertAlmostEqual(last["mean"], float(np.nanmean(holes[:, 6])), 12)
-        self.assertEqual({p: st.TESTS[p] for p in st.TESTS}, dict(plain=13, free=13, change=13, timing=7, aware=5, rare=6))
+        self.assertEqual({p: st.TESTS[p] for p in st.TESTS}, dict(plain=13, free=13, change=13, timing=7, aware=5, rare=6, patient=5))
 
     def test_choices_as_bits(self):
         g = np.random.default_rng(0).integers(0, 3, (4, 5, 192)).astype(np.uint8)
@@ -418,7 +429,7 @@ class RecordTest(unittest.TestCase):
         self.assertAlmostEqual(float((many["rule"] > 0).mean()), .5, 1)
 
     def test_seeds_are_new(self):
-        self.assertEqual(len(e.seed_check()["ranges"]), 18)
+        self.assertEqual(len(e.seed_check()["ranges"]), 21)
 
 
 if __name__ == "__main__":

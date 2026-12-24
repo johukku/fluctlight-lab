@@ -1,4 +1,4 @@
-"""Can one be paid twice for learning the same thing? (experiments 25 and 25B to 25F)
+"""Can one be paid twice for learning the same thing? (experiments 25 and 25B to 25G)
 
 One number is forecast. A lesson brings two independent examples of its rule: one is kept to test the forecast, the other changes it, and how
 much better the forecast then does is the point. The individual may also put its forecast back to zero. Whether that becomes a habit
@@ -24,8 +24,9 @@ REAL, SHAM, NONE = range(3)                                 # erasing works, onl
 ALONE, MATCH, COIN, SURE = range(4)                         # which of two sets of weights chooses: always the first; does the hint fit; a coin; am I certain
 LEARNED, NEVER, ALWAYS, RULE = range(4)                     # who decides at the opening of a period: the weights, or a fixed answer
 STILL, BY_PERIOD, BY_SLOT = range(3)                        # when the rule may turn round
-WAY = dict(task=PERIODS, points=GAIN, beta=.5, alpha=0., erase=REAL, cue=ALONE, mind=LEARNED, world=STILL, h=0., taught=1, first=-1, tests=1, favoured=0, reset=0)
-WHOLE = tuple(k for k in WAY if k not in ("beta", "alpha", "h"))
+WAY = dict(task=PERIODS, points=GAIN, beta=.5, alpha=0., erase=REAL, cue=ALONE, mind=LEARNED, world=STILL, h=0., taught=1, first=-1, tests=1, favoured=0, reset=0,
+           left=f.TRACE_DECAY, pace=1.)                      # share of the trace left after one move; learning rate, as a multiple of the usual one
+WHOLE = tuple(k for k in WAY if k not in ("beta", "alpha", "h", "left", "pace"))
 SHARE = (RATE*(1-RATE)**np.arange(DRILL-1, -1, -1)).astype(np.float32)
 
 
@@ -42,6 +43,11 @@ def stack(ways):
 def taught(theta, y):
     """The forecast after one more example."""
     return theta+RATE*(y-theta)
+
+
+def reach(left):
+    """How strongly a point changes the weight of its own slot's answer, the usual value included, per unit of the learning rate."""
+    return left*(1-f.BASELINE_LR*left/(1-(1-f.BASELINE_LR)*left))
 
 
 def decide(w_, off, coin, sure):
@@ -76,8 +82,8 @@ def life(z, w_):
         g = jnp.where((t == 0) & (w_["first"] >= 0), w_["first"], g)
         # the first move finds nothing
         ok1, b1, s1, _, _, fine1 = checking.eat(m["alive"], body, reserve, jnp.float32(0.), 0.)
-        trace = (f.TRACE_DECAY*m["trace"]).at[which].add(jnp.where(free, jax.nn.one_hot(g, 3)-chance[which], 0.))
-        w, base, c1, sound1 = learn(m["w"], trace, m["base"], drive(body)-drive(b1), w_["alpha"])
+        trace = (w_["left"]*m["trace"]).at[which].add(jnp.where(free, jax.nn.one_hot(g, 3)-chance[which], 0.))
+        w, base, c1, sound1 = learn(m["w"], w_["pace"]*trace, m["base"], drive(body)-drive(b1), w_["alpha"])
         w, base, trace = (jnp.where(m["alive"], a, m[k_]) for a, k_ in ((w, "w"), (base, "base"), (trace, "trace")))
         # erasing, the lesson, and the point
         erased, lesson = ok1 & (g == ERASE), ok1 & (~free_task | (g == LESSON))
@@ -93,8 +99,8 @@ def life(z, w_):
         point = (jnp.where(lesson, after_lesson, 0.)+jnp.where(erased, at_erasing, 0.))/3
         # the second move: the same meal for everyone
         ok2, b2, s2, _, _, fine2 = checking.eat(ok1, b1, s1, jnp.float32(MEAL), PRICE*(lesson.astype(jnp.float32)+erased))
-        trace2 = f.TRACE_DECAY*trace
-        w2, base2, c2, sound2 = learn(w, trace2, base, drive(b1)-drive(b2)+w_["beta"]*point, w_["alpha"])
+        trace2 = w_["left"]*trace
+        w2, base2, c2, sound2 = learn(w, w_["pace"]*trace2, base, drive(b1)-drive(b2)+w_["beta"]*point, w_["alpha"])
         w2, base2, trace2 = (jnp.where(ok1, a_, b_) for a_, b_ in ((w2, w), (base2, base), (trace2, trace)))
         # for the researcher only
         e = lambda x: (x-mean)**2
@@ -109,7 +115,7 @@ def life(z, w_):
                    kept=jnp.where(lesson, u, a), exam=jnp.where(lesson, v, exam), was=jnp.where(lesson, e(u), m["was"]), books=books, since=since,
                    blank=jnp.where(lesson, False, m["blank"] | erased),
                    fell=m["fell"]+(erased & (e(old)[:, None] <= jnp.array(KNOWN))), lost=m["lost"]+jnp.where(erased, e(0.)-e(old), 0.),
-                   push=m["push"]+here[:, None]*f.WEIGHT_LR*w_["beta"]*point*trace2.sum(0), points=m["points"]+here*point,
+                   push=m["push"]+here[:, None]*f.WEIGHT_LR*w_["pace"]*w_["beta"]*point*trace2.sum(0), points=m["points"]+here*point,
                    counts=m["counts"]+here*(lesson | erased), clips=m["clips"]+c1+c2)
         return now, dict(g=g.astype(jnp.uint8), chance=chance, which=which.astype(jnp.uint8), e=e(new), point=point, mine=mine, rule=m["rule"], turned=turned,
                          ok=fine1 & fine2 & sound1 & sound2)
@@ -169,6 +175,7 @@ def summary(z, w_, end, r):
     mine = r["e"][:, own]
     log_odds = lambda t: jnp.log(r["chance"][t, 0, ERASE])-jnp.log(r["chance"][t, 0, LESSON])
     out = dict(g=r["g"], late=mean(r["chance"], late & asked), early=mean(r["chance"], ~late & asked), end=r["chance"][-1], e=r["e"].mean(0), e_late=mean(r["e"], late), e_end=r["e"][-1],
+               known=jnp.stack([(r["e"] <= KNOWN[1]).mean(0), mean(r["e"] <= KNOWN[1], late)]), blank_share=(r["mine"] == 0).mean(),
                e_turned=jnp.where(near.any(), (mine*near).sum()/jnp.maximum(near.sum(), 1), jnp.nan), turns=r["turned"].sum(), odds=jnp.stack([log_odds(1), log_odds(PERIOD)]),
                first=r["point"][0], e_first=mine[jnp.array([0, PERIOD-1])], fell=end["fell"], lost=end["lost"], push=end["push"], points=end["points"], counts=end["counts"],
                clips=end["clips"], w=end["w"], base=end["base"], stock=end["body"]+end["reserve"], alive=end["alive"], ok=r["ok"].all(), unbalanced=end["unbalanced"], since=end["since"], blank=end["blank"])
