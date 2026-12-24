@@ -245,15 +245,13 @@ KEEP = dict(                                                # numbers per unit t
     timing=dict(late=None, e=None, fell=None, e_turned=lambda n: "turning" in n),
     aware=dict(late=None, e_late=None, e_end=None),
     rare=dict(late=None, branch_p=("G 1/2", "D 1/2", "G 1/32", "D 1/32"), branch_error=None))
-CHANCE = ("late", "early", "end", "branch_p")
-
 
 def whole_parts(what, v):
     """As they are kept: chances and squared errors in whole parts, counts as they are."""
     v = np.asarray(v)
-    if what in CHANCE:
+    if what in st.CHANCES:
         return np.rint(v.astype(float)*st.FINE).astype(np.uint16)
-    if what in ("e", "e_late", "e_end", "e_first") or what.startswith("branch_"):
+    if what in st.ERRORS:
         return np.rint(np.minimum(v.astype(float)*st.GRAIN, 65535)).astype(np.uint16)
     return v.astype(np.uint16) if what == "fell" else v.astype(np.float32)
 

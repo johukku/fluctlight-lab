@@ -5,6 +5,8 @@ from fluctlight.durable_stats import describe, z_value
 from fluctlight.knowing_stats import judge, redraw, short       # noqa: F401  (short is used by the scripts)
 
 FINE, GRAIN = 65535, 2**14                                  # chances and squared errors are kept as whole parts of these
+CHANCES = ("late", "early", "end", "branch_p")
+ERRORS = ("e", "e_late", "e_end", "e_first", "branch_error", "branch_mixed", "branch_by_hint")       # all others are kept as they are
 WORKS, SHAM = 0, 1                                          # the two forecasts that run side by side
 STAYS, TURNS = 0, 1
 MIDDLE = 1                                                  # reducible error 0.10, of (0.05, 0.10, 0.20)
@@ -22,7 +24,7 @@ class Kept:
         for i in at:
             v = v[:, i]
         v = v.astype(float)
-        return v/FINE if what in ("late", "early", "end", "branch_p") else v/GRAIN if what.startswith(("e_", "branch_")) or what == "e" else v
+        return v/FINE if what in CHANCES else v/GRAIN if what in ERRORS else v
 
     def chance(self, name, choice=1, which=0):
         """Of erasing (1), of a lesson (0) or of a rest (2), before the draw, second half of life."""

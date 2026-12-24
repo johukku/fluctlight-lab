@@ -371,6 +371,21 @@ class RecordTest(unittest.TestCase):
         x = st.free(st.Kept(dict(fell=fell, late=late, e=err, names_fell=names, names_late=names, names_e=names)))
         np.testing.assert_allclose(x, [[1, 4, 3, .5, 4, .75], [1, -2, 0, .5, 0, .75]])
 
+    def test_a_record_gives_back_what_the_run_held(self):
+        """Every kept number of every part, on its own scale."""
+        for part in e.WAYS:
+            ways = e.WAYS[part]()
+            r, _, _ = e.go(e.draw(SEEDS[:3], part), m.stack(list(ways.values())))
+            kept = st.Kept({k: v for what in e.KEEP[part] for k, v in ((what, e.whole_parts(what, r[what])), ("names_"+what, list(ways)))})
+            for what in e.KEEP[part]:
+                self.assertGreater(np.nanmax(np.abs(r[what])), .01, (part, what))
+                for i, name in enumerate(ways):
+                    true, rough = r[what][:, i].astype(float), 1/st.GRAIN if what in st.CHANCES+st.ERRORS else 1e-6
+                    if what in st.ERRORS:
+                        true = np.minimum(true, 65535/st.GRAIN)
+                    np.testing.assert_allclose(kept.of(what, name), true, atol=rough, rtol=1e-6, err_msg=f"{part} {what} {name}")
+            self.assertTrue((st.COLUMNS[part](kept).std(0) > 1e-4).all(), part)
+
     def test_the_verdict_needs_both_intervals(self):
         rng = np.random.default_rng(0)
         x = rng.normal(size=(2000, 7))*.01+np.array([.02, 0, .02, .01, 0, .05, -.05])
