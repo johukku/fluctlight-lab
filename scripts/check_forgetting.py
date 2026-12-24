@@ -220,7 +220,8 @@ def one_life(job):
 
 def second(folder, part, units):
     """Every life of the first units, by the implementation written from the plan alone. A short life must be that of the run, from birth to the end.
-    In a long one rounding grows about tenfold in 100 slots, so the run (float32) is compared over 200 slots, and the float64 reference of the run over the whole life."""
+    In a long one rounding grows about tenfold in 75 to 100 slots: the run (float32) is compared over 200 slots, the float64 reference of the run over 800, and beyond that
+    only how many lives still make the same choices to the end is told."""
     from multiprocessing import get_context
     e = experiment()
     m = e.m
@@ -240,26 +241,24 @@ def second(folder, part, units):
     r, _, full = e.go(z, m.stack(list(ways.values())), True)
     flat = lambda v: np.asarray(v).reshape(len(jobs), *np.shape(v)[2:])
     run = {k: flat(v) for k, v in dict(full, **{k: r[k] for k in ("g", "w", "stock", "fell", "lost")}).items()}
-    sides, worst, ends = [("run", run, slots if slots <= 200 else 200)], {}, []
+    sides, worst, ends = [("run", run, min(slots, 200))], {}, 0
     if slots > 200:
         q = e.follow(z, list(ways.values()), units)
-        sides.append(("reference", dict(q, stock=q["body"]+q["reserve"]), slots))
+        sides.append(("reference", q, 800))
+        ends = sum(np.array_equal(a["g"], b) for a, b in zip(lives, q["g"]))
     for side, those, stop in sides:
         for i, (q, (_, how)) in enumerate(zip(lives, jobs)):
-            differ = np.flatnonzero(q["g"][:stop] != those["g"][i, :stop])
-            to = int(differ[0]) if len(differ) else stop
-            assert to == stop or (side == "reference" and to >= 1000), (part, side, list(ways)[i % len(ways)], i//len(ways), to)
-            ends += [to == stop] if side == "reference" else []
-            drawn = (q["kit"][:to] >= 0) & (how["mind"] == "learned")       # elsewhere it writes 1 for the only answer that is open
-            pairs = [("chance", q["chance"][:to][drawn], those["chance"][i, :to][drawn]), ("point", q["point"][:to], those["point"][i, :to]), ("error", q["e"][:to], those["e"][i, :to])]
-            if to == slots:
+            assert np.array_equal(q["g"][:stop], those["g"][i, :stop]), (part, side, list(ways)[i % len(ways)], i//len(ways))
+            drawn = (q["kit"][:stop] >= 0) & (how["mind"] == "learned")     # elsewhere it writes 1 for the only answer that is open
+            pairs = [("chance", q["chance"][:stop][drawn], those["chance"][i, :stop][drawn]), ("point", q["point"][:stop], those["point"][i, :stop]), ("error", q["e"][:stop], those["e"][i, :stop])]
+            if stop == slots:
                 pairs += [("w", q["w"], those["w"][i]), ("stock", q["body"]+q["reserve"], those["stock"][i]), ("fell", q["fell"], those["fell"][i]), ("lost", q["lost"], those["lost"][i])]
             for k, x, y in pairs:
                 assert np.size(x) or how["mind"] != "learned"
                 worst[side, k] = max(worst.get((side, k), 0.), float(np.abs(np.asarray(x, float)-y).max(initial=0.)))
-    assert max(v for (side, k), v in worst.items() if side == "run") < 5e-3 and max((v for (side, k), v in worst.items() if side == "reference"), default=0) < .05, worst
+    assert all(v < (1e-4 if side == "reference" else 5e-3) for (side, k), v in worst.items()), worst
     for side, _, stop in sides:
-        print(f"  second implementation, {part}: {len(jobs)} lives against the {side}, first {stop} of {slots} slots, all choices the same{f' ({sum(ends)} lives to the very end, the others past slot 1000)' if side == 'reference' else ''}; "
+        print(f"  second implementation, {part}: {len(jobs)} lives against the {side}, first {stop} of {slots} slots, all choices the same{f' ({ends} lives to the very end)' if side == 'reference' else ''}; "
               f"largest differences {({k: float(f'{v:.1e}') for (at, k), v in worst.items() if at == side})}", flush=True)
 
 
