@@ -6,7 +6,7 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜23Cの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜24Eの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -20,6 +20,63 @@ git log -1 --oneline
 nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
+
+<a id="knowing"></a>
+## 実験24・24B〜24E　学び終えたら離れるか、変わったら戻るか
+
+[Astraの原案](experiments/phase1-knowing.md) · [原案の点検・変更の説明・実行の記録](experiments/phase1-knowing-execution.md) · 確認の実行前記録：[24](results/knowing/plain/confirm/prediction.md)・[24B](results/knowing/known/confirm/prediction.md)・[24C](results/knowing/fade/confirm/prediction.md)・[24D](results/knowing/strength/confirm/prediction.md)・[24E](results/knowing/turning/confirm/prediction.md) · [結果](RESULTS.md#knowing)
+
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+for p in plain known fade strength turning; do ./scripts/run_jax.sh python scripts/exp24.py --part $p --dry-run; done
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_knowing.py'
+```
+
+`plain` が24、`known` が24B、`fade` が24C、`strength` が24D、`turning` が24E。`--dry-run` は計画外の種で8組を動かし、参照計算との照合とピークVRAMを表示する。何も保存しない。
+
+**実験コードを読み込まない別集計。** 全ての項目の値・区間・判定を、組ごとの記録から計算し直す。組の引き直しは、実験とは違う方法で行う。GPUは要らない。
+
+```bash
+./scripts/run_jax.sh python scripts/check_knowing.py
+./scripts/run_jax.sh python scripts/check_knowing.py --replay 3
+./scripts/run_jax.sh python scripts/check_knowing.py --second 2
+./scripts/run_jax.sh python scripts/check_knowing.py --fresh
+./scripts/run_jax.sh python scripts/check_habit.py --review --forecast
+```
+
+`--replay 3` は、部分ごとに3区画を種から作り直し、SHA-256を照合する。JAXの版やGPUが違うと、SHA-256は変わりうる。`--second 2` は、計画書だけを読んで書いた、もう一つの実装で2組の全条件をたどる。`--fresh` は、覚えた予測を、一度も使っていない例で試す（三つともGPU）。最後の行は、実験23Cの事後点検の数を計算し直す。
+
+**図とリプレイ。** 図は保存記録だけを読む。リプレイは、選んだ組を種から動かし直し、SHA-256と訪問回数が保存値と一致しなければ止まる（`--collect`、GPU）。絵は、そこで保存した履歴だけから描く。例を選ぶ規則は `replay_knowing.py` の冒頭にある。
+
+```bash
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/knowing
+./scripts/run_jax.sh python scripts/plot_knowing.py $R /tmp/comparison.png
+for k in twins luck returned noticed fooled stuck; do ./scripts/run_jax.sh python scripts/replay_knowing.py $R /tmp/$k.gif --example $k; done
+```
+
+**提言のための探索。** 上達の点の数え方を三通りに替え、裏返り続ける世界と、一度だけ裏返る世界を比べる。判定はしない。CPUだけで動く。
+
+```bash
+./scripts/run_jax.sh python scripts/explore_worsening.py --dry-run
+```
+
+**計画と文章の粗探しで行った探索。** 採点の揺れ、好奇心の強さと回数表、固まり方、理想の相手。判定はしない。CPUだけで約1分。出力は同じ場所の `review_*.txt` に上書きされる。
+
+```bash
+./docs/results/knowing/explored/run.sh --dry-run
+```
+
+**記録の読み方。** 選択の順は、左・右・硬貨・見送り。名前の `|L`・`|R` は、生まれる前に学んだ側。
+
+- `*/confirm/units.npz`　p（窓ごとの選ぶ確率、65535分の1）・looks（訪問回数）・last（最後の確率）・wrong（外れ、16384分の1）・at（その回の後の外れ）・taught（追加学習の直後の外れ）。並びは［組, 条件, …］で、条件の名前は `names_*`、窓・学び手・時点の名前は `windows`・`learners`・`spans`・`marks`。部分ごとに、判定と主な記述に使う条件だけを残した。
+- `*/confirm/curves.npz`　全条件の、回ごとの平均（図に使う）。
+- `*/confirm/checked.npz`　先頭2組の全行動。`*/confirm/digest.txt`　区画ごとのSHA-256。
+- `confirm-replays.npz`　リプレイの六組の履歴。
+
+学び手（`learners`）は、self＝本人、borrowed＝同じ日程で見本だけ別、mirror＝左右を入れ替え、anywhere＝無作為な場所、not noise＝左右のどちらか、best＝外れの大きいほう。本人のほかは、本人の選択に影響しない。
 
 <a id="checking-habit"></a>
 ## 実験23・23B・23Cと価格の再検証　生まれつきの確かめ癖

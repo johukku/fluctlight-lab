@@ -92,7 +92,7 @@ def number_or_knowledge(ax, s, _):
 def outdated(ax, s, c):
     ax.set_title("③ 覚えた規則が129回目に裏返った。誰が学び直すか", loc="left", pad=12)
     x, ends = np.arange(121, 193), []
-    for k, color, line, name in (("2 lasts flip", GOLD, "-", "自分の上達・強い・癖が残る"), ("0 fades flip", INK, (0, (1, 1.4)), "好奇心なし"), ("2 fades table flip", VIOLET, "-", "回数を数える・強い・癖が薄れる"),
+    for k, color, line, name in (("2 lasts flip", GOLD, "-", "自分の上達・強い・癖が残る"), ("0 fades flip", INK, (0, (1, 1.4)), "好奇心なし・癖が薄れる"), ("2 fades table flip", VIOLET, "-", "回数を数える・強い・癖が薄れる"),
                                  ("2 fades flip", TEAL, "-", "自分の上達・強い・癖が薄れる")):
         y = c["fade"].error(k)
         ax.plot(x, y[120:], color=color, lw=2.4 if line == "-" else 1.8, ls=line, label=name)

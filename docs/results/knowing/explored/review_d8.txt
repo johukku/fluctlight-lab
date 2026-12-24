@@ -1,0 +1,28 @@
+commit ea10ebed5d7788864c3b4b2221cd477655f9be74
+4096 units, seeds 701000001+i; changing world, alpha 0; error 1-192 (mean of L and R)
+                  error              none - it   where: anywhere - it  left/right: mirror - it   looks  coins  points
+own 0.25       0.26687    +0.00999 +- 0.00056    +0.00698 +- 0.00135      +0.00200 +- 0.00155   145.9   42.5    3.09
+eager 0.25     0.26907    +0.00779 +- 0.00035    +0.00320 +- 0.00132      +0.00272 +- 0.00155   147.2   47.2    4.06
+own 0.5        0.26169    +0.01517 +- 0.00083    +0.00875 +- 0.00142      +0.00402 +- 0.00161   150.3   38.7    3.12
+eager 0.5      0.26260    +0.01426 +- 0.00048    +0.00546 +- 0.00132      +0.00607 +- 0.00155   152.1   46.9    4.11
+own 1          0.26188    +0.01498 +- 0.00127    +0.00362 +- 0.00163      +0.00761 +- 0.00179   157.0   33.5    3.07
+eager 1        0.25308    +0.02379 +- 0.00064    +0.00893 +- 0.00130      +0.01259 +- 0.00158   159.4   45.3    4.18
+own 2          0.27744    -0.00058 +- 0.00197    -0.01774 +- 0.00213      +0.00838 +- 0.00203   165.2   27.7    2.87
+eager 2        0.24312    +0.03374 +- 0.00083    +0.01161 +- 0.00133      +0.02304 +- 0.00165   168.3   41.8    4.23
+own 4          0.31540    -0.03853 +- 0.00272    -0.05931 +- 0.00275      +0.00556 +- 0.00228   172.0   25.2    2.52
+eager 4        0.23731    +0.03955 +- 0.00109    +0.01052 +- 0.00142      +0.03784 +- 0.00173   176.5   37.3    4.24
+plain 0.5      0.26794    +0.00893 +- 0.00037    +0.00352 +- 0.00132      +0.00315 +- 0.00154   148.2   47.2    2.38
+constant 0.5   0.26621    +0.01066 +- 0.00044    -0.00041 +- 0.00130      -0.00021 +- 0.00152   155.7   51.9    7.78
+off            0.27686    +0.00000 +- 0.00000    +0.00066 +- 0.00132      -0.00043 +- 0.00153   141.3   47.2    3.02
+D8-like differences, count - own, same strength:
+  beta 0.25  total +0.00220 +- 0.00054   where only (own's gain over anywhere - count's gain over anywhere) +0.00378 +- 0.00055
+  beta 0.5   total +0.00091 +- 0.00081   where only (own's gain over anywhere - count's gain over anywhere) +0.00329 +- 0.00082
+  beta 1     total -0.00881 +- 0.00123   where only (own's gain over anywhere - count's gain over anywhere) -0.00531 +- 0.00121
+  beta 2     total -0.03432 +- 0.00194   where only (own's gain over anywhere - count's gain over anywhere) -0.02935 +- 0.00188
+  beta 4     total -0.07809 +- 0.00274   where only (own's gain over anywhere - count's gain over anywhere) -0.06983 +- 0.00268
+  plain 0.5 - own 0.5: total +0.00624 +- 0.00081
+  constant 0.5 - own 0.5: total +0.00451 +- 0.00083
+  eager 1 - own 0.5: total -0.00862 +- 0.00084
+  eager 2 - own 0.5: total -0.01857 +- 0.00096
+  eager 1 - own 1: see above; best own vs best eager: own (np.float64(0.26169289655353667), '0.5') eager (np.float64(0.2373091458911041), '4')
+33.0 s
