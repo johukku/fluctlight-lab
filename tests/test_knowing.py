@@ -311,7 +311,7 @@ class ScoreTest(unittest.TestCase):
 
     def test_every_life_that_is_scored_exists_and_is_saved(self):
         rng, n = np.random.default_rng(5), 3
-        sizes = dict(p=(5, 3), last=(3,), looks=(5, 3), wrong=(6, 4, 2), at=(7, 2), taught=(2,))
+        sizes = dict(p=(6, 3), last=(3,), looks=(6, 3), wrong=(6, 4, 2), at=(6, 7, 2), taught=(2,))
         for part, ways in e.WAYS.items():
             names = list(ways())
             self.assertEqual(len(names), len(set(names)))

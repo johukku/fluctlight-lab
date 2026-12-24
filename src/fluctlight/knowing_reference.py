@@ -2,7 +2,6 @@
 import numpy as np
 
 T = 192
-WINDOWS = ((1, 48), (9, 48), (81, 128), (129, 176), (97, 192))
 
 
 def hunger(body):

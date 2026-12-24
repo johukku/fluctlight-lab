@@ -3,7 +3,7 @@ import numpy as np
 
 from fluctlight.durable_stats import describe, z_value
 
-WINDOWS = ("1-48", "9-48", "81-128", "129-176", "97-192")
+WINDOWS = ("1-48", "9-48", "81-128", "129-176", "97-192", "1-192")
 SPANS = ("1-48", "1-128", "1-192", "97-192")
 LEARNERS = ("self", "borrowed", "mirror", "anywhere", "not noise", "best")
 MARKS = (8, 48, 80, 96, 112, 128, 192)
@@ -16,11 +16,11 @@ class Kept:
     """Arrays of a run or of its record, by name. Each array comes with its own list of lives, because a record keeps less than a run.
 
     p, looks: [unit, life, window, (L, R, N)]; last: [unit, life, (L, R, N)]; wrong: [unit, life, learner, span, (L, R) or their mean];
-    at: [unit, life, mark, (L, R) or their mean]; taught: [unit, life, (L, R)]."""
+    at: [unit, life, learner, mark, (L, R) or their mean]; taught: [unit, life, (L, R)]."""
     def __init__(self, z):
         self.z = {k: np.asarray(z[k]) for k in z}
         self.row = {k: {str(n): i for i, n in enumerate(z["names_"+k])} for k in ("p", "looks", "last", "wrong", "at", "taught") if k in z}
-        self.label = {k: [str(v) for v in z[k]] for k in ("windows", "learners", "spans", "marks") if k in z}
+        self.label = {k: [str(v) for v in z[k]] for k in ("windows", "learners", "at_learners", "spans", "marks") if k in z}
 
     def of(self, what, name):
         return self.z[what][:, self.row[what][name]]
@@ -51,13 +51,18 @@ class Kept:
         x = np.stack([self.of("wrong", n)[:, self.label["learners"].index(learner), self.label["spans"].index(span)] for n in names]).astype(float)/GRAIN
         return (x.mean(-1) if side is None else x[..., side]).mean(0)
 
-    def unknown_error(self, name, mark):
+    def after(self, name, mark, learner="self"):
+        return self.of("at", name)[:, self.label["at_learners"].index(learner), self.label["marks"].index(str(mark))].astype(float)/GRAIN
+
+    def unknown_error(self, name, mark, learner="self"):
         """Of the unknown side, after so many choices."""
-        i = self.label["marks"].index(str(mark))
-        return (self.of("at", name+"|L")[:, i, 1].astype(float)+self.of("at", name+"|R")[:, i, 0])/2/GRAIN
+        return (self.after(name+"|L", mark, learner)[:, 1]+self.after(name+"|R", mark, learner)[:, 0])/2
+
+    def known_error(self, name, mark, learner="self"):
+        return (self.after(name+"|L", mark, learner)[:, 0]+self.after(name+"|R", mark, learner)[:, 1])/2
 
     def final_error(self, name, mark=192):
-        return self.of("at", name)[:, self.label["marks"].index(str(mark))].astype(float).mean(-1)/GRAIN
+        return self.after(name, mark).mean(-1)
 
     def after_lessons(self, name):
         return (self.of("taught", name+"|L")[:, 1].astype(float)+self.of("taught", name+"|R")[:, 0])/2/GRAIN
@@ -94,7 +99,8 @@ def known(k):
     return dict(known=np.stack([
         k.gap("coin", "1-48")-k.gap("coin off", "1-48"), k.gap("reversed", "1-48")-k.gap("coin", "1-48"),
         k.known("coin flip", "129-176")-k.known("coin", "129-176")-k.known("coin off flip", "129-176")+k.known("coin off", "129-176"),
-        -k.gap("coin flip", "129-176"), k.error("coin", "1-128", "mirror")-k.error("coin", "1-128")], 1))
+        -k.gap("coin flip", "129-176"), k.error("coin", "1-128", "mirror")-k.error("coin", "1-128"),
+        k.known_error("coin table flip", 192)-k.known_error("coin flip", 192), k.known_error("coin flip", 192, "anywhere")-k.known_error("coin flip", 192)], 1))
 
 
 def fade(k):
@@ -103,7 +109,8 @@ def fade(k):
     back = lambda n: -k.gap(n+" new", "129-176")
     weak, strong, firm, slow = "0.5 fades", "2 fades", "2 lasts", "0.5 lasts"
     return dict(fade=np.stack([leave(weak), leave(strong), leave(strong)-leave(firm), more(weak), more(strong), back(weak), back(strong), back(strong)-back(firm),
-                               k.error(weak, "1-128")-k.error(slow, "1-128")], 1))
+                               k.error(weak, "1-128")-k.error(slow, "1-128"), k.known_error(firm+" flip", 192)-k.known_error(strong+" flip", 192),
+                               k.known_error(strong+" table flip", 192)-k.known_error(strong+" flip", 192)], 1))
 
 
 def strength(k):
@@ -111,7 +118,8 @@ def strength(k):
     c = "changing 0.0 "
     return dict(strength=np.stack([
         e(c+"0.5", "anywhere")-e(c+"0.5"), e(c+"0")-e(c+"0.5"), e(c+"8")-e(c+"0"), e(c+"2")-e("changing 0.01 2"),
-        k.final_error("lasting 0.0 2")-k.final_error("lasting 0.0 0"), k.stuck(c+"2 random sign")-k.stuck(c+"2"), e(c+"0.5")-e(c+"0.5", "not noise")], 1))
+        k.final_error("lasting 0.0 2")-k.final_error("lasting 0.0 0"), k.stuck(c+"2 random sign")-k.stuck(c+"2"), e(c+"0.5")-e(c+"0.5", "not noise"),
+        e(c+"0.5 plain")-e(c+"0.5")], 1))
 
 
 def turning(k):
@@ -119,7 +127,7 @@ def turning(k):
     e = lambda n, side: k.error(n, "97-192", side=side)
     on, off = "0.5 lasts 1/16", "0 lasts 1/16"
     return dict(turning=np.stack([pull(on)-pull(off), e(on, 1), e(on, 0)-e(off, 0), k.place(on, "97-192", 0)-k.place(on, "97-192", 2),
-                                  pull("0.5 fades 1/16")-pull("0 fades 1/16")], 1))
+                                  pull("0.5 fades 1/16")-pull("0 fades 1/16"), k.error(off, "97-192")-k.error(on, "97-192")], 1))
 
 
 COLUMNS = dict(plain=plain, known=known, fade=fade, strength=strength, turning=turning)
@@ -132,16 +140,20 @@ ROWS = dict(                                                # name, limit (a num
     swap=[(f"{h}, examples exchanged - as they were", (-P, P), .004) for h in ("H1", "H4", "H6")],
     known=[("B1 same marks, same number: unknown - known, with - without points, 1-48", P, .005), ("B2 reversed rule - coin: unknown - known, 1-48", P, .005),
            ("B3 known rule turned round - not: known side, with - without points, 129-176", P, .005), ("B4 rule turned round: known - unknown, 129-176", P, .005),
-           ("B5 left and right exchanged - own, error 1-128", E, .002)],
+           ("B5 left and right exchanged - own, error 1-128", E, .002),
+           ("B6 rule turned round: its error after 192, paid by the count table - by own progress", 10*E, .02),
+           ("B7 the same, same moments: anywhere - own", 10*E, .02)],
     fade=[("C1 .5, fading: unknown side, 1-48 minus 81-128", P, .005), ("C2 2, fading: the same", P, .005), ("C3 2: the same, fading - lasting", P, .005),
           ("C4 .5, fading: never runs out - runs out, 81-128", P, .005), ("C5 2, fading: the same", P, .005), ("C6 .5, fading, renewed: known - unknown, 129-176", P, .005),
-          ("C7 2, fading, renewed: the same", P, .005), ("C8 2, renewed: the same, fading - lasting", P, .005), ("C9 .5: error 1-128, fading - lasting", (-E, E), .002)],
+          ("C7 2, fading, renewed: the same", P, .005), ("C8 2, renewed: the same, fading - lasting", P, .005), ("C9 .5: error 1-128, fading - lasting", (-E, E), .002),
+          ("C10 2, known rule turned round: its error after 192, lasting - fading", 10*E, .02), ("C11 2, fading, the same: count table - own", 10*E, .02)],
     strength=[("D1 changing, .5: same moments, anywhere - own", E, .002), ("D2 changing: none - .5", E, .002), ("D3 changing: 8 - none", E, .002),
               ("D4 changing, 2: lasting - fading", E, .002), ("D5 lasting world, after 192: 2 - none", E, .002),
-              ("D6 changing, 2: stuck, sign at random - own", -.05, .015), ("D7 changing, .5: own - knows which is noise", E, .002)],
+              ("D6 changing, 2: stuck, sign at random - own", -.05, .015), ("D7 changing, .5: own - knows which is noise", E, .002),
+              ("D8 changing, .5: paid by a count that does not know the noise - own", (-E, E), .002)],
     turning=[("E1 turning - lasting place, with - without points, 97-192", 10*P, .01), ("E2 error at the turning place, 97-192", .59, .002),
              ("E3 error at the lasting place, with - without points, 97-192", E, .002), ("E4 lasting place - noise, 97-192", P, .01),
-             ("E5 fading: E1 again", 5*P, .01)])
+             ("E5 fading: E1 again", 5*P, .01), ("E6 error of both places, without - with points, 97-192", E, .002)])
 CAP = dict(plain=65536, known=16384, fade=16384, strength=16384, turning=16384)
 
 

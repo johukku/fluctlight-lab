@@ -234,14 +234,14 @@ def check(z, r, ways, audit):
 
 HEAD = lambda n: n.split("|")[0]                            # the name of a life without the side that was known
 HELD = dict(plain=dict(last=(), looks=("own", "own new", "off", "off new"), wrong=("own", "own, b"), at=("own", "off", "single"), taught=("own now", "own other")))
-LABELS = dict(windows=list(m.WINDOWS), spans=list(m.SPANS), learners=list(st.LEARNERS), marks=[str(v) for v in m.MARKS])
+LABELS = dict(windows=list(m.WINDOWS), spans=list(m.SPANS), learners=list(st.LEARNERS), at_learners=list(st.LEARNERS), marks=[str(v) for v in m.MARKS])
 
 
 def whole_parts(r):
     """As they are kept: chances and squared errors in whole parts."""
     chance = lambda v: np.rint(v[..., :3].astype(float)*st.FINE).astype(np.uint16)
     error = lambda v: np.rint(np.minimum(v.astype(float)*st.GRAIN, 65535)).astype(np.uint16)
-    return dict(p=chance(r["p"]), last=chance(r["last"]), looks=r["looks"][..., :3], wrong=np.moveaxis(error(r["wrong"]), 2, 3), at=error(r["at"])[:, :, :, 0], taught=error(r["taught"]))
+    return dict(p=chance(r["p"]), last=chance(r["last"]), looks=r["looks"][..., :3], wrong=np.moveaxis(error(r["wrong"]), 2, 3), at=np.moveaxis(error(r["at"]), 2, 3), taught=error(r["taught"]))
 
 
 def lives(seeds, part, ways, audit):
@@ -287,11 +287,12 @@ JUDGED = [h+b for h in ("own", "swap", "off") for b in BRANCH]
 WALKS = [f"{b} {f}" for b in ("0", "0.5", "2") for f in FADES]
 KEEP = dict(                                                # what goes into the record: lives, windows, learners and spans
     plain=dict(p=lambda n: HEAD(n) in JUDGED, looks=lambda n: True, wrong=lambda n: True, at=lambda n: HEAD(n) != "single", taught=lambda n: True,
-               windows=("1-48", "9-48", "81-128", "129-176"), learners=("self", "borrowed"), spans=("1-48", "1-128")),
-    known=dict(p=lambda n: " table" not in n and " plain" not in n, wrong=lambda n: HEAD(n) in ("coin", "reversed"), windows=("1-48", "129-176"), learners=st.LEARNERS, spans=("1-128",)),
-    fade=dict(p=lambda n: " table" not in n, looks=lambda n: HEAD(n) in [w+v for w in WALKS[2:] for v in ("", " new")], wrong=lambda n: HEAD(n) in WALKS, windows=("1-48", "81-128", "129-176"),
-              learners=("self", "anywhere"), spans=("1-128",)),
-    strength=dict(last=lambda n: True, wrong=lambda n: True, at=lambda n: True, learners=("self", "mirror", "anywhere", "not noise", "best"), spans=("1-192",), marks=("192",), whole=True),
+               windows=("1-48", "9-48", "81-128", "129-176"), learners=("self", "borrowed"), at_learners=("self",), spans=("1-48", "1-128")),
+    known=dict(p=lambda n: " table" not in n and " plain" not in n, wrong=lambda n: HEAD(n) in ("coin", "reversed"), at=lambda n: HEAD(n).startswith("coin") and " flip" in n, windows=("1-48", "129-176"),
+               learners=st.LEARNERS, at_learners=("self", "anywhere"), spans=("1-128",), marks=("128", "192")),
+    fade=dict(p=lambda n: " table" not in n, looks=lambda n: HEAD(n) in [w+v for w in WALKS[2:] for v in ("", " new", " flip")]+["2 fades table flip"], wrong=lambda n: HEAD(n) in WALKS, at=lambda n: " flip" in n, windows=("1-48", "81-128", "129-176"),
+              learners=("self", "anywhere"), at_learners=("self", "anywhere"), spans=("1-128",), marks=("128", "192")),
+    strength=dict(last=lambda n: True, wrong=lambda n: True, at=lambda n: True, learners=("self", "mirror", "anywhere", "not noise", "best"), at_learners=("self",), spans=("1-192",), marks=("192",), whole=True),
     turning=dict(p=lambda n: True, looks=lambda n: True, wrong=lambda n: True, windows=("1-48", "97-192"), learners=("self", "anywhere"), spans=("97-192",)))
 
 
@@ -309,7 +310,7 @@ def pack(part, k, seed):
         if what == "wrong":
             x = x[:, :, cut("learners")][:, :, :, cut("spans")]
         if what == "at":
-            x = x[:, :, cut("marks")]
+            x = x[:, :, cut("at_learners")][:, :, :, cut("marks")]
         if what in ("wrong", "at") and rule.get("whole"):
             x = np.rint(x.astype(float).mean(-1, keepdims=True)).astype(np.uint16)
         out[what], out["names_"+what] = x, np.array([k["names_"+what][i] for i in pick])
@@ -345,6 +346,10 @@ def known_more(k):
     out["count tables: turned round - not, largest"] = {n: quiet(k.known(n+" flip", "129-176")-k.known(n, "129-176")) for n in ("coin table", "coin plain", "coin off")}
     out["error 1-128, others - own"] = {f"{n}, {l}": st.short(k.error(n, "1-128", l)-k.error(n, "1-128")) for n in ("coin", "reversed") for l in st.LEARNERS[1:]}
     out["error 1-48, mirror - own"] = st.short(k.error("coin", "1-48", "mirror")-k.error("coin", "1-48"))
+    left = ("coin flip", "coin off flip", "coin plain flip", "coin table flip", "coin surprise flip", "coin single flip")
+    out["rule turned round: its error after 192"] = {n: st.short(k.known_error(n, 192)) for n in left}
+    out["rule turned round: its error after 192, others at the moments of own"] = {l: st.short(k.known_error("coin flip", 192, l)) for l in st.LEARNERS[1:]}
+    out["rule turned round: error of the other side after 192"] = {n: st.short(k.unknown_error(n, 192)) for n in left}
     out["known side, turned round - not, 129-176, single"] = st.short(k.known("coin single flip", "129-176")-k.known("coin single", "129-176"))
     return out, {}
 
@@ -355,6 +360,8 @@ def fade_more(k):
         out[n] = {"unknown, 1-48 minus 81-128": st.short(k.unknown(n, "1-48")-k.unknown(n, "81-128")), "never runs out - runs out, 81-128": st.short(k.unknown(n+" renew", "81-128")-k.unknown(n, "81-128")),
                   "renewed: known - unknown, 129-176": st.short(-k.gap(n+" new", "129-176")), "turned round: known - unknown, 129-176": st.short(-k.gap(n+" flip", "129-176")),
                   "turned round - not: known, 129-176": st.short(k.known(n+" flip", "129-176")-k.known(n, "129-176")), "unknown - known, 1-48": st.short(k.gap(n, "1-48")),
+                  "turned round: its error after 192": st.short(k.known_error(n+" flip", 192)), "turned round: its error after 192, anywhere at the same moments": st.short(k.known_error(n+" flip", 192, "anywhere")),
+                  "turned round: error of the other side after 192": st.short(k.unknown_error(n+" flip", 192)), "renewed: its error after 192": st.short(k.known_error(n+" new", 192)),
                   "error of the unknown side after": {str(t): float(k.unknown_error(n, t).mean()) for t in m.MARKS}}
     out["error 1-128, fading - lasting"] = {b: st.short(k.error(f"{b} fades", "1-128")-k.error(f"{b} lasts", "1-128")) for b in ("0", "0.5", "2")}
     return out, {}
@@ -384,6 +391,7 @@ def turning_more(k):
         out[n] = {"turning - lasting, 97-192": st.short(k.place(n, "97-192", 1)-k.place(n, "97-192", 0)), "lasting - noise, 97-192": st.short(k.place(n, "97-192", 0)-k.place(n, "97-192", 2)),
                   "visits to the turning place, 97-192": st.short(k.place(n, "97-192", 1, "looks")), "error, lasting": float(k.error(n, "97-192", side=0).mean()), "error, turning": float(k.error(n, "97-192", side=1).mean()),
                   "error at the lasting place, with - without points": st.short(k.error(n, "97-192", side=0)-k.error(off, "97-192", side=0)),
+                  "error of both, with - without points": st.short(k.error(n, "97-192")-k.error(off, "97-192")),
                   "error at the turning place, with - without points": st.short(k.error(n, "97-192", side=1)-k.error(off, "97-192", side=1))}
     return out, {}
 

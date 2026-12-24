@@ -26,7 +26,7 @@ SELF, BORROWED, MIRROR, ANYWHERE, NOT_NOISE, BEST = range(6)   # learners who sh
 LEARNERS, TIE = 6, 1e-5                                     # the best place is L when both errors are equal up to rounding
 WAY = dict(beta=.5, alpha=0., fee=1/32, system=0, known=NOTHING, past=OTHER, points=OWN, swap=0, extra=UNTAUGHT, world=STAYS, q=0., reset=0, still=0)
 WHOLE = ("system", "known", "past", "points", "swap", "extra", "world", "reset", "still")
-WINDOWS = {"1-48": (0, 48), "9-48": (8, 48), "81-128": (80, 128), "129-176": (128, 176), "97-192": (96, 192)}
+WINDOWS = {"1-48": (0, 48), "9-48": (8, 48), "81-128": (80, 128), "129-176": (128, 176), "97-192": (96, 192), "1-192": (0, 192)}
 SPANS = {"1-48": (0, 48), "1-128": (0, 128), "1-192": (0, 192), "97-192": (96, 192)}
 MARKS = (8, 48, 80, 96, 112, 128, 192)
 
