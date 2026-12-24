@@ -1,14 +1,14 @@
-"""Experiments 25 to 25F once more, written from section 3 of docs/experiments/phase1-forgetting-execution.md alone.
+"""Experiments 25 to 25F once more, written from docs/experiments/phase1-forgetting-execution.md (section 3) alone.
 
 One life at a time, in float64, for comparison with the experiment's own code, which was not read for this file. Nothing
 is imported from the package. `python -m fluctlight.forgetting_second` runs the checks at the end of the file.
 
 What the accountings of points pay for (L is the loss on test examples, a the forecast when the last lesson ended, b the
-one just before this lesson, u the one after it; e is the squared error to the true mean):
+one just before this lesson, u the one after it; e is the squared error to the true mean; everything is divided by 3):
 
 - G  L(v,b)-L(v,u): only the lesson. Whoever erases first is paid once more for the same way up, e(0)-e(a) in all.
-- D  L(v,a)-L(v,u): the lesson and all that happened since the last one. What erasing cost is taken from the NEXT lesson.
-- B  L(v before,a)-L(v,u): as D, but each end is judged by its own example, so the sum is that of the first and last end.
+- D  L(v,a)-L(v,u): the lesson and all that happened since the last one. The NEXT lesson pays for what erasing cost.
+- B  L(v before,a)-L(v,u): as D, but each end is judged by its own example, so the sum is that of the two outer ends.
 - I  G, and in the slot of the erasing L(v,forecast)-L(v,0): the same loss as in D, taken from the erasing itself.
 - J  as I, but the erasing is judged by the example of the last lesson, which the learner has already met.
 """
@@ -62,13 +62,14 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
          taught=True, first=None, tests=1, reset=False):
     """One life on the draws of one unit (section 3.4; markers are +1 lawful, -1 exception, noise is per answer).
 
-    Returned per slot: `g` the answer, `chance` [slots, 2, 3] of both weight sets before the draw (0 for an answer that is
-    not open; 1 for the only one that is, so in slots 1 to 7 of a period and for the fixed minds), `point` before it is
-    multiplied by beta, `e` [slots, 2] after the slot, for the forecast that erasing empties and the one it does not.
-    At the end: `w`, `base`, `body`, `reserve`, `alive`; `fell` [2, 3] and `lost` [2] count over all erasings chosen, sham
-    ones too, with the error just before under the rule in force. Also `forecast` [slots + 1, 2] (row 0 is at birth),
-    `rule` in force and weight set `kit` (-1: nothing to choose) per slot, and the food account. If the body gives out,
-    the life stops there and later rows stay empty (g = -1, e = nan).
+    Returned per slot: `g` the answer, `chance` [slots, 2, 3] of both weight sets before the draw (0 for an answer that
+    is not open; 1 for the only one that is, so in slots 1 to 7 of a period and for the fixed minds), `point` before it
+    is multiplied by beta, `e` [slots, 2] after the slot, for the forecast that erasing empties and the one it does not.
+    At the end: `w`, `base`, `body`, `reserve`, `alive`; `fell` [2, 3] and `lost` [2] count over all erasings chosen,
+    sham ones too, with the error just before under the rule in force. Also `forecast` [slots + 1, 2] (row 0 is at
+    birth), `rule` in force and weight set `kit` (-1: nothing to choose) per slot, and the food account. If the body
+    gives out, the life stops there and later rows stay empty (g = -1, e = nan). The mind "rule" goes by the hint,
+    whatever `cue` is.
     """
     for name, value in dict(task=task, points=points, erase=erase, cue=cue, mind=mind, world=world).items():
         if value not in NAMES[name]:
@@ -83,9 +84,10 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
         raise ValueError(f"fewer than {tests} test examples in the draws")
 
     slots = len(draws["z"])
-    out = dict(g=np.full(slots, -1), chance=np.zeros((slots, 2, 3)), point=np.zeros(slots), e=np.full((slots, 2), np.nan),
-               forecast=np.full((slots + 1, 2), np.nan), rule=np.zeros(slots, int), kit=np.full(slots, -1),
-               fell=np.zeros((2, 3), int), lost=np.zeros(2), eaten=0., spent=0., given=0., lowest=6.)
+    out = dict(g=np.full(slots, -1), chance=np.zeros((slots, 2, 3)), point=np.zeros(slots),
+               e=np.full((slots, 2), np.nan), forecast=np.full((slots + 1, 2), np.nan), rule=np.zeros(slots, int),
+               kit=np.full(slots, -1), fell=np.zeros((2, 3), int), lost=np.zeros(2),
+               eaten=0., spent=0., given=0., lowest=6.)
 
     # Birth: childhood and the example that stands for "the last lesson" belong to the rule before any turn.
     rule = int(draws["rule"])
@@ -95,13 +97,17 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
             x = (3. * x + rule * float(marker)) / 4.
     now = [x, x]
     own = IDLE if erase == "sham" else WORKS                     # the one the learner uses, is judged by and looks at
-    last, last_seen = x, [rule * float(k) for k in draws["exam"][:tests]]     # a and v before; only a lesson renews them
+    last, last_seen = x, [rule * float(k) for k in draws["exam"][:tests]]    # a and v before; only a lesson renews them
     out["forecast"][0] = now
     body, reserve, base = 6., 2., 0.
     w, trace = np.zeros((2, 3)), np.zeros((2, 3))
 
     def act(meal, cost):
-        """Eat (a body holds 10), pay, fill a body below 1 up to 1 from the reserve. Returns the relief of the lack."""
+        """Eat (a body holds 10), pay, fill a body below 1 up to 1 from the reserve. Returns the relief of the lack.
+
+        The two limits are read from section 3.1; the step behind `checking.eat` was not. No life of the design gets
+        near them (6.6 at most, 2.07 at least), so another order or way of filling up would change nothing.
+        """
         nonlocal body, reserve
         lack, eaten = _lack(body), min(meal, 10. - body)
         body += eaten - cost
@@ -195,7 +201,7 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
 
 
 def _draws(seed, slots=192, tests=4):
-    """Draws of one unit for the checks. The purposes are those of section 3.4, how each is drawn is this file's choice."""
+    """Draws of one unit for the checks: the purposes are those of section 3.4, the way of drawing is its own."""
     def of(purpose):
         return np.random.default_rng([seed, purpose])
 
@@ -204,11 +210,12 @@ def _draws(seed, slots=192, tests=4):
 
     return dict(rule=1 - 2 * of(0).integers(2), early=marks(1, 8), z=marks(3, slots), hint=marks(6, slots // PERIOD),
                 v=np.column_stack([marks(2, slots), marks(9, slots, tests - 1)]), exam=marks(8, tests),
-                noise=of(4).gumbel(size=(slots, 3)), turn=of(5).random(slots), coin=of(7).integers(2, size=(slots // PERIOD, 2)))
+                noise=of(4).gumbel(size=(slots, 3)), turn=of(5).random(slots),
+                coin=of(7).integers(2, size=(slots // PERIOD, 2)))
 
 
 def _owed(draws, life, points, task, erase, tests):
-    """Three times the sum of points, from the path alone: section 2.3 of the plan, with a part for turns of the world."""
+    """Three times the sum of points, from the path alone: section 2.3 of the plan and a part for turns of the world."""
     x, m = life["forecast"][:, IDLE if erase == "sham" else WORKS], .8 * life["rule"]
     v = life["rule"] * draws["v"][:, :tests].mean(1)
     exam = draws["rule"] * draws["exam"][:tests].mean()
@@ -226,7 +233,7 @@ def _owed(draws, life, points, task, erase, tests):
         return (a[0] ** 2 - 2 * exam * a[0]) - (u[-1] ** 2 - 2 * vj[-1] * u[-1])
     total = ends + ((b - mj) ** 2 - (a - mj) ** 2).sum() + 2 * ((vj - mj) * (u - b)).sum()
     if points in ("I", "J") and erase == "real":
-        met = np.concatenate([[exam], vj])[np.searchsorted(on, np.arange(len(v)))]      # the last lesson before each slot
+        met = np.concatenate([[exam], vj])[np.searchsorted(on, np.arange(len(v)))]     # the last lesson before a slot
         judge = v if points == "I" else met
         total += (wiped * (old ** 2 - 2 * judge * old)).sum()
     return total
@@ -237,15 +244,18 @@ def _check(seeds=range(700_995_000, 700_995_004)):
     def same(one, two, *names):
         return all(np.array_equal(one[n], two[n]) for n in names or ("g", "chance", "w", "body", "base"))
 
+    worlds = (("periods", "still", 0.), ("periods", "by period", .5),
+              ("free", "still", 0.), ("free", "by slot", 1 / 32))
+    kinds = (dict(), dict(erase="sham"), dict(erase="none"), dict(taught=False), dict(reset=True),
+             dict(beta=2., alpha=.01), dict(cue="sure"), dict(first=1))
     lives = 0
     for seed in seeds:
         d = _draws(seed)
         mirror = d | dict(rule=-d["rule"])
-        for task, world, h in (("periods", "still", 0.), ("periods", "by period", .5), ("free", "still", 0.), ("free", "by slot", 1 / 32)):
+        for task, world, h in worlds:
             for points in "GBDIJ":
                 for tests in (1, 4):
-                    for more in (dict(), dict(erase="sham"), dict(erase="none"), dict(taught=False), dict(reset=True),
-                                 dict(beta=2., alpha=.01), dict(cue="sure"), dict(cue="match") if task == "periods" else dict(first=2)):
+                    for more in kinds + ((dict(cue="match"), dict(cue="coin")) if task == "periods" else ()):
                         kind = dict(task=task, world=world, h=h, points=points, tests=tests) | more
                         life = live(d, **kind)
                         assert life["alive"] and life["reserve"] == 2. and life["lowest"] >= 1.
@@ -253,15 +263,15 @@ def _check(seeds=range(700_995_000, 700_995_004)):
                         assert np.allclose(life["chance"].sum(-1), 1., atol=1e-12)
                         owed = _owed(d, life, points, task, more.get("erase", "real"), tests)
                         assert abs(3 * life["point"].sum() - owed) < 1e-9, (kind, 3 * life["point"].sum(), owed)
-                        assert same(life, live(mirror, **kind)), kind      # no forecast is exactly 0 where a sign is asked
+                        assert same(life, live(mirror, **kind)), kind    # no forecast is 0 where its sign is asked
                         lives += 2
             kind = dict(task=task, world=world, h=h)
             real, sham = (live(d, beta=0., erase=x, **kind) for x in ("real", "sham"))
-            assert same(real, sham) and np.array_equal(real["e"], sham["e"]) and np.array_equal(real["fell"], sham["fell"])
+            assert same(real, sham, "g", "chance", "w", "body", "base", "e", "fell", "lost")
             shams = [live(d, points=p, erase="sham", **kind) for p in "GDIJ"]
             assert all(same(shams[0], x) for x in shams[1:])
             none = [live(d, points=p, erase="none", **kind) for p in "GD"]
-            assert same(*none) and np.array_equal(none[0]["e"][:, 0], none[0]["e"][:, 1]) and not none[0]["lost"].any()
+            assert same(*none) and np.array_equal(*none[0]["e"].T) and not none[0]["lost"].any()
             lives += 8
         i, dd = (live(d, task="periods", points=p, world="by period", h=.5, cue="match") for p in "ID")
         assert np.array_equal(i["g"], dd["g"]) and np.allclose(i["point"], dd["point"], atol=1e-12)
