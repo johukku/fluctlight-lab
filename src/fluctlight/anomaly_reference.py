@@ -86,7 +86,7 @@ class Minds(Lives):
         super().__init__(n)
         self.w, self.e = np.zeros((n, 6+sources)), np.zeros((n, 6+sources))
 
-    def enter(self, x, y, z, meals, gate, side, extra, near):
+    def enter(self, x, y, z, meals, gate, side, extra, near, beta=.5):
         """One room up to the last update. near: how far from a tie a recorded choice may differ."""
         live, i, k = self.alive.copy(), self.i, self.w.shape[1]
         assert np.array_equal(gate >= 0, live)
@@ -115,7 +115,7 @@ class Minds(Lives):
         hold = active & ~train
         self.v[i[hold], g[hold]] = xy[hold]
         self.k[i[active], g[active]] += 1
-        self.learn(active, gain+.5*point)
+        self.learn(active, gain+beta*point)
         return food, g, active
 
     def agree(self, ok, gap, near):
@@ -127,7 +127,7 @@ ORDER = ("latest", "tally", "other", "one", "two", "sham_other", "sham_one", "sh
          "today", "truth")
 
 
-def lifetimes(z, signs, other, leans, world, use, wait, gate, side, state, near=1e-3, step=16):
+def lifetimes(z, signs, other, leans, world, use, wait, gate, side, state, near=1e-3, step=16, beta=.5):
     """Follow recorded lives of 21C. All arrays start with the life; state: weights, trace, base after every `step` rooms."""
     n, periods = signs.shape
     me = Minds(n, len(ORDER))
@@ -164,7 +164,7 @@ def lifetimes(z, signs, other, leans, world, use, wait, gate, side, state, near=
             extra = extra*use[:, :, None]*(t > 0)
             r = q*64+t
             ate, g, active = me.enter(z["marks"][:, r], z["labels"][:, r], z["noise"][:, r].astype(float),
-                                      1.125+.125*(np.asarray(now)*np.ones(n))[:, None]*lean, gate[:, r], side[:, r], extra, near)
+                                      1.125+.125*(np.asarray(now)*np.ones(n))[:, None]*lean, gate[:, r], side[:, r], extra, near, beta)
             taste = np.where(active, np.sign(ate-1.125), 0)
             note = (taste*lean[i, g]*(t > 0)).astype(int)
             today = np.where(note != 0, note, today)
