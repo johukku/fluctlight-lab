@@ -501,7 +501,7 @@ def price_part(out, report):
     need = [(st.z_value(tests)*s/w)**2/ok.mean() for s, w in zip(sd, (.001, .015))]
     report.update(tables=dict(price=list(rows.values())), items=dict(price={n: rows[k]["verdict"] for n, k in (("H11", "trace"), ("H12", "reflect"))}), prices=PRICES.tolist(), story=story, above_one=bool(rows["reflect"].get("lower", 0) > 1),
                   used=dict(units=len(ok), used=int(ok.sum()), alive=a["alive"].mean(0).tolist()), checks=audit, picks={},
-                  size=dict(need=[float(v) for v in need], units=int(np.clip(np.ceil(max(need)/1024)*1024, 4096, 16384)), capped=max(need) > 16384), proceed=bool(ok.mean() >= .25))
+                  size=dict(need=[float(v) for v in need], units=int(np.clip(np.ceil(max(need)/1024)*1024, 4096, 16384)), capped=bool(max(need) > 16384)), proceed=bool(ok.mean() >= .25))
     if out:
         np.savez_compressed(out/"units.npz", seed=a["seed"], alive=a["alive"], felt=felt.mean(1).astype(np.float32), gain=gain.mean(1).astype(np.float32), gain_all=more.mean(1).astype(np.float32),
                             body=a["body"].mean(1).astype(np.float32), square=a["square"].mean(1).astype(np.float32), prices=PRICES)
@@ -550,6 +550,7 @@ def check_prices(kept, ways, f, grid, c, audit):
 
 # ---- running ----
 
+FIXED = ("study", "part", "stage", "exp_id", "git_commit", "timestamp", "started_utc", "seed_base", "units", "status", "receipt", "duration_sec", "peak_vram_mib", "peak_rss_mib")
 WORK = dict(price=price_part, main=main_part, switch=switch_part, audit=audit_part)
 
 
@@ -628,6 +629,7 @@ def main():
             + json.dumps({k: v for k, v in report.items() if k != "status"}, indent=2, ensure_ascii=False)+"\n```\n")
         report["_seeds"] = base+np.arange(n)
         WORK[name](out, report)
+        json.dumps({k: v for k, v in report.items() if k != "_seeds"}, allow_nan=False)      # a report that cannot be saved is a failure
         report["status"] = "ok"
     except BaseException:
         (out/"error.txt").write_text(traceback.format_exc())
@@ -637,7 +639,7 @@ def main():
         seconds, vram = round(time.perf_counter()-begun, 4), peak()
         rss = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024, 2)
         report.update(duration_sec=seconds, peak_vram_mib=vram, peak_rss_mib=rss)
-        (out/"summary.json").write_text(json.dumps(report, allow_nan=False, indent=1)+"\n")
+        (out/"summary.json").write_text(json.dumps(report if report["status"] == "ok" else {k: v for k, v in report.items() if k in FIXED}, allow_nan=False, indent=1)+"\n")
         with (ROOT/"runs/registry.csv").open("a", newline="") as stream_:
             fcntl.flock(stream_, fcntl.LOCK_EX)
             csv.writer(stream_, lineterminator="\n").writerow([
