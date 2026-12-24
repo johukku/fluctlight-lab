@@ -134,8 +134,12 @@ class LifeTest(unittest.TestCase):
         r = jax.device_get(e22.run_lives({k: z[k] for k in e.DRAWS}, signs, z["leans"], m.stack([e22.EXTEND[k] for k in names]), "extend", False))
         for j, k in enumerate(("T50", "R50", "F100", "F50", "F0")):
             np.testing.assert_array_equal(r["food"][:, :, j], self.r["food"][:, :, self.at[k]], k)
-            # two compiled programs round differently; over 4096 rooms that adds up to some 1e-5, far from any choice (food is equal)
-            np.testing.assert_allclose(r["end"]["w"][:, :, j], self.r["end_w"][:, :, self.at[k]], atol=1e-4)
+        # The two programs round differently, and that grows over 4096 rooms. The yardstick is measured, not chosen:
+        # how far the same lives drift between 32 and 64 bits when nothing is taken over, without one choice changing.
+        drift = e.loose(SEEDS, [self.ways[k] for k in ("T50", "R50", "F100", "F50", "F0")])
+        self.assertEqual((drift["choices_that_differ"], drift["lives_with_other_food"]), (0, 0))
+        gap = max(np.abs(r["end"]["w"][:, :, j]-self.r["end_w"][:, :, self.at[k]]).max() for j, k in enumerate(("T50", "R50", "F100", "F50", "F0")))
+        self.assertLess(gap, drift["worst_state"])
 
     def test_chance_on_the_first_day(self):
         for k, q in dict(T90N=.9, R90=.9, R50=.5, W=.9999, A=.5).items():
