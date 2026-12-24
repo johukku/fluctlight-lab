@@ -1,0 +1,9583 @@
+{
+ "study": "24E",
+ "part": "turning",
+ "stage": "confirm",
+ "dtype": "float32",
+ "tf32_disabled": true,
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "device": "NVIDIA GeForce RTX 3060 Ti",
+ "seed_base": 264000000,
+ "units": 16384,
+ "god_experiment": true,
+ "plan_commit": "a85c0cf3c3d7b433e0f58f5d5d91271a2d662201",
+ "status": "ok",
+ "intervention": "a rule that turns round by chance; strength of the point and decay of the weights set at birth",
+ "seeds": {
+  "ranges": [
+   [
+    250000000,
+    250065536
+   ],
+   [
+    251000000,
+    251065536
+   ],
+   [
+    252000000,
+    252065536
+   ],
+   [
+    253000000,
+    253065536
+   ],
+   [
+    254000000,
+    254065536
+   ],
+   [
+    255000000,
+    255065536
+   ],
+   [
+    256000000,
+    256065536
+   ],
+   [
+    257000000,
+    257065536
+   ],
+   [
+    258000000,
+    258065536
+   ],
+   [
+    259000000,
+    259065536
+   ],
+   [
+    260000000,
+    260065536
+   ],
+   [
+    261000000,
+    261065536
+   ],
+   [
+    262000000,
+    262065536
+   ],
+   [
+    263000000,
+    263065536
+   ],
+   [
+    264000000,
+    264065536
+   ]
+  ],
+  "past_starts": 74
+ },
+ "development": {
+  "exp_id": "exp24turning_dev_20261225_021220",
+  "git_commit": "18b638d109844b0b382a2ed55902c00617cae119"
+ },
+ "exp_id": "exp24turning_confirm_20261225_023907",
+ "git_commit": "07c29dba6856cb5cc92430aa956cb6b9754f24bd",
+ "timestamp": "2026-12-25T02:39:07+09:00",
+ "started_utc": "2026-12-24T17:39:07+00:00",
+ "receipt": {
+  "repo": "johukku/fluctlight-lab",
+  "ref": "refs/heads/claude/phase1-knowing",
+  "execution": {
+   "id": 56457120741,
+   "activity_type": "push",
+   "timestamp": "2026-12-24T17:38:55Z",
+   "ref": "refs/heads/claude/phase1-knowing",
+   "before": "50e5d06c110657a003b670c5361539c43aa40be4",
+   "after": "07c29dba6856cb5cc92430aa956cb6b9754f24bd"
+  },
+  "plan": {
+   "id": 56449230668,
+   "activity_type": "branch_creation",
+   "timestamp": "2026-12-24T16:47:37Z",
+   "ref": "refs/heads/claude/phase1-knowing",
+   "before": "0000000000000000000000000000000000000000",
+   "after": "a85c0cf3c3d7b433e0f58f5d5d91271a2d662201"
+  },
+  "plan_commit": "a85c0cf3c3d7b433e0f58f5d5d91271a2d662201",
+  "plan_path": "docs/experiments/phase1-knowing.md",
+  "plan_blob": "274700f0ef308cf6cec5ab0a640d3ecb2a3a3054",
+  "plan_sha256": "8a57aa905d3df46bf334fe88bf49c2bf037439fd13e6c2d121526141088dc23b",
+  "files_compared": 739,
+  "checked_github_utc": "2026-12-24T17:39:07+00:00",
+  "checked_local_utc": "2026-12-24T17:39:07+00:00",
+  "notes": {
+   "at_plan_commit": "d336d43d69a47149bd19ff1685ff57ddcbeef752",
+   "at_execution": "a9fce048feb42cbf968d59ac3ed9bf88f6178110"
+  }
+ },
+ "tables": {
+  "turning": [
+   {
+    "mean": 0.32973114709846124,
+    "sd": 0.23795635821253994,
+    "median": 0.3377279316395819,
+    "lower": 0.32482653699827163,
+    "upper": 0.33463575719865085,
+    "n": 16384,
+    "positive": 14979,
+    "zero": 0,
+    "negative": 1405,
+    "name": "E1 turning - lasting place, with - without points, 97-192",
+    "limit": 0.1,
+    "resampled": [
+     0.32474427630835184,
+     0.33479824572285444
+    ],
+    "half_width": 0.00490461010018961,
+    "wanted": 0.01,
+    "verdict": "support",
+    "sign": "above zero",
+    "need": 3941.204006483089
+   },
+   {
+    "mean": 0.6178924739360809,
+    "sd": 0.1388432032800153,
+    "median": 0.62432861328125,
+    "lower": 0.6150307232257192,
+    "upper": 0.6207542246464427,
+    "n": 16384,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0,
+    "name": "E2 error at the turning place, 97-192",
+    "limit": 0.59,
+    "resampled": [
+     0.6150278511767586,
+     0.620740175805986
+    ],
+    "half_width": 0.0028617507103617656,
+    "wanted": 0.002,
+    "verdict": "support",
+    "sign": "above zero",
+    "need": 33544.671757337856
+   },
+   {
+    "mean": 0.009364165365695953,
+    "sd": 0.04896594334264298,
+    "median": 0.002197265625,
+    "lower": 0.008354909458067997,
+    "upper": 0.01037342127332391,
+    "n": 16384,
+    "positive": 8848,
+    "zero": 24,
+    "negative": 7512,
+    "name": "E3 error at the lasting place, with - without points, 97-192",
+    "limit": 0.005,
+    "resampled": [
+     0.008369635480145613,
+     0.010390579653903843
+    ],
+    "half_width": 0.001009255907627956,
+    "wanted": 0.002,
+    "verdict": "support",
+    "sign": "above zero",
+    "need": 4172.175307087579
+   },
+   {
+    "mean": 0.04058426798567798,
+    "sd": 0.13329817346891126,
+    "median": 0.03410391393911649,
+    "lower": 0.03783680801930672,
+    "upper": 0.04333172795204923,
+    "n": 16384,
+    "positive": 10622,
+    "zero": 2,
+    "negative": 5760,
+    "name": "E4 lasting place - noise, 97-192",
+    "limit": 0.01,
+    "resampled": [
+     0.03782152547613412,
+     0.04335503649952325
+    ],
+    "half_width": 0.0027474599663712546,
+    "wanted": 0.01,
+    "verdict": "support",
+    "sign": "above zero",
+    "need": 1236.7521819546
+   },
+   {
+    "mean": 0.12583374666059882,
+    "sd": 0.08483500997032901,
+    "median": 0.1220569161516747,
+    "lower": 0.12408517961294496,
+    "upper": 0.12758231370825268,
+    "n": 16384,
+    "positive": 15408,
+    "zero": 0,
+    "negative": 976,
+    "name": "E5 fading: E1 again",
+    "limit": 0.05,
+    "resampled": [
+     0.12402936730191144,
+     0.12756446093891552
+    ],
+    "half_width": 0.0017485670476538595,
+    "wanted": 0.01,
+    "verdict": "support",
+    "sign": "above zero",
+    "need": 500.9386242278871
+   },
+   {
+    "mean": 0.03283183090388775,
+    "sd": 0.05506269302497677,
+    "median": 0.0280303955078125,
+    "lower": 0.03169691254161929,
+    "upper": 0.033966749266156206,
+    "n": 16384,
+    "positive": 12063,
+    "zero": 2,
+    "negative": 4319,
+    "name": "E6 error of both places, without - with points, 97-192",
+    "limit": 0.005,
+    "resampled": [
+     0.0316900556984668,
+     0.033937207399867476
+    ],
+    "half_width": 0.001134918362268457,
+    "wanted": 0.002,
+    "verdict": "support",
+    "sign": "above zero",
+    "need": 5275.810566201822
+   }
+  ]
+ },
+ "more": {
+  "0 lasts 0": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0003185041419899673,
+    "low": -0.001312891381153955,
+    "high": 0.0019498996651338898,
+    "sd": 0.10654011579715411,
+    "positive": 8273,
+    "zero": 3,
+    "negative": 8108
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.0004941114182784006,
+    "low": -0.0021466581459576653,
+    "high": 0.001158435309400864,
+    "sd": 0.10792141895048259,
+    "positive": 8132,
+    "zero": 1,
+    "negative": 8251
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.3143310546875,
+    "low": 23.22975758897308,
+    "high": 23.39890452040192,
+    "sd": 5.523165107880553,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06473114341497421,
+   "error, turning": 0.06460131332278252,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 lasts 1/64": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0003185041419899673,
+    "low": -0.001312891381153955,
+    "high": 0.0019498996651338898,
+    "sd": 0.10654011579715411,
+    "positive": 8273,
+    "zero": 3,
+    "negative": 8108
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.0004941114182784006,
+    "low": -0.0021466581459576653,
+    "high": 0.001158435309400864,
+    "sd": 0.10792141895048259,
+    "positive": 8132,
+    "zero": 1,
+    "negative": 8251
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.3143310546875,
+    "low": 23.22975758897308,
+    "high": 23.39890452040192,
+    "sd": 5.523165107880553,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06473114341497421,
+   "error, turning": 0.5263720080256462,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 lasts 1/32": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0003185041419899673,
+    "low": -0.001312891381153955,
+    "high": 0.0019498996651338898,
+    "sd": 0.10654011579715411,
+    "positive": 8273,
+    "zero": 3,
+    "negative": 8108
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.0004941114182784006,
+    "low": -0.0021466581459576653,
+    "high": 0.001158435309400864,
+    "sd": 0.10792141895048259,
+    "positive": 8132,
+    "zero": 1,
+    "negative": 8251
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.3143310546875,
+    "low": 23.22975758897308,
+    "high": 23.39890452040192,
+    "sd": 5.523165107880553,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06473114341497421,
+   "error, turning": 0.6252138614654541,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 lasts 1/16": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0003185041419899673,
+    "low": -0.001312891381153955,
+    "high": 0.0019498996651338898,
+    "sd": 0.10654011579715411,
+    "positive": 8273,
+    "zero": 3,
+    "negative": 8108
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.0004941114182784006,
+    "low": -0.0021466581459576653,
+    "high": 0.001158435309400864,
+    "sd": 0.10792141895048259,
+    "positive": 8132,
+    "zero": 1,
+    "negative": 8251
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.3143310546875,
+    "low": 23.22975758897308,
+    "high": 23.39890452040192,
+    "sd": 5.523165107880553,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06473114341497421,
+   "error, turning": 0.6929203011095524,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 lasts 1/8": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0003185041419899673,
+    "low": -0.001312891381153955,
+    "high": 0.0019498996651338898,
+    "sd": 0.10654011579715411,
+    "positive": 8273,
+    "zero": 3,
+    "negative": 8108
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.0004941114182784006,
+    "low": -0.0021466581459576653,
+    "high": 0.001158435309400864,
+    "sd": 0.10792141895048259,
+    "positive": 8132,
+    "zero": 1,
+    "negative": 8251
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.3143310546875,
+    "low": 23.22975758897308,
+    "high": 23.39890452040192,
+    "sd": 5.523165107880553,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06473114341497421,
+   "error, turning": 0.7296858243644238,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 fades 0": {
+   "turning - lasting, 97-192": {
+    "mean": 3.465317912184334e-05,
+    "low": -0.0005967314008878095,
+    "high": 0.0006660377591314962,
+    "sd": 0.04123327869450794,
+    "positive": 8258,
+    "zero": 2,
+    "negative": 8124
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.00030497833785143435,
+    "low": -0.0009405694120760634,
+    "high": 0.0003306127363731947,
+    "sd": 0.041507988520792106,
+    "positive": 8173,
+    "zero": 3,
+    "negative": 8208
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.77508544921875,
+    "low": 23.732580994967062,
+    "high": 23.817589903470438,
+    "sd": 2.7758010939878353,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06446811184287071,
+   "error, turning": 0.06458774954080582,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 fades 1/64": {
+   "turning - lasting, 97-192": {
+    "mean": 3.465317912184334e-05,
+    "low": -0.0005967314008878095,
+    "high": 0.0006660377591314962,
+    "sd": 0.04123327869450794,
+    "positive": 8258,
+    "zero": 2,
+    "negative": 8124
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.00030497833785143435,
+    "low": -0.0009405694120760634,
+    "high": 0.0003306127363731947,
+    "sd": 0.041507988520792106,
+    "positive": 8173,
+    "zero": 3,
+    "negative": 8208
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.77508544921875,
+    "low": 23.732580994967062,
+    "high": 23.817589903470438,
+    "sd": 2.7758010939878353,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06446811184287071,
+   "error, turning": 0.5177691578865051,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 fades 1/32": {
+   "turning - lasting, 97-192": {
+    "mean": 3.465317912184334e-05,
+    "low": -0.0005967314008878095,
+    "high": 0.0006660377591314962,
+    "sd": 0.04123327869450794,
+    "positive": 8258,
+    "zero": 2,
+    "negative": 8124
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.00030497833785143435,
+    "low": -0.0009405694120760634,
+    "high": 0.0003306127363731947,
+    "sd": 0.041507988520792106,
+    "positive": 8173,
+    "zero": 3,
+    "negative": 8208
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.77508544921875,
+    "low": 23.732580994967062,
+    "high": 23.817589903470438,
+    "sd": 2.7758010939878353,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06446811184287071,
+   "error, turning": 0.6186497360467911,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 fades 1/16": {
+   "turning - lasting, 97-192": {
+    "mean": 3.465317912184334e-05,
+    "low": -0.0005967314008878095,
+    "high": 0.0006660377591314962,
+    "sd": 0.04123327869450794,
+    "positive": 8258,
+    "zero": 2,
+    "negative": 8124
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.00030497833785143435,
+    "low": -0.0009405694120760634,
+    "high": 0.0003306127363731947,
+    "sd": 0.041507988520792106,
+    "positive": 8173,
+    "zero": 3,
+    "negative": 8208
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.77508544921875,
+    "low": 23.732580994967062,
+    "high": 23.817589903470438,
+    "sd": 2.7758010939878353,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06446811184287071,
+   "error, turning": 0.689452089369297,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0 fades 1/8": {
+   "turning - lasting, 97-192": {
+    "mean": 3.465317912184334e-05,
+    "low": -0.0005967314008878095,
+    "high": 0.0006660377591314962,
+    "sd": 0.04123327869450794,
+    "positive": 8258,
+    "zero": 2,
+    "negative": 8124
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.00030497833785143435,
+    "low": -0.0009405694120760634,
+    "high": 0.0003306127363731947,
+    "sd": 0.041507988520792106,
+    "positive": 8173,
+    "zero": 3,
+    "negative": 8208
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 23.77508544921875,
+    "low": 23.732580994967062,
+    "high": 23.817589903470438,
+    "sd": 2.7758010939878353,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06446811184287071,
+   "error, turning": 0.7276915833353996,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error of both, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 16384,
+    "negative": 0
+   }
+  },
+  "0.5 lasts 0": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0020112338960693718,
+    "low": -0.001141544413338582,
+    "high": 0.005164012205477325,
+    "sd": 0.2058957263286827,
+    "positive": 8339,
+    "zero": 0,
+    "negative": 8045
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.07215230087125438,
+    "low": 0.06919449109254,
+    "high": 0.07511011064996875,
+    "sd": 0.1931630875895107,
+    "positive": 11086,
+    "zero": 0,
+    "negative": 5298
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 26.9622802734375,
+    "low": 26.79152698956567,
+    "high": 27.13303355730933,
+    "sd": 11.151234865099095,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06612171977758408,
+   "error, turning": 0.06577753648161888,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0013905763626098633,
+    "low": 0.0008357933721355962,
+    "high": 0.0019453593530841303,
+    "sd": 0.03623072590852356,
+    "positive": 8339,
+    "zero": 30,
+    "negative": 8015
+   },
+   "error of both, with - without points": {
+    "mean": 0.001283399760723114,
+    "low": 0.000900448632699307,
+    "high": 0.0016663508887469211,
+    "sd": 0.0250090532586976,
+    "positive": 8329,
+    "zero": 11,
+    "negative": 8044
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.0011762231588363647,
+    "low": 0.0006281087604696356,
+    "high": 0.0017243375572030938,
+    "sd": 0.0357952260157864,
+    "positive": 8249,
+    "zero": 30,
+    "negative": 8105
+   }
+  },
+  "0.5 lasts 1/64": {
+   "turning - lasting, 97-192": {
+    "mean": 0.19447603011063982,
+    "low": 0.19057137913270378,
+    "high": 0.19838068108857587,
+    "sd": 0.2549976148856187,
+    "positive": 12685,
+    "zero": 0,
+    "negative": 3699
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.05169353629173581,
+    "low": 0.04924773772428958,
+    "high": 0.054139334859182035,
+    "sd": 0.1597256207311821,
+    "positive": 10773,
+    "zero": 2,
+    "negative": 5609
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 40.04937744140625,
+    "low": 39.8107662032775,
+    "high": 40.287988679535,
+    "sd": 15.582774734938583,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06982700899243355,
+   "error, turning": 0.43843552470207214,
+   "error at the lasting place, with - without points": {
+    "mean": 0.005095865577459335,
+    "low": 0.004438104556853544,
+    "high": 0.0057536265980651265,
+    "sd": 0.042955821753847614,
+    "positive": 8578,
+    "zero": 19,
+    "negative": 7787
+   },
+   "error of both, with - without points": {
+    "mean": -0.041420308873057365,
+    "low": -0.04246684057339727,
+    "high": -0.04037377717271746,
+    "sd": 0.06834492736913689,
+    "positive": 4222,
+    "zero": 6,
+    "negative": 12156
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.08793648332357407,
+    "low": -0.08996341795622068,
+    "high": -0.08590954869092746,
+    "sd": 0.13237124131569689,
+    "positive": 3792,
+    "zero": 6,
+    "negative": 12586
+   }
+  },
+  "0.5 lasts 1/32": {
+   "turning - lasting, 97-192": {
+    "mean": 0.2639769148060793,
+    "low": 0.26006370913200627,
+    "high": 0.26789012048015237,
+    "sd": 0.2555562889190545,
+    "positive": 13800,
+    "zero": 0,
+    "negative": 2584
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.04601878297677291,
+    "low": 0.04377642077758727,
+    "high": 0.048261145175958545,
+    "sd": 0.14643998035498057,
+    "positive": 10712,
+    "zero": 1,
+    "negative": 5671
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 44.844482421875,
+    "low": 44.601167571339076,
+    "high": 45.087797272410924,
+    "sd": 15.889949422754313,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.07165941223502159,
+   "error, turning": 0.536065511405468,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0069282688200473785,
+    "low": 0.0062293841885743325,
+    "high": 0.007627153451520425,
+    "sd": 0.045641445320688694,
+    "positive": 8716,
+    "zero": 29,
+    "negative": 7639
+   },
+   "error of both, with - without points": {
+    "mean": -0.04111004061996937,
+    "low": -0.04207669188755329,
+    "high": -0.04014338935238545,
+    "sd": 0.06312824604629698,
+    "positive": 3958,
+    "zero": 0,
+    "negative": 12426
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.08914835005998611,
+    "low": -0.09098953196674896,
+    "high": -0.08730716815322327,
+    "sd": 0.12024045105389962,
+    "positive": 3382,
+    "zero": 4,
+    "negative": 12998
+   }
+  },
+  "0.5 lasts 1/16": {
+   "turning - lasting, 97-192": {
+    "mean": 0.33004965124045116,
+    "low": 0.32614564363564036,
+    "high": 0.33395365884526196,
+    "sd": 0.25495559868152035,
+    "positive": 14608,
+    "zero": 0,
+    "negative": 1776
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.04058426798567798,
+    "low": 0.03854313970443527,
+    "high": 0.04262539626692068,
+    "sd": 0.13329817346891126,
+    "positive": 10622,
+    "zero": 2,
+    "negative": 5760
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 49.39959716796875,
+    "low": 49.15336642796505,
+    "high": 49.64582790797245,
+    "sd": 16.08037485738463,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.07409530878067017,
+   "error, turning": 0.6178924739360809,
+   "error at the lasting place, with - without points": {
+    "mean": 0.009364165365695953,
+    "low": 0.008614374358261732,
+    "high": 0.010113956373130175,
+    "sd": 0.04896594334264298,
+    "positive": 8848,
+    "zero": 24,
+    "negative": 7512
+   },
+   "error of both, with - without points": {
+    "mean": -0.03283183090388775,
+    "low": -0.03367497839083271,
+    "high": -0.03198868341694279,
+    "sd": 0.05506269302497677,
+    "positive": 4319,
+    "zero": 2,
+    "negative": 12063
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.07502782717347145,
+    "low": -0.07657664597214502,
+    "high": -0.07347900837479789,
+    "sd": 0.10114735011745744,
+    "positive": 3571,
+    "zero": 4,
+    "negative": 12809
+   }
+  },
+  "0.5 lasts 1/8": {
+   "turning - lasting, 97-192": {
+    "mean": 0.3755167838809892,
+    "low": 0.3716455485969975,
+    "high": 0.3793880191649809,
+    "sd": 0.25281536548517325,
+    "positive": 15002,
+    "zero": 0,
+    "negative": 1382
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.036514127857490274,
+    "low": 0.034594020634616335,
+    "high": 0.03843423508036421,
+    "sd": 0.12539475741217543,
+    "positive": 10699,
+    "zero": 0,
+    "negative": 5685
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 52.48272705078125,
+    "low": 52.23688796408346,
+    "high": 52.72856613747904,
+    "sd": 16.054797498631103,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.07571448385715485,
+   "error, turning": 0.6773154102265835,
+   "error at the lasting place, with - without points": {
+    "mean": 0.010983340442180634,
+    "low": 0.010196645827569819,
+    "high": 0.011770035056791448,
+    "sd": 0.05137597483172665,
+    "positive": 8985,
+    "zero": 16,
+    "negative": 7383
+   },
+   "error of both, with - without points": {
+    "mean": -0.02069353684782982,
+    "low": -0.02141808261785154,
+    "high": -0.0199689910778081,
+    "sd": 0.0473172747769287,
+    "positive": 5287,
+    "zero": 4,
+    "negative": 11093
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.05237041413784027,
+    "low": -0.05363357063609289,
+    "high": -0.05110725763958765,
+    "sd": 0.08249185294710977,
+    "positive": 4241,
+    "zero": 6,
+    "negative": 12137
+   }
+  },
+  "0.5 fades 0": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0003905151022592889,
+    "low": -0.0005903378758386694,
+    "high": 0.001371368080357247,
+    "sd": 0.06405570469211157,
+    "positive": 8208,
+    "zero": 4,
+    "negative": 8172
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.010350055597080758,
+    "low": 0.00926940097565056,
+    "high": 0.011430710218510958,
+    "sd": 0.07057336303217628,
+    "positive": 9419,
+    "zero": 0,
+    "negative": 6965
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 24.31048583984375,
+    "low": 24.24916956656635,
+    "high": 24.37180211312115,
+    "sd": 4.004328050768896,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06439094245433807,
+   "error, turning": 0.06441020220518112,
+   "error at the lasting place, with - without points": {
+    "mean": -7.716938853263855e-05,
+    "low": -0.0004575456777245133,
+    "high": 0.0003032069006592362,
+    "sd": 0.024840900518653047,
+    "positive": 7979,
+    "zero": 55,
+    "negative": 8350
+   },
+   "error of both, with - without points": {
+    "mean": -0.0001273583620786667,
+    "low": -0.0003941802726926538,
+    "high": 0.0001394635485353204,
+    "sd": 0.01742510436662773,
+    "positive": 7911,
+    "zero": 21,
+    "negative": 8452
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.00017754733562469482,
+    "low": -0.000556870057308599,
+    "high": 0.00020177538605920924,
+    "sd": 0.024772096109969246,
+    "positive": 7933,
+    "zero": 63,
+    "negative": 8388
+   }
+  },
+  "0.5 fades 1/64": {
+   "turning - lasting, 97-192": {
+    "mean": 0.07978989023488164,
+    "low": 0.07838270858286887,
+    "high": 0.08119707188689441,
+    "sd": 0.09189757727430312,
+    "positive": 13248,
+    "zero": 1,
+    "negative": 3135
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.008123064495891985,
+    "low": 0.0070906206982555686,
+    "high": 0.009155508293528401,
+    "sd": 0.06742490107013327,
+    "positive": 9175,
+    "zero": 0,
+    "negative": 7209
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 29.95770263671875,
+    "low": 29.86769937485653,
+    "high": 30.04770589858097,
+    "sd": 5.877764039981692,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06594887375831604,
+   "error, turning": 0.47322458773851395,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0014807619154453278,
+    "low": 0.0010540119314070267,
+    "high": 0.0019075118994836288,
+    "sd": 0.02786938671270537,
+    "positive": 8422,
+    "zero": 47,
+    "negative": 7915
+   },
+   "error of both, with - without points": {
+    "mean": -0.021531904116272926,
+    "low": -0.022234782850664655,
+    "high": -0.020829025381881198,
+    "sd": 0.045902284694970055,
+    "positive": 5281,
+    "zero": 5,
+    "negative": 11098
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.04454457014799118,
+    "low": -0.04589428028896104,
+    "high": -0.04319486000702132,
+    "sd": 0.0881443357368071,
+    "positive": 4975,
+    "zero": 9,
+    "negative": 11400
+   }
+  },
+  "0.5 fades 1/32": {
+   "turning - lasting, 97-192": {
+    "mean": 0.10412429084291791,
+    "low": 0.10270330013134624,
+    "high": 0.10554528155448958,
+    "sd": 0.09279939340876196,
+    "positive": 14307,
+    "zero": 1,
+    "negative": 2076
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.008072553445320249,
+    "low": 0.007057468586593039,
+    "high": 0.00908763830404746,
+    "sd": 0.06629125608014433,
+    "positive": 9144,
+    "zero": 1,
+    "negative": 7239
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 31.72186279296875,
+    "low": 31.630298974629444,
+    "high": 31.813426611308056,
+    "sd": 5.979677932362947,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06680145114660263,
+   "error, turning": 0.5809859894216061,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0023333393037319183,
+    "low": 0.00189068113794068,
+    "high": 0.0027759974695231566,
+    "sd": 0.028908288378203317,
+    "positive": 8530,
+    "zero": 42,
+    "negative": 7812
+   },
+   "error of both, with - without points": {
+    "mean": -0.017665203660726547,
+    "low": -0.018323609582005993,
+    "high": -0.0170067977394471,
+    "sd": 0.042997937716208634,
+    "positive": 5759,
+    "zero": 7,
+    "negative": 10618
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.03766374662518501,
+    "low": -0.03890787980253696,
+    "high": -0.036419613447833066,
+    "sd": 0.0812495136229845,
+    "positive": 5409,
+    "zero": 10,
+    "negative": 10965
+   }
+  },
+  "0.5 fades 1/16": {
+   "turning - lasting, 97-192": {
+    "mean": 0.12586839983972065,
+    "low": 0.12443201623376964,
+    "high": 0.12730478344567167,
+    "sd": 0.09380464365394381,
+    "positive": 14974,
+    "zero": 0,
+    "negative": 1410
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.007517470201693274,
+    "low": 0.00652915558690598,
+    "high": 0.00850578481648057,
+    "sd": 0.06454299525141516,
+    "positive": 9096,
+    "zero": 1,
+    "negative": 7287
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 33.2720947265625,
+    "low": 33.17931514689524,
+    "high": 33.36487430622976,
+    "sd": 6.059074590515054,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.0676485113799572,
+   "error, turning": 0.6623302400112152,
+   "error at the lasting place, with - without points": {
+    "mean": 0.003180399537086487,
+    "low": 0.0027214094938614523,
+    "high": 0.0036393895803115213,
+    "sd": 0.02997485996571653,
+    "positive": 8689,
+    "zero": 35,
+    "negative": 7660
+   },
+   "error of both, with - without points": {
+    "mean": -0.011970724910497665,
+    "low": -0.012559351023546628,
+    "high": -0.011382098797448703,
+    "sd": 0.03844088901544247,
+    "positive": 6365,
+    "zero": 5,
+    "negative": 10014
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.027121849358081818,
+    "low": -0.028210622628395538,
+    "high": -0.026033076087768097,
+    "sd": 0.07110356051028377,
+    "positive": 5947,
+    "zero": 10,
+    "negative": 10427
+   }
+  },
+  "0.5 fades 1/8": {
+   "turning - lasting, 97-192": {
+    "mean": 0.1409755020799358,
+    "low": 0.139508666322884,
+    "high": 0.14244233783698762,
+    "sd": 0.0957933555625671,
+    "positive": 15360,
+    "zero": 0,
+    "negative": 1024
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.007433372352619307,
+    "low": 0.006461979041293041,
+    "high": 0.008404765663945572,
+    "sd": 0.06343793053559287,
+    "positive": 9104,
+    "zero": 1,
+    "negative": 7279
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 34.32025146484375,
+    "low": 34.225600967736575,
+    "high": 34.414901961950925,
+    "sd": 6.181256953938159,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.0680367648601532,
+   "error, turning": 0.7117257192730904,
+   "error at the lasting place, with - without points": {
+    "mean": 0.003568653017282486,
+    "low": 0.0030978241975544774,
+    "high": 0.004039481837010495,
+    "sd": 0.030748004553665866,
+    "positive": 8767,
+    "zero": 29,
+    "negative": 7588
+   },
+   "error of both, with - without points": {
+    "mean": -0.00619860552251339,
+    "low": -0.006714080216866528,
+    "high": -0.005683130828160251,
+    "sd": 0.033663653508776405,
+    "positive": 7218,
+    "zero": 10,
+    "negative": 9156
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.015965864062309265,
+    "low": -0.01688384995022606,
+    "high": -0.01504787817439247,
+    "sd": 0.05995009880272947,
+    "positive": 6857,
+    "zero": 8,
+    "negative": 9519
+   }
+  },
+  "2 lasts 0": {
+   "turning - lasting, 97-192": {
+    "mean": 0.004933603882944227,
+    "low": -0.0029898425409760837,
+    "high": 0.012857050306864539,
+    "sd": 0.5174495623784693,
+    "positive": 8281,
+    "zero": 1,
+    "negative": 8102
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.17761405653199386,
+    "low": 0.1709795757515482,
+    "high": 0.1842485373124395,
+    "sd": 0.4332722142331858,
+    "positive": 11978,
+    "zero": 2,
+    "negative": 4404
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 32.877685546875,
+    "low": 32.44625901495639,
+    "high": 33.30911207879361,
+    "sd": 28.174793921215404,
+    "positive": 16053,
+    "zero": 331,
+    "negative": 0
+   },
+   "error, lasting": 0.09894564747810364,
+   "error, turning": 0.0993434302508831,
+   "error at the lasting place, with - without points": {
+    "mean": 0.034214504063129425,
+    "low": 0.03265714730415011,
+    "high": 0.03577186082210874,
+    "sd": 0.10170493119864915,
+    "positive": 9890,
+    "zero": 7,
+    "negative": 6487
+   },
+   "error of both, with - without points": {
+    "mean": 0.034478310495615005,
+    "low": 0.03340905088392771,
+    "high": 0.0355475701073023,
+    "sd": 0.06982919913059878,
+    "positive": 10958,
+    "zero": 7,
+    "negative": 5419
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.034742116928100586,
+    "low": 0.03318199542210259,
+    "high": 0.036302238434098584,
+    "sd": 0.10188548610599156,
+    "positive": 9859,
+    "zero": 16,
+    "negative": 6509
+   }
+  },
+  "2 lasts 1/64": {
+   "turning - lasting, 97-192": {
+    "mean": 0.3907764595761092,
+    "low": 0.3826107751826658,
+    "high": 0.3989421439695526,
+    "sd": 0.5332691848779362,
+    "positive": 12565,
+    "zero": 0,
+    "negative": 3819
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.09289139316658082,
+    "low": 0.0877806297755857,
+    "high": 0.09800215655757594,
+    "sd": 0.33376413982008873,
+    "positive": 11561,
+    "zero": 0,
+    "negative": 4823
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 56.86688232421875,
+    "low": 56.38394907749188,
+    "high": 57.34981557094562,
+    "sd": 31.538497745428536,
+    "positive": 16128,
+    "zero": 256,
+    "negative": 0
+   },
+   "error, lasting": 0.11799996346235275,
+   "error, turning": 0.4069206379354,
+   "error at the lasting place, with - without points": {
+    "mean": 0.05326882004737854,
+    "low": 0.05142295072795913,
+    "high": 0.05511468936679795,
+    "sd": 0.12054656779881862,
+    "positive": 10283,
+    "zero": 10,
+    "negative": 6091
+   },
+   "error of both, with - without points": {
+    "mean": -0.03309127502143383,
+    "low": -0.03502324899637743,
+    "high": -0.031159301046490232,
+    "sd": 0.1261697289759085,
+    "positive": 5809,
+    "zero": 2,
+    "negative": 10573
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.1194513700902462,
+    "low": -0.12307507237852608,
+    "high": -0.11582766780196632,
+    "sd": 0.23664994535705317,
+    "positive": 4027,
+    "zero": 2,
+    "negative": 12355
+   }
+  },
+  "2 lasts 1/32": {
+   "turning - lasting, 97-192": {
+    "mean": 0.509712855457723,
+    "low": 0.5019491084716425,
+    "high": 0.5174766024438036,
+    "sd": 0.5070202113358725,
+    "positive": 13558,
+    "zero": 0,
+    "negative": 2826
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.072441221100247,
+    "low": 0.06790895133675287,
+    "high": 0.07697349086374114,
+    "sd": 0.2959849641465555,
+    "positive": 11407,
+    "zero": 3,
+    "negative": 4974
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 64.4652099609375,
+    "low": 64.0016311286623,
+    "high": 64.9287887932127,
+    "sd": 30.274535985319332,
+    "positive": 16169,
+    "zero": 215,
+    "negative": 0
+   },
+   "error, lasting": 0.12935086712241173,
+   "error, turning": 0.4882653132081032,
+   "error at the lasting place, with - without points": {
+    "mean": 0.06461972370743752,
+    "low": 0.06266221240270786,
+    "high": 0.06657723501216717,
+    "sd": 0.12783747296193662,
+    "positive": 10698,
+    "zero": 5,
+    "negative": 5681
+   },
+   "error of both, with - without points": {
+    "mean": -0.0361644122749567,
+    "low": -0.03784976816751601,
+    "high": -0.0344790563823974,
+    "sd": 0.11006405828958736,
+    "positive": 5356,
+    "zero": 0,
+    "negative": 11028
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.13694854825735092,
+    "low": -0.1399398358745467,
+    "high": -0.13395726064015515,
+    "sd": 0.19534939540870358,
+    "positive": 2978,
+    "zero": 1,
+    "negative": 13405
+   }
+  },
+  "2 lasts 1/16": {
+   "turning - lasting, 97-192": {
+    "mean": 0.6081146498680333,
+    "low": 0.6008718740227548,
+    "high": 0.6153574257133119,
+    "sd": 0.47299760622227377,
+    "positive": 14267,
+    "zero": 0,
+    "negative": 2117
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.05365778145295691,
+    "low": 0.04961503168154001,
+    "high": 0.05770053122437381,
+    "sd": 0.2640163116027362,
+    "positive": 11222,
+    "zero": 6,
+    "negative": 5156
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 70.6119384765625,
+    "low": 70.17317128915604,
+    "high": 71.05070566396896,
+    "sd": 28.654183667359984,
+    "positive": 16178,
+    "zero": 206,
+    "negative": 0
+   },
+   "error, lasting": 0.1420191042125225,
+   "error, turning": 0.5702214501798153,
+   "error at the lasting place, with - without points": {
+    "mean": 0.0772879607975483,
+    "low": 0.07520762325859591,
+    "high": 0.07936829833650068,
+    "sd": 0.13585877805403357,
+    "positive": 11194,
+    "zero": 5,
+    "negative": 5185
+   },
+   "error of both, with - without points": {
+    "mean": -0.0227054450660944,
+    "low": -0.024150384070046084,
+    "high": -0.021260506062142713,
+    "sd": 0.09436336352337538,
+    "positive": 5912,
+    "zero": 1,
+    "negative": 10471
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.12269885092973709,
+    "low": -0.12497147644693228,
+    "high": -0.1204262254125419,
+    "sd": 0.14841636030662458,
+    "positive": 2522,
+    "zero": 3,
+    "negative": 13859
+   }
+  },
+  "2 lasts 1/8": {
+   "turning - lasting, 97-192": {
+    "mean": 0.6616501766038068,
+    "low": 0.65468441643994,
+    "high": 0.6686159367676735,
+    "sd": 0.4549067862117061,
+    "positive": 14613,
+    "zero": 0,
+    "negative": 1771
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.04602045938298714,
+    "low": 0.042249902535556806,
+    "high": 0.04979101623041748,
+    "sd": 0.24624044717912377,
+    "positive": 11183,
+    "zero": 8,
+    "negative": 5193
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 74.1212158203125,
+    "low": 73.6992929525915,
+    "high": 74.5431386880335,
+    "sd": 27.554146463411996,
+    "positive": 16203,
+    "zero": 181,
+    "negative": 0
+   },
+   "error, lasting": 0.15420085936784744,
+   "error, turning": 0.6406133286654949,
+   "error at the lasting place, with - without points": {
+    "mean": 0.08946971595287323,
+    "low": 0.08727046498683105,
+    "high": 0.0916689669189154,
+    "sd": 0.14362455288438675,
+    "positive": 11546,
+    "zero": 9,
+    "negative": 4829
+   },
+   "error of both, with - without points": {
+    "mean": 0.00019861012697219849,
+    "low": -0.0011120531687294761,
+    "high": 0.0015092734226738731,
+    "sd": 0.08559433767847671,
+    "positive": 7309,
+    "zero": 1,
+    "negative": 9074
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.08907249569892883,
+    "low": -0.09077306012356305,
+    "high": -0.08737193127429461,
+    "sd": 0.11105726854754042,
+    "positive": 2759,
+    "zero": 3,
+    "negative": 13622
+   }
+  },
+  "2 fades 0": {
+   "turning - lasting, 97-192": {
+    "mean": 0.0026234946989800298,
+    "low": -0.0002184231375420985,
+    "high": 0.005465412535502158,
+    "sd": 0.18559463422185327,
+    "positive": 8284,
+    "zero": 1,
+    "negative": 8099
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.02500633681548981,
+    "low": 0.021851220352555458,
+    "high": 0.028161453278424165,
+    "sd": 0.20604842206918225,
+    "positive": 9800,
+    "zero": 0,
+    "negative": 6584
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 25.4971923828125,
+    "low": 25.3264211974364,
+    "high": 25.6679635681886,
+    "sd": 11.152403942928943,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.07180072367191315,
+   "error, turning": 0.07196945324540138,
+   "error at the lasting place, with - without points": {
+    "mean": 0.007332611829042435,
+    "low": 0.006560035587044279,
+    "high": 0.008105188071040591,
+    "sd": 0.05045395866110406,
+    "positive": 8910,
+    "zero": 17,
+    "negative": 7457
+   },
+   "error of both, with - without points": {
+    "mean": 0.007357157766819,
+    "low": 0.006812203912419779,
+    "high": 0.007902111621218223,
+    "sd": 0.03558882314443897,
+    "positive": 9229,
+    "zero": 14,
+    "negative": 7141
+   },
+   "error at the turning place, with - without points": {
+    "mean": 0.007381703704595566,
+    "low": 0.006598748013601876,
+    "high": 0.008164659395589255,
+    "sd": 0.05113180022815929,
+    "positive": 8871,
+    "zero": 10,
+    "negative": 7503
+   }
+  },
+  "2 fades 1/64": {
+   "turning - lasting, 97-192": {
+    "mean": 0.25058501827059254,
+    "low": 0.24673580731007005,
+    "high": 0.25443422923111503,
+    "sd": 0.2513770423198364,
+    "positive": 13656,
+    "zero": 2,
+    "negative": 2726
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.013542426637483788,
+    "low": 0.01108706499377906,
+    "high": 0.015997788281188516,
+    "sd": 0.1603501481603087,
+    "positive": 9419,
+    "zero": 1,
+    "negative": 6964
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 42.84100341796875,
+    "low": 42.585454979502444,
+    "high": 43.096551856435056,
+    "sd": 16.68887761412602,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.08137056231498718,
+   "error, turning": 0.4144483059644699,
+   "error at the lasting place, with - without points": {
+    "mean": 0.01690245047211647,
+    "low": 0.015925543819481,
+    "high": 0.01787935712475194,
+    "sd": 0.06379798547823481,
+    "positive": 9389,
+    "zero": 17,
+    "negative": 6978
+   },
+   "error of both, with - without points": {
+    "mean": -0.043209200724959373,
+    "low": -0.04451603115454239,
+    "high": -0.04190237029537636,
+    "sd": 0.08534402805440106,
+    "positive": 4833,
+    "zero": 7,
+    "negative": 11544
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.10332085192203522,
+    "low": -0.10579148073456275,
+    "high": -0.10085022310950768,
+    "sd": 0.1613471877569002,
+    "positive": 3916,
+    "zero": 3,
+    "negative": 12465
+   }
+  },
+  "2 fades 1/32": {
+   "turning - lasting, 97-192": {
+    "mean": 0.33376837285330596,
+    "low": 0.32998726313155935,
+    "high": 0.3375494825750526,
+    "sd": 0.24692961448141004,
+    "positive": 14716,
+    "zero": 0,
+    "negative": 1668
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.011315458819714658,
+    "low": 0.00913464470293749,
+    "high": 0.013496272936491825,
+    "sd": 0.14242051374871298,
+    "positive": 9405,
+    "zero": 0,
+    "negative": 6979
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 48.734375,
+    "low": 48.48043433236348,
+    "high": 48.98831566763652,
+    "sd": 16.583880335446423,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.08611273765563965,
+   "error, turning": 0.5211673639714718,
+   "error at the lasting place, with - without points": {
+    "mean": 0.021644625812768936,
+    "low": 0.020591816529287432,
+    "high": 0.02269743509625044,
+    "sd": 0.06875489198246565,
+    "positive": 9613,
+    "zero": 18,
+    "negative": 6753
+   },
+   "error of both, with - without points": {
+    "mean": -0.03791887313127518,
+    "low": -0.03912400937242491,
+    "high": -0.03671373689012544,
+    "sd": 0.07870277493222771,
+    "positive": 4963,
+    "zero": 7,
+    "negative": 11414
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.09748237207531929,
+    "low": -0.09970148287480646,
+    "high": -0.09526326127583212,
+    "sd": 0.144921521599162,
+    "positive": 3701,
+    "zero": 3,
+    "negative": 12680
+   }
+  },
+  "2 fades 1/16": {
+   "turning - lasting, 97-192": {
+    "mean": 0.40275629307991434,
+    "low": 0.39902798340791185,
+    "high": 0.40648460275191683,
+    "sd": 0.2434814479675115,
+    "positive": 15305,
+    "zero": 0,
+    "negative": 1079
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.007717110623736362,
+    "low": 0.005714800519451203,
+    "high": 0.009719420728021521,
+    "sd": 0.13076310885127565,
+    "positive": 9281,
+    "zero": 2,
+    "negative": 7101
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 53.55963134765625,
+    "low": 53.30703424321036,
+    "high": 53.81222845210214,
+    "sd": 16.496137433201163,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.09207706525921822,
+   "error, turning": 0.6120835542678833,
+   "error at the lasting place, with - without points": {
+    "mean": 0.027608953416347504,
+    "low": 0.026484850823902607,
+    "high": 0.0287330560087924,
+    "sd": 0.0734107815474219,
+    "positive": 10080,
+    "zero": 13,
+    "negative": 6291
+   },
+   "error of both, with - without points": {
+    "mean": -0.02487979084253311,
+    "low": -0.025924955799056897,
+    "high": -0.023834625886009327,
+    "sd": 0.06825567063012475,
+    "positive": 5552,
+    "zero": 4,
+    "negative": 10828
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.07736853510141373,
+    "low": -0.07919057784717314,
+    "high": -0.07554649235565432,
+    "sd": 0.11899054666183898,
+    "positive": 3881,
+    "zero": 3,
+    "negative": 12500
+   }
+  },
+  "2 fades 1/8": {
+   "turning - lasting, 97-192": {
+    "mean": 0.4542249823195025,
+    "low": 0.4505811892843317,
+    "high": 0.45786877535467324,
+    "sd": 0.23796199413359986,
+    "positive": 15573,
+    "zero": 0,
+    "negative": 811
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.0072035389233210305,
+    "low": 0.005377559271656227,
+    "high": 0.009029518574985834,
+    "sd": 0.11924765072096677,
+    "positive": 9341,
+    "zero": 0,
+    "negative": 7043
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 57.22137451171875,
+    "low": 56.97509910047297,
+    "high": 57.46764992296453,
+    "sd": 16.08329216299006,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.09765906631946564,
+   "error, turning": 0.6745133139193058,
+   "error at the lasting place, with - without points": {
+    "mean": 0.033190954476594925,
+    "low": 0.03198089238047202,
+    "high": 0.03440101657271783,
+    "sd": 0.07902446342027149,
+    "positive": 10402,
+    "zero": 11,
+    "negative": 5971
+   },
+   "error of both, with - without points": {
+    "mean": -0.00999365746974945,
+    "low": -0.01091439059199032,
+    "high": -0.00907292434750858,
+    "sd": 0.06012951002389353,
+    "positive": 6812,
+    "zero": 3,
+    "negative": 9569
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.053178269416093826,
+    "low": -0.05462429671610326,
+    "high": -0.05173224211608439,
+    "sd": 0.09443443591898346,
+    "positive": 4518,
+    "zero": 3,
+    "negative": 11863
+   }
+  },
+  "0.5 lasts 1/16 surprise": {
+   "turning - lasting, 97-192": {
+    "mean": 0.1824491184636549,
+    "low": 0.17946041977671195,
+    "high": 0.18543781715059787,
+    "sd": 0.19518032241260183,
+    "positive": 13953,
+    "zero": 0,
+    "negative": 2431
+   },
+   "lasting - noise, 97-192": {
+    "mean": -0.31591430580242186,
+    "low": -0.31940083851783574,
+    "high": -0.312427773087008,
+    "sd": 0.22769193243519256,
+    "positive": 1296,
+    "zero": 1,
+    "negative": 15087
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 30.99859619140625,
+    "low": 30.762008994947728,
+    "high": 31.235183387864772,
+    "sd": 15.450592421780977,
+    "positive": 16383,
+    "zero": 1,
+    "negative": 0
+   },
+   "error, lasting": 0.0704023726284504,
+   "error, turning": 0.6809736415743828,
+   "error at the lasting place, with - without points": {
+    "mean": 0.005671229213476181,
+    "low": 0.004958865425496414,
+    "high": 0.006383593001455948,
+    "sd": 0.0465217167660256,
+    "positive": 8399,
+    "zero": 17,
+    "negative": 7968
+   },
+   "error of both, with - without points": {
+    "mean": -0.00313771516084671,
+    "low": -0.00401172215329975,
+    "high": -0.00226370816839367,
+    "sd": 0.057078007670402636,
+    "positive": 7655,
+    "zero": 9,
+    "negative": 8720
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.011946659535169601,
+    "low": -0.013531576598937795,
+    "high": -0.010361742471401408,
+    "sd": 0.10350478783792288,
+    "positive": 7254,
+    "zero": 1,
+    "negative": 9129
+   }
+  },
+  "0.5 lasts 1/16 table": {
+   "turning - lasting, 97-192": {
+    "mean": 0.00045338033529316414,
+    "low": -0.0017537824386554524,
+    "high": 0.0026605431092417806,
+    "sd": 0.1441412423803178,
+    "positive": 8214,
+    "zero": 0,
+    "negative": 8170
+   },
+   "lasting - noise, 97-192": {
+    "mean": 0.08224618669741121,
+    "low": 0.0804255392986581,
+    "high": 0.08406683409616432,
+    "sd": 0.11889942195938687,
+    "positive": 12488,
+    "zero": 1,
+    "negative": 3895
+   },
+   "visits to the turning place, 97-192": {
+    "mean": 27.0863037109375,
+    "low": 26.976784827724984,
+    "high": 27.195822594150016,
+    "sd": 7.15225359755213,
+    "positive": 16384,
+    "zero": 0,
+    "negative": 0
+   },
+   "error, lasting": 0.06050069257616997,
+   "error, turning": 0.6809012778103352,
+   "error at the lasting place, with - without points": {
+    "mean": -0.004230450838804245,
+    "low": -0.004599952434344494,
+    "high": -0.0038609492432639956,
+    "sd": 0.024130716443444854,
+    "positive": 6940,
+    "zero": 42,
+    "negative": 9402
+   },
+   "error of both, with - without points": {
+    "mean": -0.008124737069010735,
+    "low": -0.008579389436798075,
+    "high": -0.007670084701223394,
+    "sd": 0.029691583202438556,
+    "positive": 6625,
+    "zero": 7,
+    "negative": 9752
+   },
+   "error at the turning place, with - without points": {
+    "mean": -0.012019023299217224,
+    "low": -0.012851891051843254,
+    "high": -0.011186155546591194,
+    "sd": 0.05439136343680193,
+    "positive": 7154,
+    "zero": 18,
+    "negative": 9212
+   }
+  }
+ },
+ "size": {
+  "need": {
+   "E1 turning - lasting place, with - without points, 97-192": 3941.204006483089,
+   "E2 error at the turning place, 97-192": 33544.671757337856,
+   "E3 error at the lasting place, with - without points, 97-192": 4172.175307087579,
+   "E4 lasting place - noise, 97-192": 1236.7521819546,
+   "E5 fading: E1 again": 500.9386242278871,
+   "E6 error of both places, without - with points, 97-192": 5275.810566201822
+  },
+  "units": 16384,
+  "capped": true
+ },
+ "lives": {
+  "0 lasts 0": {
+   "p": {
+    "1-48": [
+     0.248872,
+     0.249285,
+     0.249168,
+     0.252676
+    ],
+    "9-48": [
+     0.248679,
+     0.249157,
+     0.24903,
+     0.253134
+    ],
+    "81-128": [
+     0.245062,
+     0.245209,
+     0.245195,
+     0.264533
+    ],
+    "129-176": [
+     0.241533,
+     0.241972,
+     0.242307,
+     0.274187
+    ],
+    "97-192": [
+     0.242171,
+     0.24249,
+     0.242665,
+     0.272674
+    ],
+    "1-192": [
+     0.244956,
+     0.245326,
+     0.245397,
+     0.264321
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0035,
+     11.9282,
+     11.9368,
+     12.1314
+    ],
+    "9-48": [
+     10.0051,
+     9.9461,
+     9.9379,
+     10.1109
+    ],
+    "81-128": [
+     11.7903,
+     11.7559,
+     11.7776,
+     12.6761
+    ],
+    "129-176": [
+     11.6042,
+     11.6461,
+     11.6318,
+     13.1179
+    ],
+    "97-192": [
+     23.2823,
+     23.3143,
+     23.2911,
+     26.1122
+    ],
+    "1-192": [
+     47.0872,
+     47.1113,
+     47.1142,
+     50.6873
+    ]
+   },
+   "paid": 141.31268310546875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370515,
+      0.371982
+     ],
+     "1-128": [
+      0.208453,
+      0.208676
+     ],
+     "1-192": [
+      0.158491,
+      0.158661
+     ],
+     "97-192": [
+      0.064731,
+      0.064602
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370354,
+      0.371205
+     ],
+     "1-128": [
+      0.207862,
+      0.20848
+     ],
+     "1-192": [
+      0.158244,
+      0.158586
+     ],
+     "97-192": [
+      0.064785,
+      0.06474
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371229,
+      0.370897
+     ],
+     "1-128": [
+      0.208467,
+      0.208223
+     ],
+     "1-192": [
+      0.158516,
+      0.158364
+     ],
+     "97-192": [
+      0.064534,
+      0.064477
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373335,
+      0.373198
+     ],
+     "1-128": [
+      0.211245,
+      0.211045
+     ],
+     "1-192": [
+      0.16076,
+      0.160414
+     ],
+     "97-192": [
+      0.066105,
+      0.065652
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.299396,
+      0.301054
+     ],
+     "1-128": [
+      0.158547,
+      0.159081
+     ],
+     "1-192": [
+      0.123279,
+      0.123443
+     ],
+     "97-192": [
+      0.054363,
+      0.05386
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.282258,
+      0.289006
+     ],
+     "1-128": [
+      0.138589,
+      0.140943
+     ],
+     "1-192": [
+      0.102866,
+      0.104372
+     ],
+     "97-192": [
+      0.032861,
+      0.03285
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523679,
+     0.523818
+    ],
+    "48": [
+     0.202523,
+     0.205215
+    ],
+    "80": [
+     0.113655,
+     0.112976
+    ],
+    "96": [
+     0.091381,
+     0.090007
+    ],
+    "112": [
+     0.07688,
+     0.076197
+    ],
+    "128": [
+     0.0669,
+     0.067261
+    ],
+    "192": [
+     0.054434,
+     0.054603
+    ]
+   },
+   "points": [
+    0.781556,
+    0.783297,
+    -0.178752,
+    0.0
+   ],
+   "gains": 100.80242919921875,
+   "losses": 40.51025390625,
+   "stuck": 0.01123046875,
+   "stuck_at_a_place": 0.00390625,
+   "stuck_on_noise": 0.00103759765625,
+   "clips": 0.0
+  },
+  "0 lasts 1/64": {
+   "p": {
+    "1-48": [
+     0.248872,
+     0.249285,
+     0.249168,
+     0.252676
+    ],
+    "9-48": [
+     0.248679,
+     0.249157,
+     0.24903,
+     0.253134
+    ],
+    "81-128": [
+     0.245062,
+     0.245209,
+     0.245195,
+     0.264533
+    ],
+    "129-176": [
+     0.241533,
+     0.241972,
+     0.242307,
+     0.274187
+    ],
+    "97-192": [
+     0.242171,
+     0.24249,
+     0.242665,
+     0.272674
+    ],
+    "1-192": [
+     0.244956,
+     0.245326,
+     0.245397,
+     0.264321
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0035,
+     11.9282,
+     11.9368,
+     12.1314
+    ],
+    "9-48": [
+     10.0051,
+     9.9461,
+     9.9379,
+     10.1109
+    ],
+    "81-128": [
+     11.7903,
+     11.7559,
+     11.7776,
+     12.6761
+    ],
+    "129-176": [
+     11.6042,
+     11.6461,
+     11.6318,
+     13.1179
+    ],
+    "97-192": [
+     23.2823,
+     23.3143,
+     23.2911,
+     26.1122
+    ],
+    "1-192": [
+     47.0872,
+     47.1113,
+     47.1142,
+     50.6873
+    ]
+   },
+   "paid": 141.31268310546875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370515,
+      0.479664
+     ],
+     "1-128": [
+      0.208453,
+      0.487539
+     ],
+     "1-192": [
+      0.158491,
+      0.502116
+     ],
+     "97-192": [
+      0.064731,
+      0.526372
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370354,
+      0.478833
+     ],
+     "1-128": [
+      0.207862,
+      0.487764
+     ],
+     "1-192": [
+      0.158244,
+      0.502783
+     ],
+     "97-192": [
+      0.064785,
+      0.527994
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371229,
+      0.478954
+     ],
+     "1-128": [
+      0.208467,
+      0.487685
+     ],
+     "1-192": [
+      0.158516,
+      0.502269
+     ],
+     "97-192": [
+      0.064534,
+      0.52655
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373335,
+      0.480495
+     ],
+     "1-128": [
+      0.211245,
+      0.487726
+     ],
+     "1-192": [
+      0.16076,
+      0.501281
+     ],
+     "97-192": [
+      0.066105,
+      0.523488
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.299396,
+      0.429781
+     ],
+     "1-128": [
+      0.158547,
+      0.436419
+     ],
+     "1-192": [
+      0.123279,
+      0.444824
+     ],
+     "97-192": [
+      0.054363,
+      0.4606
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.300757,
+      0.380954
+     ],
+     "1-128": [
+      0.161232,
+      0.33427
+     ],
+     "1-192": [
+      0.12054,
+      0.328459
+     ],
+     "97-192": [
+      0.04421,
+      0.315753
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523679,
+     0.538263
+    ],
+    "48": [
+     0.202523,
+     0.448162
+    ],
+    "80": [
+     0.113655,
+     0.487215
+    ],
+    "96": [
+     0.091381,
+     0.506503
+    ],
+    "112": [
+     0.07688,
+     0.514616
+    ],
+    "128": [
+     0.0669,
+     0.522242
+    ],
+    "192": [
+     0.054434,
+     0.544593
+    ]
+   },
+   "points": [
+    0.781556,
+    3.157598,
+    -0.178752,
+    0.0
+   ],
+   "gains": 100.80242919921875,
+   "losses": 40.51025390625,
+   "stuck": 0.01123046875,
+   "stuck_at_a_place": 0.00390625,
+   "stuck_on_noise": 0.00103759765625,
+   "clips": 0.0
+  },
+  "0 lasts 1/32": {
+   "p": {
+    "1-48": [
+     0.248872,
+     0.249285,
+     0.249168,
+     0.252676
+    ],
+    "9-48": [
+     0.248679,
+     0.249157,
+     0.24903,
+     0.253134
+    ],
+    "81-128": [
+     0.245062,
+     0.245209,
+     0.245195,
+     0.264533
+    ],
+    "129-176": [
+     0.241533,
+     0.241972,
+     0.242307,
+     0.274187
+    ],
+    "97-192": [
+     0.242171,
+     0.24249,
+     0.242665,
+     0.272674
+    ],
+    "1-192": [
+     0.244956,
+     0.245326,
+     0.245397,
+     0.264321
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0035,
+     11.9282,
+     11.9368,
+     12.1314
+    ],
+    "9-48": [
+     10.0051,
+     9.9461,
+     9.9379,
+     10.1109
+    ],
+    "81-128": [
+     11.7903,
+     11.7559,
+     11.7776,
+     12.6761
+    ],
+    "129-176": [
+     11.6042,
+     11.6461,
+     11.6318,
+     13.1179
+    ],
+    "97-192": [
+     23.2823,
+     23.3143,
+     23.2911,
+     26.1122
+    ],
+    "1-192": [
+     47.0872,
+     47.1113,
+     47.1142,
+     50.6873
+    ]
+   },
+   "paid": 141.31268310546875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370515,
+      0.53946
+     ],
+     "1-128": [
+      0.208453,
+      0.576677
+     ],
+     "1-192": [
+      0.158491,
+      0.594335
+     ],
+     "97-192": [
+      0.064731,
+      0.625214
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370354,
+      0.53901
+     ],
+     "1-128": [
+      0.207862,
+      0.576466
+     ],
+     "1-192": [
+      0.158244,
+      0.593814
+     ],
+     "97-192": [
+      0.064785,
+      0.624408
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371229,
+      0.538804
+     ],
+     "1-128": [
+      0.208467,
+      0.577497
+     ],
+     "1-192": [
+      0.158516,
+      0.594968
+     ],
+     "97-192": [
+      0.064534,
+      0.62538
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373335,
+      0.54007
+     ],
+     "1-128": [
+      0.211245,
+      0.576368
+     ],
+     "1-192": [
+      0.16076,
+      0.59294
+     ],
+     "97-192": [
+      0.066105,
+      0.621832
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.299396,
+      0.502716
+     ],
+     "1-128": [
+      0.158547,
+      0.537521
+     ],
+     "1-192": [
+      0.123279,
+      0.549329
+     ],
+     "97-192": [
+      0.054363,
+      0.571752
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.315775,
+      0.442231
+     ],
+     "1-128": [
+      0.180917,
+      0.43053
+     ],
+     "1-192": [
+      0.137754,
+      0.43329
+     ],
+     "97-192": [
+      0.058574,
+      0.436331
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523679,
+     0.5504
+    ],
+    "48": [
+     0.202523,
+     0.557235
+    ],
+    "80": [
+     0.113655,
+     0.596357
+    ],
+    "96": [
+     0.091381,
+     0.60907
+    ],
+    "112": [
+     0.07688,
+     0.615886
+    ],
+    "128": [
+     0.0669,
+     0.625269
+    ],
+    "192": [
+     0.054434,
+     0.636948
+    ]
+   },
+   "points": [
+    0.781556,
+    3.808633,
+    -0.178752,
+    0.0
+   ],
+   "gains": 100.80242919921875,
+   "losses": 40.51025390625,
+   "stuck": 0.01123046875,
+   "stuck_at_a_place": 0.00390625,
+   "stuck_on_noise": 0.00103759765625,
+   "clips": 0.0
+  },
+  "0 lasts 1/16": {
+   "p": {
+    "1-48": [
+     0.248872,
+     0.249285,
+     0.249168,
+     0.252676
+    ],
+    "9-48": [
+     0.248679,
+     0.249157,
+     0.24903,
+     0.253134
+    ],
+    "81-128": [
+     0.245062,
+     0.245209,
+     0.245195,
+     0.264533
+    ],
+    "129-176": [
+     0.241533,
+     0.241972,
+     0.242307,
+     0.274187
+    ],
+    "97-192": [
+     0.242171,
+     0.24249,
+     0.242665,
+     0.272674
+    ],
+    "1-192": [
+     0.244956,
+     0.245326,
+     0.245397,
+     0.264321
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0035,
+     11.9282,
+     11.9368,
+     12.1314
+    ],
+    "9-48": [
+     10.0051,
+     9.9461,
+     9.9379,
+     10.1109
+    ],
+    "81-128": [
+     11.7903,
+     11.7559,
+     11.7776,
+     12.6761
+    ],
+    "129-176": [
+     11.6042,
+     11.6461,
+     11.6318,
+     13.1179
+    ],
+    "97-192": [
+     23.2823,
+     23.3143,
+     23.2911,
+     26.1122
+    ],
+    "1-192": [
+     47.0872,
+     47.1113,
+     47.1142,
+     50.6873
+    ]
+   },
+   "paid": 141.31268310546875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370515,
+      0.597926
+     ],
+     "1-128": [
+      0.208453,
+      0.643701
+     ],
+     "1-192": [
+      0.158491,
+      0.661547
+     ],
+     "97-192": [
+      0.064731,
+      0.69292
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370354,
+      0.598487
+     ],
+     "1-128": [
+      0.207862,
+      0.645282
+     ],
+     "1-192": [
+      0.158244,
+      0.662676
+     ],
+     "97-192": [
+      0.064785,
+      0.693741
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371229,
+      0.600012
+     ],
+     "1-128": [
+      0.208467,
+      0.645109
+     ],
+     "1-192": [
+      0.158516,
+      0.662634
+     ],
+     "97-192": [
+      0.064534,
+      0.69326
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373335,
+      0.598789
+     ],
+     "1-128": [
+      0.211245,
+      0.643711
+     ],
+     "1-192": [
+      0.16076,
+      0.660941
+     ],
+     "97-192": [
+      0.066105,
+      0.691421
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.299396,
+      0.577541
+     ],
+     "1-128": [
+      0.158547,
+      0.620147
+     ],
+     "1-192": [
+      0.123279,
+      0.633195
+     ],
+     "97-192": [
+      0.054363,
+      0.657536
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.340591,
+      0.516043
+     ],
+     "1-128": [
+      0.213988,
+      0.529267
+     ],
+     "1-192": [
+      0.169064,
+      0.537287
+     ],
+     "97-192": [
+      0.088782,
+      0.550205
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523679,
+     0.571272
+    ],
+    "48": [
+     0.202523,
+     0.634943
+    ],
+    "80": [
+     0.113655,
+     0.666707
+    ],
+    "96": [
+     0.091381,
+     0.675565
+    ],
+    "112": [
+     0.07688,
+     0.682495
+    ],
+    "128": [
+     0.0669,
+     0.693576
+    ],
+    "192": [
+     0.054434,
+     0.694601
+    ]
+   },
+   "points": [
+    0.781556,
+    4.29315,
+    -0.178752,
+    0.0
+   ],
+   "gains": 100.80242919921875,
+   "losses": 40.51025390625,
+   "stuck": 0.01123046875,
+   "stuck_at_a_place": 0.00390625,
+   "stuck_on_noise": 0.00103759765625,
+   "clips": 0.0
+  },
+  "0 lasts 1/8": {
+   "p": {
+    "1-48": [
+     0.248872,
+     0.249285,
+     0.249168,
+     0.252676
+    ],
+    "9-48": [
+     0.248679,
+     0.249157,
+     0.24903,
+     0.253134
+    ],
+    "81-128": [
+     0.245062,
+     0.245209,
+     0.245195,
+     0.264533
+    ],
+    "129-176": [
+     0.241533,
+     0.241972,
+     0.242307,
+     0.274187
+    ],
+    "97-192": [
+     0.242171,
+     0.24249,
+     0.242665,
+     0.272674
+    ],
+    "1-192": [
+     0.244956,
+     0.245326,
+     0.245397,
+     0.264321
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0035,
+     11.9282,
+     11.9368,
+     12.1314
+    ],
+    "9-48": [
+     10.0051,
+     9.9461,
+     9.9379,
+     10.1109
+    ],
+    "81-128": [
+     11.7903,
+     11.7559,
+     11.7776,
+     12.6761
+    ],
+    "129-176": [
+     11.6042,
+     11.6461,
+     11.6318,
+     13.1179
+    ],
+    "97-192": [
+     23.2823,
+     23.3143,
+     23.2911,
+     26.1122
+    ],
+    "1-192": [
+     47.0872,
+     47.1113,
+     47.1142,
+     50.6873
+    ]
+   },
+   "paid": 141.31268310546875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370515,
+      0.643178
+     ],
+     "1-128": [
+      0.208453,
+      0.687726
+     ],
+     "1-192": [
+      0.158491,
+      0.702455
+     ],
+     "97-192": [
+      0.064731,
+      0.729686
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370354,
+      0.643743
+     ],
+     "1-128": [
+      0.207862,
+      0.687642
+     ],
+     "1-192": [
+      0.158244,
+      0.702253
+     ],
+     "97-192": [
+      0.064785,
+      0.729048
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371229,
+      0.642979
+     ],
+     "1-128": [
+      0.208467,
+      0.688175
+     ],
+     "1-192": [
+      0.158516,
+      0.702982
+     ],
+     "97-192": [
+      0.064534,
+      0.729762
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373335,
+      0.642817
+     ],
+     "1-128": [
+      0.211245,
+      0.687055
+     ],
+     "1-192": [
+      0.16076,
+      0.701563
+     ],
+     "97-192": [
+      0.066105,
+      0.72824
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.299396,
+      0.636065
+     ],
+     "1-128": [
+      0.158547,
+      0.676347
+     ],
+     "1-192": [
+      0.123279,
+      0.687328
+     ],
+     "97-192": [
+      0.054363,
+      0.708275
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.374937,
+      0.586909
+     ],
+     "1-128": [
+      0.262597,
+      0.610807
+     ],
+     "1-192": [
+      0.218515,
+      0.619234
+     ],
+     "97-192": [
+      0.141597,
+      0.633855
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523679,
+     0.601323
+    ],
+    "48": [
+     0.202523,
+     0.686271
+    ],
+    "80": [
+     0.113655,
+     0.713421
+    ],
+    "96": [
+     0.091381,
+     0.718852
+    ],
+    "112": [
+     0.07688,
+     0.723157
+    ],
+    "128": [
+     0.0669,
+     0.728076
+    ],
+    "192": [
+     0.054434,
+     0.73452
+    ]
+   },
+   "points": [
+    0.781556,
+    4.569619,
+    -0.178752,
+    0.0
+   ],
+   "gains": 100.80242919921875,
+   "losses": 40.51025390625,
+   "stuck": 0.01123046875,
+   "stuck_at_a_place": 0.00390625,
+   "stuck_on_noise": 0.00103759765625,
+   "clips": 0.0
+  },
+  "0 fades 0": {
+   "p": {
+    "1-48": [
+     0.249154,
+     0.249429,
+     0.249388,
+     0.25203
+    ],
+    "9-48": [
+     0.249015,
+     0.24933,
+     0.249293,
+     0.252362
+    ],
+    "81-128": [
+     0.24793,
+     0.247758,
+     0.247838,
+     0.256474
+    ],
+    "129-176": [
+     0.246925,
+     0.247145,
+     0.247506,
+     0.258424
+    ],
+    "97-192": [
+     0.247193,
+     0.247228,
+     0.247498,
+     0.258081
+    ],
+    "1-192": [
+     0.247943,
+     0.24804,
+     0.248204,
+     0.255814
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0169,
+     11.9394,
+     11.9434,
+     12.1003
+    ],
+    "9-48": [
+     10.0183,
+     9.9574,
+     9.9449,
+     10.0794
+    ],
+    "81-128": [
+     11.9292,
+     11.8782,
+     11.9009,
+     12.2917
+    ],
+    "129-176": [
+     11.8613,
+     11.8939,
+     11.8561,
+     12.3886
+    ],
+    "97-192": [
+     23.7649,
+     23.7751,
+     23.7312,
+     24.7288
+    ],
+    "1-192": [
+     47.6595,
+     47.642,
+     47.6169,
+     49.0815
+    ]
+   },
+   "paid": 142.91845703125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370647,
+      0.37222
+     ],
+     "1-128": [
+      0.208562,
+      0.209258
+     ],
+     "1-192": [
+      0.158473,
+      0.158953
+     ],
+     "97-192": [
+      0.064468,
+      0.064588
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370667,
+      0.371549
+     ],
+     "1-128": [
+      0.208428,
+      0.209073
+     ],
+     "1-192": [
+      0.158704,
+      0.158944
+     ],
+     "97-192": [
+      0.065094,
+      0.064871
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371535,
+      0.371078
+     ],
+     "1-128": [
+      0.209176,
+      0.208523
+     ],
+     "1-192": [
+      0.158917,
+      0.158488
+     ],
+     "97-192": [
+      0.064686,
+      0.064411
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373343,
+      0.373116
+     ],
+     "1-128": [
+      0.211088,
+      0.21089
+     ],
+     "1-192": [
+      0.160571,
+      0.160239
+     ],
+     "97-192": [
+      0.065831,
+      0.065449
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.29937,
+      0.300964
+     ],
+     "1-128": [
+      0.15842,
+      0.159016
+     ],
+     "1-192": [
+      0.123121,
+      0.123399
+     ],
+     "97-192": [
+      0.054151,
+      0.053871
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.282335,
+      0.288993
+     ],
+     "1-128": [
+      0.138612,
+      0.140814
+     ],
+     "1-192": [
+      0.102821,
+      0.104297
+     ],
+     "97-192": [
+      0.032762,
+      0.032773
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523695,
+     0.523812
+    ],
+    "48": [
+     0.202727,
+     0.2059
+    ],
+    "80": [
+     0.114182,
+     0.113954
+    ],
+    "96": [
+     0.091512,
+     0.090922
+    ],
+    "112": [
+     0.076582,
+     0.076753
+    ],
+    "128": [
+     0.066565,
+     0.067506
+    ],
+    "192": [
+     0.054295,
+     0.054353
+    ]
+   },
+   "points": [
+    0.781858,
+    0.784008,
+    -0.184344,
+    0.0
+   ],
+   "gains": 101.95965576171875,
+   "losses": 40.95880126953125,
+   "stuck": 0.0,
+   "stuck_at_a_place": 0.0,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0 fades 1/64": {
+   "p": {
+    "1-48": [
+     0.249154,
+     0.249429,
+     0.249388,
+     0.25203
+    ],
+    "9-48": [
+     0.249015,
+     0.24933,
+     0.249293,
+     0.252362
+    ],
+    "81-128": [
+     0.24793,
+     0.247758,
+     0.247838,
+     0.256474
+    ],
+    "129-176": [
+     0.246925,
+     0.247145,
+     0.247506,
+     0.258424
+    ],
+    "97-192": [
+     0.247193,
+     0.247228,
+     0.247498,
+     0.258081
+    ],
+    "1-192": [
+     0.247943,
+     0.24804,
+     0.248204,
+     0.255814
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0169,
+     11.9394,
+     11.9434,
+     12.1003
+    ],
+    "9-48": [
+     10.0183,
+     9.9574,
+     9.9449,
+     10.0794
+    ],
+    "81-128": [
+     11.9292,
+     11.8782,
+     11.9009,
+     12.2917
+    ],
+    "129-176": [
+     11.8613,
+     11.8939,
+     11.8561,
+     12.3886
+    ],
+    "97-192": [
+     23.7649,
+     23.7751,
+     23.7312,
+     24.7288
+    ],
+    "1-192": [
+     47.6595,
+     47.642,
+     47.6169,
+     49.0815
+    ]
+   },
+   "paid": 142.91845703125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370647,
+      0.479632
+     ],
+     "1-128": [
+      0.208562,
+      0.485746
+     ],
+     "1-192": [
+      0.158473,
+      0.497471
+     ],
+     "97-192": [
+      0.064468,
+      0.517769
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370667,
+      0.478842
+     ],
+     "1-128": [
+      0.208428,
+      0.485786
+     ],
+     "1-192": [
+      0.158704,
+      0.49806
+     ],
+     "97-192": [
+      0.065094,
+      0.519392
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371535,
+      0.478776
+     ],
+     "1-128": [
+      0.209176,
+      0.486002
+     ],
+     "1-192": [
+      0.158917,
+      0.498103
+     ],
+     "97-192": [
+      0.064686,
+      0.519085
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373343,
+      0.480374
+     ],
+     "1-128": [
+      0.211088,
+      0.486835
+     ],
+     "1-192": [
+      0.160571,
+      0.499223
+     ],
+     "97-192": [
+      0.065831,
+      0.519858
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.29937,
+      0.429675
+     ],
+     "1-128": [
+      0.15842,
+      0.435513
+     ],
+     "1-192": [
+      0.123121,
+      0.442534
+     ],
+     "97-192": [
+      0.054151,
+      0.456478
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.300838,
+      0.380884
+     ],
+     "1-128": [
+      0.161181,
+      0.333193
+     ],
+     "1-192": [
+      0.120363,
+      0.325988
+     ],
+     "97-192": [
+      0.043868,
+      0.311314
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523695,
+     0.538259
+    ],
+    "48": [
+     0.202727,
+     0.447967
+    ],
+    "80": [
+     0.114182,
+     0.485814
+    ],
+    "96": [
+     0.091512,
+     0.503204
+    ],
+    "112": [
+     0.076582,
+     0.509397
+    ],
+    "128": [
+     0.066565,
+     0.515355
+    ],
+    "192": [
+     0.054295,
+     0.531067
+    ]
+   },
+   "points": [
+    0.781858,
+    3.204387,
+    -0.184344,
+    0.0
+   ],
+   "gains": 101.95965576171875,
+   "losses": 40.95880126953125,
+   "stuck": 0.0,
+   "stuck_at_a_place": 0.0,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0 fades 1/32": {
+   "p": {
+    "1-48": [
+     0.249154,
+     0.249429,
+     0.249388,
+     0.25203
+    ],
+    "9-48": [
+     0.249015,
+     0.24933,
+     0.249293,
+     0.252362
+    ],
+    "81-128": [
+     0.24793,
+     0.247758,
+     0.247838,
+     0.256474
+    ],
+    "129-176": [
+     0.246925,
+     0.247145,
+     0.247506,
+     0.258424
+    ],
+    "97-192": [
+     0.247193,
+     0.247228,
+     0.247498,
+     0.258081
+    ],
+    "1-192": [
+     0.247943,
+     0.24804,
+     0.248204,
+     0.255814
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0169,
+     11.9394,
+     11.9434,
+     12.1003
+    ],
+    "9-48": [
+     10.0183,
+     9.9574,
+     9.9449,
+     10.0794
+    ],
+    "81-128": [
+     11.9292,
+     11.8782,
+     11.9009,
+     12.2917
+    ],
+    "129-176": [
+     11.8613,
+     11.8939,
+     11.8561,
+     12.3886
+    ],
+    "97-192": [
+     23.7649,
+     23.7751,
+     23.7312,
+     24.7288
+    ],
+    "1-192": [
+     47.6595,
+     47.642,
+     47.6169,
+     49.0815
+    ]
+   },
+   "paid": 142.91845703125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370647,
+      0.53943
+     ],
+     "1-128": [
+      0.208562,
+      0.574903
+     ],
+     "1-192": [
+      0.158473,
+      0.590694
+     ],
+     "97-192": [
+      0.064468,
+      0.61865
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370667,
+      0.538906
+     ],
+     "1-128": [
+      0.208428,
+      0.574515
+     ],
+     "1-192": [
+      0.158704,
+      0.590084
+     ],
+     "97-192": [
+      0.065094,
+      0.617914
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371535,
+      0.538573
+     ],
+     "1-128": [
+      0.209176,
+      0.57562
+     ],
+     "1-192": [
+      0.158917,
+      0.591591
+     ],
+     "97-192": [
+      0.064686,
+      0.619748
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373343,
+      0.539959
+     ],
+     "1-128": [
+      0.211088,
+      0.575407
+     ],
+     "1-192": [
+      0.160571,
+      0.590991
+     ],
+     "97-192": [
+      0.065831,
+      0.618426
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.29937,
+      0.502576
+     ],
+     "1-128": [
+      0.15842,
+      0.536566
+     ],
+     "1-192": [
+      0.123121,
+      0.547219
+     ],
+     "97-192": [
+      0.054151,
+      0.568015
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.31584,
+      0.442163
+     ],
+     "1-128": [
+      0.180795,
+      0.42943
+     ],
+     "1-192": [
+      0.137479,
+      0.430653
+     ],
+     "97-192": [
+      0.058072,
+      0.431521
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523695,
+     0.550383
+    ],
+    "48": [
+     0.202727,
+     0.556974
+    ],
+    "80": [
+     0.114182,
+     0.594605
+    ],
+    "96": [
+     0.091512,
+     0.606394
+    ],
+    "112": [
+     0.076582,
+     0.610955
+    ],
+    "128": [
+     0.066565,
+     0.618991
+    ],
+    "192": [
+     0.054295,
+     0.626293
+    ]
+   },
+   "points": [
+    0.781858,
+    3.869932,
+    -0.184344,
+    0.0
+   ],
+   "gains": 101.95965576171875,
+   "losses": 40.95880126953125,
+   "stuck": 0.0,
+   "stuck_at_a_place": 0.0,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0 fades 1/16": {
+   "p": {
+    "1-48": [
+     0.249154,
+     0.249429,
+     0.249388,
+     0.25203
+    ],
+    "9-48": [
+     0.249015,
+     0.24933,
+     0.249293,
+     0.252362
+    ],
+    "81-128": [
+     0.24793,
+     0.247758,
+     0.247838,
+     0.256474
+    ],
+    "129-176": [
+     0.246925,
+     0.247145,
+     0.247506,
+     0.258424
+    ],
+    "97-192": [
+     0.247193,
+     0.247228,
+     0.247498,
+     0.258081
+    ],
+    "1-192": [
+     0.247943,
+     0.24804,
+     0.248204,
+     0.255814
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0169,
+     11.9394,
+     11.9434,
+     12.1003
+    ],
+    "9-48": [
+     10.0183,
+     9.9574,
+     9.9449,
+     10.0794
+    ],
+    "81-128": [
+     11.9292,
+     11.8782,
+     11.9009,
+     12.2917
+    ],
+    "129-176": [
+     11.8613,
+     11.8939,
+     11.8561,
+     12.3886
+    ],
+    "97-192": [
+     23.7649,
+     23.7751,
+     23.7312,
+     24.7288
+    ],
+    "1-192": [
+     47.6595,
+     47.642,
+     47.6169,
+     49.0815
+    ]
+   },
+   "paid": 142.91845703125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370647,
+      0.597817
+     ],
+     "1-128": [
+      0.208562,
+      0.642835
+     ],
+     "1-192": [
+      0.158473,
+      0.659572
+     ],
+     "97-192": [
+      0.064468,
+      0.689452
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370667,
+      0.598329
+     ],
+     "1-128": [
+      0.208428,
+      0.644048
+     ],
+     "1-192": [
+      0.158704,
+      0.660374
+     ],
+     "97-192": [
+      0.065094,
+      0.689811
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371535,
+      0.599762
+     ],
+     "1-128": [
+      0.209176,
+      0.644003
+     ],
+     "1-192": [
+      0.158917,
+      0.660285
+     ],
+     "97-192": [
+      0.064686,
+      0.689466
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373343,
+      0.598722
+     ],
+     "1-128": [
+      0.211088,
+      0.643303
+     ],
+     "1-192": [
+      0.160571,
+      0.659857
+     ],
+     "97-192": [
+      0.065831,
+      0.689475
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.29937,
+      0.577396
+     ],
+     "1-128": [
+      0.15842,
+      0.619591
+     ],
+     "1-192": [
+      0.123121,
+      0.631685
+     ],
+     "97-192": [
+      0.054151,
+      0.654893
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.340628,
+      0.515958
+     ],
+     "1-128": [
+      0.213935,
+      0.528311
+     ],
+     "1-192": [
+      0.168814,
+      0.535019
+     ],
+     "97-192": [
+      0.08828,
+      0.546253
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523695,
+     0.571254
+    ],
+    "48": [
+     0.202727,
+     0.634465
+    ],
+    "80": [
+     0.114182,
+     0.665406
+    ],
+    "96": [
+     0.091512,
+     0.673529
+    ],
+    "112": [
+     0.076582,
+     0.680027
+    ],
+    "128": [
+     0.066565,
+     0.691113
+    ],
+    "192": [
+     0.054295,
+     0.688362
+    ]
+   },
+   "points": [
+    0.781858,
+    4.355315,
+    -0.184344,
+    0.0
+   ],
+   "gains": 101.95965576171875,
+   "losses": 40.95880126953125,
+   "stuck": 0.0,
+   "stuck_at_a_place": 0.0,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0 fades 1/8": {
+   "p": {
+    "1-48": [
+     0.249154,
+     0.249429,
+     0.249388,
+     0.25203
+    ],
+    "9-48": [
+     0.249015,
+     0.24933,
+     0.249293,
+     0.252362
+    ],
+    "81-128": [
+     0.24793,
+     0.247758,
+     0.247838,
+     0.256474
+    ],
+    "129-176": [
+     0.246925,
+     0.247145,
+     0.247506,
+     0.258424
+    ],
+    "97-192": [
+     0.247193,
+     0.247228,
+     0.247498,
+     0.258081
+    ],
+    "1-192": [
+     0.247943,
+     0.24804,
+     0.248204,
+     0.255814
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.0169,
+     11.9394,
+     11.9434,
+     12.1003
+    ],
+    "9-48": [
+     10.0183,
+     9.9574,
+     9.9449,
+     10.0794
+    ],
+    "81-128": [
+     11.9292,
+     11.8782,
+     11.9009,
+     12.2917
+    ],
+    "129-176": [
+     11.8613,
+     11.8939,
+     11.8561,
+     12.3886
+    ],
+    "97-192": [
+     23.7649,
+     23.7751,
+     23.7312,
+     24.7288
+    ],
+    "1-192": [
+     47.6595,
+     47.642,
+     47.6169,
+     49.0815
+    ]
+   },
+   "paid": 142.91845703125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.370647,
+      0.643076
+     ],
+     "1-128": [
+      0.208562,
+      0.687136
+     ],
+     "1-192": [
+      0.158473,
+      0.701251
+     ],
+     "97-192": [
+      0.064468,
+      0.727691
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.370667,
+      0.643604
+     ],
+     "1-128": [
+      0.208428,
+      0.687003
+     ],
+     "1-192": [
+      0.158704,
+      0.700852
+     ],
+     "97-192": [
+      0.065094,
+      0.726607
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.371535,
+      0.642782
+     ],
+     "1-128": [
+      0.209176,
+      0.68749
+     ],
+     "1-192": [
+      0.158917,
+      0.701954
+     ],
+     "97-192": [
+      0.064686,
+      0.728175
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.373343,
+      0.642776
+     ],
+     "1-128": [
+      0.211088,
+      0.686984
+     ],
+     "1-192": [
+      0.160571,
+      0.701037
+     ],
+     "97-192": [
+      0.065831,
+      0.727163
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.29937,
+      0.636046
+     ],
+     "1-128": [
+      0.15842,
+      0.676011
+     ],
+     "1-192": [
+      0.123121,
+      0.686411
+     ],
+     "97-192": [
+      0.054151,
+      0.706606
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.374911,
+      0.58681
+     ],
+     "1-128": [
+      0.26227,
+      0.610149
+     ],
+     "1-192": [
+      0.217978,
+      0.617596
+     ],
+     "97-192": [
+      0.140684,
+      0.630927
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.523695,
+     0.601281
+    ],
+    "48": [
+     0.202727,
+     0.686122
+    ],
+    "80": [
+     0.114182,
+     0.711708
+    ],
+    "96": [
+     0.091512,
+     0.718722
+    ],
+    "112": [
+     0.076582,
+     0.720282
+    ],
+    "128": [
+     0.066565,
+     0.726972
+    ],
+    "192": [
+     0.054295,
+     0.731067
+    ]
+   },
+   "points": [
+    0.781858,
+    4.634529,
+    -0.184344,
+    0.0
+   ],
+   "gains": 101.95965576171875,
+   "losses": 40.95880126953125,
+   "stuck": 0.0,
+   "stuck_at_a_place": 0.0,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0.5 lasts 0": {
+   "p": {
+    "1-48": [
+     0.26828,
+     0.268484,
+     0.227257,
+     0.235979
+    ],
+    "9-48": [
+     0.270985,
+     0.271226,
+     0.223904,
+     0.233885
+    ],
+    "81-128": [
+     0.281221,
+     0.282643,
+     0.207479,
+     0.228657
+    ],
+    "129-176": [
+     0.278,
+     0.28035,
+     0.206496,
+     0.235154
+    ],
+    "97-192": [
+     0.278692,
+     0.280703,
+     0.206539,
+     0.234066
+    ],
+    "1-192": [
+     0.276668,
+     0.277911,
+     0.21264,
+     0.232781
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.925,
+     12.849,
+     10.8993,
+     11.3267
+    ],
+    "9-48": [
+     10.8849,
+     10.8273,
+     8.9475,
+     9.3402
+    ],
+    "81-128": [
+     13.5343,
+     13.5452,
+     9.9604,
+     10.9601
+    ],
+    "129-176": [
+     13.3602,
+     13.4631,
+     9.9185,
+     11.2582
+    ],
+    "97-192": [
+     26.7971,
+     26.9623,
+     19.8187,
+     22.4219
+    ],
+    "1-192": [
+     53.1833,
+     53.3253,
+     40.8333,
+     44.6581
+    ]
+   },
+   "paid": 147.34185791015625,
+   "error": {
+    "self": {
+     "1-48": [
+      0.364289,
+      0.365964
+     ],
+     "1-128": [
+      0.203471,
+      0.204218
+     ],
+     "1-192": [
+      0.155968,
+      0.156293
+     ],
+     "97-192": [
+      0.066122,
+      0.065777
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.362821,
+      0.363692
+     ],
+     "1-128": [
+      0.200851,
+      0.201542
+     ],
+     "1-192": [
+      0.153641,
+      0.153862
+     ],
+     "97-192": [
+      0.063932,
+      0.063621
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.36403,
+      0.362782
+     ],
+     "1-128": [
+      0.201483,
+      0.200428
+     ],
+     "1-192": [
+      0.153821,
+      0.153037
+     ],
+     "97-192": [
+      0.063367,
+      0.062995
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.370927,
+      0.370866
+     ],
+     "1-128": [
+      0.208413,
+      0.208103
+     ],
+     "1-192": [
+      0.158643,
+      0.158184
+     ],
+     "97-192": [
+      0.064955,
+      0.064278
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.297223,
+      0.298495
+     ],
+     "1-128": [
+      0.156762,
+      0.157154
+     ],
+     "1-192": [
+      0.122034,
+      0.122102
+     ],
+     "97-192": [
+      0.054038,
+      0.053535
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.279926,
+      0.286568
+     ],
+     "1-128": [
+      0.136918,
+      0.139076
+     ],
+     "1-192": [
+      0.101669,
+      0.103134
+     ],
+     "97-192": [
+      0.032666,
+      0.03259
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.521966,
+     0.522278
+    ],
+    "48": [
+     0.193089,
+     0.195987
+    ],
+    "80": [
+     0.10824,
+     0.108194
+    ],
+    "96": [
+     0.088529,
+     0.088096
+    ],
+    "112": [
+     0.076233,
+     0.076234
+    ],
+    "128": [
+     0.068147,
+     0.068078
+    ],
+    "192": [
+     0.057088,
+     0.056744
+    ]
+   },
+   "points": [
+    0.775307,
+    0.784038,
+    -0.192802,
+    0.0
+   ],
+   "gains": 107.74591064453125,
+   "losses": 39.595947265625,
+   "stuck": 0.12652587890625,
+   "stuck_at_a_place": 0.1072998046875,
+   "stuck_on_noise": 0.0234375,
+   "clips": 0.0
+  },
+  "0.5 lasts 1/64": {
+   "p": {
+    "1-48": [
+     0.266111,
+     0.273813,
+     0.225761,
+     0.234314
+    ],
+    "9-48": [
+     0.268387,
+     0.27761,
+     0.222113,
+     0.23189
+    ],
+    "81-128": [
+     0.245457,
+     0.366685,
+     0.185443,
+     0.202415
+    ],
+    "129-176": [
+     0.217705,
+     0.427602,
+     0.167992,
+     0.186701
+    ],
+    "97-192": [
+     0.22259,
+     0.417066,
+     0.170897,
+     0.189447
+    ],
+    "1-192": [
+     0.243356,
+     0.358346,
+     0.191579,
+     0.206719
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.8229,
+     13.1057,
+     10.8267,
+     11.2446
+    ],
+    "9-48": [
+     10.783,
+     11.0836,
+     8.8751,
+     9.2582
+    ],
+    "81-128": [
+     11.8053,
+     17.6067,
+     8.889,
+     9.699
+    ],
+    "129-176": [
+     10.4762,
+     20.5389,
+     8.0645,
+     8.9204
+    ],
+    "97-192": [
+     21.4195,
+     40.0494,
+     16.4028,
+     18.1284
+    ],
+    "1-192": [
+     46.8018,
+     68.7795,
+     36.7851,
+     39.6336
+    ]
+   },
+   "paid": 152.36639404296875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.364796,
+      0.471631
+     ],
+     "1-128": [
+      0.205906,
+      0.453311
+     ],
+     "1-192": [
+      0.158753,
+      0.446824
+     ],
+     "97-192": [
+      0.069827,
+      0.438435
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.363329,
+      0.469889
+     ],
+     "1-128": [
+      0.203182,
+      0.452648
+     ],
+     "1-192": [
+      0.156364,
+      0.446246
+     ],
+     "97-192": [
+      0.067565,
+      0.43866
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.363002,
+      0.472489
+     ],
+     "1-128": [
+      0.197722,
+      0.489903
+     ],
+     "1-192": [
+      0.150308,
+      0.515724
+     ],
+     "97-192": [
+      0.059559,
+      0.556573
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.370765,
+      0.47811
+     ],
+     "1-128": [
+      0.207678,
+      0.480719
+     ],
+     "1-192": [
+      0.15789,
+      0.489624
+     ],
+     "97-192": [
+      0.064041,
+      0.50525
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.297079,
+      0.426779
+     ],
+     "1-128": [
+      0.156424,
+      0.427552
+     ],
+     "1-192": [
+      0.121753,
+      0.431312
+     ],
+     "97-192": [
+      0.053796,
+      0.440113
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.298323,
+      0.377445
+     ],
+     "1-128": [
+      0.157749,
+      0.325556
+     ],
+     "1-192": [
+      0.117441,
+      0.315357
+     ],
+     "97-192": [
+      0.041411,
+      0.29615
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.521976,
+     0.536724
+    ],
+    "48": [
+     0.194591,
+     0.429292
+    ],
+    "80": [
+     0.111961,
+     0.443748
+    ],
+    "96": [
+     0.092652,
+     0.448973
+    ],
+    "112": [
+     0.080418,
+     0.447417
+    ],
+    "128": [
+     0.072151,
+     0.4432
+    ],
+    "192": [
+     0.059523,
+     0.429757
+    ]
+   },
+   "points": [
+    0.773377,
+    4.072943,
+    -0.179289,
+    0.0
+   ],
+   "gains": 113.17034912109375,
+   "losses": 39.196044921875,
+   "stuck": 0.34552001953125,
+   "stuck_at_a_place": 0.338134765625,
+   "stuck_on_noise": 0.01092529296875,
+   "clips": 0.0
+  },
+  "0.5 lasts 1/32": {
+   "p": {
+    "1-48": [
+     0.264735,
+     0.277272,
+     0.224731,
+     0.233262
+    ],
+    "9-48": [
+     0.266739,
+     0.281751,
+     0.22088,
+     0.23063
+    ],
+    "81-128": [
+     0.231216,
+     0.401732,
+     0.17576,
+     0.191292
+    ],
+    "129-176": [
+     0.196909,
+     0.480586,
+     0.153087,
+     0.169417
+    ],
+    "97-192": [
+     0.202969,
+     0.466946,
+     0.156951,
+     0.173134
+    ],
+    "1-192": [
+     0.231025,
+     0.3895,
+     0.182828,
+     0.196648
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.7567,
+     13.2725,
+     10.7805,
+     11.1903
+    ],
+    "9-48": [
+     10.7169,
+     11.2499,
+     8.829,
+     9.2041
+    ],
+    "81-128": [
+     11.1223,
+     19.2808,
+     8.4247,
+     9.1722
+    ],
+    "129-176": [
+     9.4631,
+     23.088,
+     7.3411,
+     8.1078
+    ],
+    "97-192": [
+     19.5087,
+     44.8445,
+     15.0548,
+     16.592
+    ],
+    "1-192": [
+     44.411,
+     74.7586,
+     35.1002,
+     37.7302
+    ]
+   },
+   "paid": 154.269775390625,
+   "error": {
+    "self": {
+     "1-48": [
+      0.365088,
+      0.531499
+     ],
+     "1-128": [
+      0.207241,
+      0.542127
+     ],
+     "1-192": [
+      0.160189,
+      0.538354
+     ],
+     "97-192": [
+      0.071659,
+      0.536065
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.363807,
+      0.529965
+     ],
+     "1-128": [
+      0.204573,
+      0.54067
+     ],
+     "1-192": [
+      0.157794,
+      0.536658
+     ],
+     "97-192": [
+      0.069253,
+      0.534302
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.362375,
+      0.534507
+     ],
+     "1-128": [
+      0.195968,
+      0.581763
+     ],
+     "1-192": [
+      0.148846,
+      0.609807
+     ],
+     "97-192": [
+      0.058298,
+      0.655778
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.370689,
+      0.538
+     ],
+     "1-128": [
+      0.207409,
+      0.569917
+     ],
+     "1-192": [
+      0.157603,
+      0.582489
+     ],
+     "97-192": [
+      0.063681,
+      0.605431
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.296988,
+      0.499914
+     ],
+     "1-128": [
+      0.156305,
+      0.528481
+     ],
+     "1-192": [
+      0.121626,
+      0.535593
+     ],
+     "97-192": [
+      0.053672,
+      0.550944
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.313081,
+      0.438529
+     ],
+     "1-128": [
+      0.175973,
+      0.420027
+     ],
+     "1-192": [
+      0.132747,
+      0.417146
+     ],
+     "97-192": [
+      0.053056,
+      0.4118
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.521987,
+     0.548828
+    ],
+    "48": [
+     0.195546,
+     0.537988
+    ],
+    "80": [
+     0.114043,
+     0.553249
+    ],
+    "96": [
+     0.095022,
+     0.550569
+    ],
+    "112": [
+     0.082626,
+     0.546
+    ],
+    "128": [
+     0.074115,
+     0.546143
+    ],
+    "192": [
+     0.061131,
+     0.520753
+    ]
+   },
+   "points": [
+    0.768046,
+    5.451747,
+    -0.183062,
+    0.0
+   ],
+   "gains": 115.2464599609375,
+   "losses": 39.0233154296875,
+   "stuck": 0.4532470703125,
+   "stuck_at_a_place": 0.44818115234375,
+   "stuck_on_noise": 0.00726318359375,
+   "clips": 0.0
+  },
+  "0.5 lasts 1/16": {
+   "p": {
+    "1-48": [
+     0.262975,
+     0.281565,
+     0.223538,
+     0.231922
+    ],
+    "9-48": [
+     0.264633,
+     0.286884,
+     0.219454,
+     0.229029
+    ],
+    "81-128": [
+     0.217295,
+     0.435843,
+     0.166281,
+     0.180581
+    ],
+    "129-176": [
+     0.177187,
+     0.530976,
+     0.138994,
+     0.152843
+    ],
+    "97-192": [
+     0.184285,
+     0.514334,
+     0.1437,
+     0.15768
+    ],
+    "1-192": [
+     0.219023,
+     0.41956,
+     0.174485,
+     0.186931
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.6714,
+     13.472,
+     10.7281,
+     11.1285
+    ],
+    "9-48": [
+     10.6318,
+     11.4492,
+     8.7765,
+     9.1425
+    ],
+    "81-128": [
+     10.4467,
+     20.9087,
+     7.9899,
+     8.6547
+    ],
+    "129-176": [
+     8.5126,
+     25.5127,
+     6.6737,
+     7.301
+    ],
+    "97-192": [
+     17.7113,
+     49.3996,
+     13.7997,
+     15.0894
+    ],
+    "1-192": [
+     42.1011,
+     80.5184,
+     33.5224,
+     35.8581
+    ]
+   },
+   "paid": 156.14190673828125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.365589,
+      0.591549
+     ],
+     "1-128": [
+      0.208919,
+      0.615903
+     ],
+     "1-192": [
+      0.162079,
+      0.61494
+     ],
+     "97-192": [
+      0.074095,
+      0.617893
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.364344,
+      0.591579
+     ],
+     "1-128": [
+      0.20625,
+      0.61583
+     ],
+     "1-192": [
+      0.15969,
+      0.61446
+     ],
+     "97-192": [
+      0.071619,
+      0.616721
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.361352,
+      0.597205
+     ],
+     "1-128": [
+      0.194024,
+      0.650293
+     ],
+     "1-192": [
+      0.147301,
+      0.675243
+     ],
+     "97-192": [
+      0.057145,
+      0.717247
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.370541,
+      0.597375
+     ],
+     "1-128": [
+      0.20708,
+      0.639137
+     ],
+     "1-192": [
+      0.157308,
+      0.653189
+     ],
+     "97-192": [
+      0.063363,
+      0.678976
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.296823,
+      0.575267
+     ],
+     "1-128": [
+      0.156114,
+      0.613074
+     ],
+     "1-192": [
+      0.121515,
+      0.622115
+     ],
+     "97-192": [
+      0.053636,
+      0.640747
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.337543,
+      0.512718
+     ],
+     "1-128": [
+      0.207729,
+      0.518698
+     ],
+     "1-192": [
+      0.161638,
+      0.521142
+     ],
+     "97-192": [
+      0.079234,
+      0.525668
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.521992,
+     0.569754
+    ],
+    "48": [
+     0.197045,
+     0.620269
+    ],
+    "80": [
+     0.116357,
+     0.632338
+    ],
+    "96": [
+     0.09744,
+     0.626608
+    ],
+    "112": [
+     0.085475,
+     0.627048
+    ],
+    "128": [
+     0.076934,
+     0.628321
+    ],
+    "192": [
+     0.063364,
+     0.595427
+    ]
+   },
+   "points": [
+    0.767332,
+    6.871781,
+    -0.18322,
+    0.0
+   ],
+   "gains": 117.28900146484375,
+   "losses": 38.8529052734375,
+   "stuck": 0.5625,
+   "stuck_at_a_place": 0.5595703125,
+   "stuck_on_noise": 0.005126953125,
+   "clips": 0.0
+  },
+  "0.5 lasts 1/8": {
+   "p": {
+    "1-48": [
+     0.261401,
+     0.285404,
+     0.222487,
+     0.230707
+    ],
+    "9-48": [
+     0.262754,
+     0.291463,
+     0.218202,
+     0.22758
+    ],
+    "81-128": [
+     0.207475,
+     0.459978,
+     0.159747,
+     0.1728
+    ],
+    "129-176": [
+     0.16336,
+     0.565661,
+     0.129558,
+     0.141421
+    ],
+    "97-192": [
+     0.171343,
+     0.54686,
+     0.134829,
+     0.146968
+    ],
+    "1-192": [
+     0.210445,
+     0.440804,
+     0.168722,
+     0.180029
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.5931,
+     13.6646,
+     10.6639,
+     11.0784
+    ],
+    "9-48": [
+     10.5539,
+     11.6408,
+     8.7128,
+     9.0925
+    ],
+    "81-128": [
+     9.9749,
+     22.0493,
+     7.6849,
+     8.2909
+    ],
+    "129-176": [
+     7.86,
+     27.1387,
+     6.2109,
+     6.7903
+    ],
+    "97-192": [
+     16.4667,
+     52.4827,
+     12.9587,
+     14.0919
+    ],
+    "1-192": [
+     40.4682,
+     84.564,
+     32.4076,
+     34.5602
+    ]
+   },
+   "paid": 157.4398193359375,
+   "error": {
+    "self": {
+     "1-48": [
+      0.366051,
+      0.638939
+     ],
+     "1-128": [
+      0.210241,
+      0.669769
+     ],
+     "1-192": [
+      0.163451,
+      0.670463
+     ],
+     "97-192": [
+      0.075714,
+      0.677315
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.364678,
+      0.639346
+     ],
+     "1-128": [
+      0.207442,
+      0.668755
+     ],
+     "1-192": [
+      0.161078,
+      0.669452
+     ],
+     "97-192": [
+      0.073534,
+      0.675583
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.360274,
+      0.642109
+     ],
+     "1-128": [
+      0.192292,
+      0.691689
+     ],
+     "1-192": [
+      0.146055,
+      0.711348
+     ],
+     "97-192": [
+      0.056537,
+      0.745205
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.370433,
+      0.641968
+     ],
+     "1-128": [
+      0.206783,
+      0.684509
+     ],
+     "1-192": [
+      0.157055,
+      0.696927
+     ],
+     "97-192": [
+      0.063133,
+      0.720693
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.296851,
+      0.634737
+     ],
+     "1-128": [
+      0.156039,
+      0.671689
+     ],
+     "1-192": [
+      0.121484,
+      0.679784
+     ],
+     "97-192": [
+      0.053634,
+      0.696545
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.3722,
+      0.584068
+     ],
+     "1-128": [
+      0.255978,
+      0.602296
+     ],
+     "1-192": [
+      0.209696,
+      0.605998
+     ],
+     "97-192": [
+      0.129148,
+      0.613782
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.521987,
+     0.599812
+    ],
+    "48": [
+     0.198334,
+     0.67726
+    ],
+    "80": [
+     0.118308,
+     0.691188
+    ],
+    "96": [
+     0.099315,
+     0.686537
+    ],
+    "112": [
+     0.087303,
+     0.685432
+    ],
+    "128": [
+     0.078589,
+     0.683615
+    ],
+    "192": [
+     0.064641,
+     0.662335
+    ]
+   },
+   "points": [
+    0.766356,
+    7.985193,
+    -0.177911,
+    0.0
+   ],
+   "gains": 118.71807861328125,
+   "losses": 38.72174072265625,
+   "stuck": 0.64593505859375,
+   "stuck_at_a_place": 0.64306640625,
+   "stuck_on_noise": 0.0047607421875,
+   "clips": 0.0
+  },
+  "0.5 fades 0": {
+   "p": {
+    "1-48": [
+     0.263545,
+     0.263591,
+     0.232958,
+     0.239906
+    ],
+    "9-48": [
+     0.265342,
+     0.265392,
+     0.2307,
+     0.238566
+    ],
+    "81-128": [
+     0.257648,
+     0.257939,
+     0.237331,
+     0.247082
+    ],
+    "129-176": [
+     0.25112,
+     0.2518,
+     0.243679,
+     0.253401
+    ],
+    "97-192": [
+     0.252601,
+     0.252992,
+     0.242251,
+     0.252156
+    ],
+    "1-192": [
+     0.257939,
+     0.258236,
+     0.237362,
+     0.246463
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.7017,
+     12.6116,
+     11.1738,
+     11.5129
+    ],
+    "9-48": [
+     10.6642,
+     10.5914,
+     9.2189,
+     9.5256
+    ],
+    "81-128": [
+     12.3877,
+     12.374,
+     11.3887,
+     11.8495
+    ],
+    "129-176": [
+     12.0713,
+     12.1,
+     11.673,
+     12.1556
+    ],
+    "97-192": [
+     24.2833,
+     24.3105,
+     23.2246,
+     24.1816
+    ],
+    "1-192": [
+     49.5704,
+     49.5613,
+     45.5665,
+     47.3018
+    ]
+   },
+   "paid": 144.69818115234375,
+   "error": {
+    "self": {
+     "1-48": [
+      0.365252,
+      0.367019
+     ],
+     "1-128": [
+      0.204199,
+      0.205155
+     ],
+     "1-192": [
+      0.15571,
+      0.156323
+     ],
+     "97-192": [
+      0.064391,
+      0.06441
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.3641,
+      0.365033
+     ],
+     "1-128": [
+      0.202382,
+      0.203248
+     ],
+     "1-192": [
+      0.154405,
+      0.154872
+     ],
+     "97-192": [
+      0.063528,
+      0.063571
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.365503,
+      0.364124
+     ],
+     "1-128": [
+      0.203304,
+      0.202198
+     ],
+     "1-192": [
+      0.154766,
+      0.154015
+     ],
+     "97-192": [
+      0.063091,
+      0.062852
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.371326,
+      0.371311
+     ],
+     "1-128": [
+      0.209158,
+      0.208895
+     ],
+     "1-192": [
+      0.15919,
+      0.158802
+     ],
+     "97-192": [
+      0.065265,
+      0.06479
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.297588,
+      0.29885
+     ],
+     "1-128": [
+      0.157154,
+      0.157533
+     ],
+     "1-192": [
+      0.122271,
+      0.122415
+     ],
+     "97-192": [
+      0.054034,
+      0.053764
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.280278,
+      0.28687
+     ],
+     "1-128": [
+      0.137351,
+      0.139378
+     ],
+     "1-192": [
+      0.102141,
+      0.103271
+     ],
+     "97-192": [
+      0.033077,
+      0.032467
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.522113,
+     0.522337
+    ],
+    "48": [
+     0.19473,
+     0.1981
+    ],
+    "80": [
+     0.109626,
+     0.10994
+    ],
+    "96": [
+     0.088775,
+     0.088524
+    ],
+    "112": [
+     0.075564,
+     0.07561
+    ],
+    "128": [
+     0.066337,
+     0.067088
+    ],
+    "192": [
+     0.05493,
+     0.055065
+    ]
+   },
+   "points": [
+    0.779393,
+    0.783347,
+    -0.189858,
+    0.0
+   ],
+   "gains": 104.07305908203125,
+   "losses": 40.6251220703125,
+   "stuck": 6.103515625e-05,
+   "stuck_at_a_place": 6.103515625e-05,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0.5 fades 1/64": {
+   "p": {
+    "1-48": [
+     0.261892,
+     0.267878,
+     0.231671,
+     0.238559
+    ],
+    "9-48": [
+     0.263362,
+     0.270526,
+     0.229159,
+     0.236953
+    ],
+    "81-128": [
+     0.24119,
+     0.303257,
+     0.223597,
+     0.231956
+    ],
+    "129-176": [
+     0.229791,
+     0.313939,
+     0.224342,
+     0.231928
+    ],
+    "97-192": [
+     0.232146,
+     0.311936,
+     0.224023,
+     0.231894
+    ],
+    "1-192": [
+     0.244661,
+     0.295727,
+     0.22586,
+     0.233751
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.6154,
+     12.824,
+     11.112,
+     11.4485
+    ],
+    "9-48": [
+     10.5781,
+     10.8033,
+     9.1574,
+     9.4612
+    ],
+    "81-128": [
+     11.6006,
+     14.5364,
+     10.7266,
+     11.1364
+    ],
+    "129-176": [
+     11.0498,
+     15.0839,
+     10.7441,
+     11.1221
+    ],
+    "97-192": [
+     22.3321,
+     29.9577,
+     21.468,
+     22.2422
+    ],
+    "1-192": [
+     47.034,
+     56.7567,
+     43.3397,
+     44.8697
+    ]
+   },
+   "paid": 147.13031005859375,
+   "error": {
+    "self": {
+     "1-48": [
+      0.365784,
+      0.473134
+     ],
+     "1-128": [
+      0.205836,
+      0.464092
+     ],
+     "1-192": [
+      0.157219,
+      0.467425
+     ],
+     "97-192": [
+      0.065949,
+      0.473225
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.364563,
+      0.471692
+     ],
+     "1-128": [
+      0.203915,
+      0.463582
+     ],
+     "1-192": [
+      0.155826,
+      0.466992
+     ],
+     "97-192": [
+      0.065048,
+      0.473442
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.364552,
+      0.473675
+     ],
+     "1-128": [
+      0.200042,
+      0.488755
+     ],
+     "1-192": [
+      0.151903,
+      0.507069
+     ],
+     "97-192": [
+      0.06016,
+      0.538322
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.371243,
+      0.478555
+     ],
+     "1-128": [
+      0.208703,
+      0.483172
+     ],
+     "1-192": [
+      0.15875,
+      0.494314
+     ],
+     "97-192": [
+      0.064759,
+      0.513075
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.297493,
+      0.427194
+     ],
+     "1-128": [
+      0.156934,
+      0.430708
+     ],
+     "1-192": [
+      0.122124,
+      0.436567
+     ],
+     "97-192": [
+      0.053947,
+      0.44867
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.298741,
+      0.377977
+     ],
+     "1-128": [
+      0.158948,
+      0.328415
+     ],
+     "1-192": [
+      0.11866,
+      0.320373
+     ],
+     "97-192": [
+      0.042892,
+      0.304417
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.522124,
+     0.536769
+    ],
+    "48": [
+     0.196478,
+     0.432867
+    ],
+    "80": [
+     0.112193,
+     0.457917
+    ],
+    "96": [
+     0.091304,
+     0.4679
+    ],
+    "112": [
+     0.077656,
+     0.470093
+    ],
+    "128": [
+     0.068192,
+     0.473347
+    ],
+    "192": [
+     0.055595,
+     0.480682
+    ]
+   },
+   "points": [
+    0.778387,
+    3.695106,
+    -0.191052,
+    0.0
+   ],
+   "gains": 106.773681640625,
+   "losses": 40.35662841796875,
+   "stuck": 0.0040283203125,
+   "stuck_at_a_place": 0.0040283203125,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0.5 fades 1/32": {
+   "p": {
+    "1-48": [
+     0.260831,
+     0.270617,
+     0.230846,
+     0.237705
+    ],
+    "9-48": [
+     0.262093,
+     0.273803,
+     0.228173,
+     0.235931
+    ],
+    "81-128": [
+     0.235609,
+     0.319248,
+     0.218582,
+     0.226561
+    ],
+    "129-176": [
+     0.223737,
+     0.332889,
+     0.218255,
+     0.225119
+    ],
+    "97-192": [
+     0.226182,
+     0.330306,
+     0.21811,
+     0.225402
+    ],
+    "1-192": [
+     0.240228,
+     0.308698,
+     0.221774,
+     0.2293
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.5709,
+     12.9464,
+     11.0745,
+     11.4083
+    ],
+    "9-48": [
+     10.5336,
+     10.9252,
+     9.1201,
+     9.4211
+    ],
+    "81-128": [
+     11.3221,
+     15.3181,
+     10.4834,
+     10.8765
+    ],
+    "129-176": [
+     10.7618,
+     15.9839,
+     10.4545,
+     10.7998
+    ],
+    "97-192": [
+     21.7446,
+     31.7219,
+     20.912,
+     21.6216
+    ],
+    "1-192": [
+     46.1771,
+     59.235,
+     42.5637,
+     44.0242
+    ]
+   },
+   "paid": 147.975830078125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.366069,
+      0.53301
+     ],
+     "1-128": [
+      0.206597,
+      0.555428
+     ],
+     "1-192": [
+      0.157966,
+      0.564565
+     ],
+     "97-192": [
+      0.066802,
+      0.580986
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.364924,
+      0.531762
+     ],
+     "1-128": [
+      0.204758,
+      0.554021
+     ],
+     "1-192": [
+      0.156509,
+      0.562996
+     ],
+     "97-192": [
+      0.06561,
+      0.579075
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.363972,
+      0.535382
+     ],
+     "1-128": [
+      0.198662,
+      0.579539
+     ],
+     "1-192": [
+      0.150733,
+      0.600317
+     ],
+     "97-192": [
+      0.059144,
+      0.636434
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.37118,
+      0.538426
+     ],
+     "1-128": [
+      0.208471,
+      0.572466
+     ],
+     "1-192": [
+      0.158555,
+      0.587104
+     ],
+     "97-192": [
+      0.064572,
+      0.613054
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.297391,
+      0.500481
+     ],
+     "1-128": [
+      0.156812,
+      0.53201
+     ],
+     "1-192": [
+      0.122006,
+      0.541729
+     ],
+     "97-192": [
+      0.053858,
+      0.560899
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.313581,
+      0.439215
+     ],
+     "1-128": [
+      0.177635,
+      0.424093
+     ],
+     "1-192": [
+      0.134578,
+      0.424246
+     ],
+     "97-192": [
+      0.055376,
+      0.423379
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.522134,
+     0.548859
+    ],
+    "48": [
+     0.197245,
+     0.542128
+    ],
+    "80": [
+     0.113258,
+     0.569686
+    ],
+    "96": [
+     0.092617,
+     0.575584
+    ],
+    "112": [
+     0.078777,
+     0.575253
+    ],
+    "128": [
+     0.069278,
+     0.585393
+    ],
+    "192": [
+     0.056042,
+     0.585416
+    ]
+   },
+   "points": [
+    0.778819,
+    4.668775,
+    -0.192763,
+    0.0
+   ],
+   "gains": 107.70257568359375,
+   "losses": 40.27325439453125,
+   "stuck": 0.0059814453125,
+   "stuck_at_a_place": 0.0059814453125,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0.5 fades 1/16": {
+   "p": {
+    "1-48": [
+     0.259474,
+     0.273912,
+     0.229947,
+     0.236667
+    ],
+    "9-48": [
+     0.26047,
+     0.277739,
+     0.227099,
+     0.234691
+    ],
+    "81-128": [
+     0.230246,
+     0.333598,
+     0.2143,
+     0.221856
+    ],
+    "129-176": [
+     0.218078,
+     0.349445,
+     0.212983,
+     0.219495
+    ],
+    "97-192": [
+     0.220579,
+     0.346447,
+     0.213061,
+     0.219913
+    ],
+    "1-192": [
+     0.23601,
+     0.320426,
+     0.218205,
+     0.225359
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.5084,
+     13.1068,
+     11.0273,
+     11.3574
+    ],
+    "9-48": [
+     10.4713,
+     11.0856,
+     9.0728,
+     9.3704
+    ],
+    "81-128": [
+     11.0634,
+     16.0062,
+     10.2796,
+     10.6508
+    ],
+    "129-176": [
+     10.4875,
+     16.7735,
+     10.2057,
+     10.5333
+    ],
+    "97-192": [
+     21.2017,
+     33.2721,
+     20.4302,
+     21.0961
+    ],
+    "1-192": [
+     45.3609,
+     61.4932,
+     41.8722,
+     43.2737
+    ]
+   },
+   "paid": 148.72625732421875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.366416,
+      0.592986
+     ],
+     "1-128": [
+      0.207529,
+      0.628589
+     ],
+     "1-192": [
+      0.158799,
+      0.64063
+     ],
+     "97-192": [
+      0.067649,
+      0.66233
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.365361,
+      0.59298
+     ],
+     "1-128": [
+      0.205546,
+      0.62896
+     ],
+     "1-192": [
+      0.157231,
+      0.640196
+     ],
+     "97-192": [
+      0.06635,
+      0.660806
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.363033,
+      0.597816
+     ],
+     "1-128": [
+      0.197117,
+      0.647357
+     ],
+     "1-192": [
+      0.149477,
+      0.666489
+     ],
+     "97-192": [
+      0.058214,
+      0.700261
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.371085,
+      0.597724
+     ],
+     "1-128": [
+      0.208312,
+      0.641217
+     ],
+     "1-192": [
+      0.158407,
+      0.657123
+     ],
+     "97-192": [
+      0.06444,
+      0.685654
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.297325,
+      0.575852
+     ],
+     "1-128": [
+      0.156763,
+      0.616018
+     ],
+     "1-192": [
+      0.12201,
+      0.627388
+     ],
+     "97-192": [
+      0.053954,
+      0.649368
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.338136,
+      0.513566
+     ],
+     "1-128": [
+      0.209716,
+      0.52309
+     ],
+     "1-192": [
+      0.164314,
+      0.528914
+     ],
+     "97-192": [
+      0.083058,
+      0.538317
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.522129,
+     0.569752
+    ],
+    "48": [
+     0.198095,
+     0.624774
+    ],
+    "80": [
+     0.114589,
+     0.646628
+    ],
+    "96": [
+     0.093774,
+     0.649475
+    ],
+    "112": [
+     0.079919,
+     0.6554
+    ],
+    "128": [
+     0.070515,
+     0.665696
+    ],
+    "192": [
+     0.056485,
+     0.658447
+    ]
+   },
+   "points": [
+    0.776519,
+    5.520339,
+    -0.188211,
+    0.0
+   ],
+   "gains": 108.5499267578125,
+   "losses": 40.17633056640625,
+   "stuck": 0.00787353515625,
+   "stuck_at_a_place": 0.00787353515625,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "0.5 fades 1/8": {
+   "p": {
+    "1-48": [
+     0.258345,
+     0.276774,
+     0.229107,
+     0.235773
+    ],
+    "9-48": [
+     0.259126,
+     0.281146,
+     0.2261,
+     0.233628
+    ],
+    "81-128": [
+     0.226698,
+     0.343385,
+     0.211143,
+     0.218775
+    ],
+    "129-176": [
+     0.214295,
+     0.361177,
+     0.209065,
+     0.215463
+    ],
+    "97-192": [
+     0.216797,
+     0.357772,
+     0.209363,
+     0.216068
+    ],
+    "1-192": [
+     0.233067,
+     0.328846,
+     0.215519,
+     0.222569
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.4551,
+     13.2406,
+     10.9896,
+     11.3146
+    ],
+    "9-48": [
+     10.4183,
+     11.2184,
+     9.0355,
+     9.3278
+    ],
+    "81-128": [
+     10.9098,
+     16.454,
+     10.1344,
+     10.5018
+    ],
+    "129-176": [
+     10.3044,
+     17.3247,
+     10.029,
+     10.3419
+    ],
+    "97-192": [
+     20.842,
+     34.3203,
+     20.0906,
+     20.7471
+    ],
+    "1-192": [
+     44.8146,
+     63.0579,
+     41.3752,
+     42.7523
+    ]
+   },
+   "paid": 149.2476806640625,
+   "error": {
+    "self": {
+     "1-48": [
+      0.366732,
+      0.640188
+     ],
+     "1-128": [
+      0.208225,
+      0.679618
+     ],
+     "1-192": [
+      0.159332,
+      0.690429
+     ],
+     "97-192": [
+      0.068037,
+      0.711726
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.365752,
+      0.640577
+     ],
+     "1-128": [
+      0.206387,
+      0.678741
+     ],
+     "1-192": [
+      0.157892,
+      0.689434
+     ],
+     "97-192": [
+      0.066825,
+      0.709957
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.362275,
+      0.642366
+     ],
+     "1-128": [
+      0.195868,
+      0.689814
+     ],
+     "1-192": [
+      0.148572,
+      0.705863
+     ],
+     "97-192": [
+      0.057789,
+      0.734799
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.370896,
+      0.642203
+     ],
+     "1-128": [
+      0.208034,
+      0.685804
+     ],
+     "1-192": [
+      0.158237,
+      0.699337
+     ],
+     "97-192": [
+      0.064385,
+      0.724758
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.297245,
+      0.635091
+     ],
+     "1-128": [
+      0.156607,
+      0.67367
+     ],
+     "1-192": [
+      0.121925,
+      0.683486
+     ],
+     "97-192": [
+      0.053961,
+      0.702689
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.37267,
+      0.584735
+     ],
+     "1-128": [
+      0.258351,
+      0.605859
+     ],
+     "1-192": [
+      0.213404,
+      0.612555
+     ],
+     "97-192": [
+      0.135004,
+      0.624548
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.522105,
+     0.599813
+    ],
+    "48": [
+     0.199055,
+     0.680797
+    ],
+    "80": [
+     0.115581,
+     0.702157
+    ],
+    "96": [
+     0.094715,
+     0.705443
+    ],
+    "112": [
+     0.080956,
+     0.707128
+    ],
+    "128": [
+     0.070943,
+     0.711059
+    ],
+    "192": [
+     0.056363,
+     0.712931
+    ]
+   },
+   "points": [
+    0.777755,
+    6.092948,
+    -0.185715,
+    0.0
+   ],
+   "gains": 109.1397705078125,
+   "losses": 40.10791015625,
+   "stuck": 0.0108642578125,
+   "stuck_at_a_place": 0.0108642578125,
+   "stuck_on_noise": 0.0,
+   "clips": 0.0
+  },
+  "2 lasts 0": {
+   "p": {
+    "1-48": [
+     0.312377,
+     0.313579,
+     0.184623,
+     0.189421
+    ],
+    "9-48": [
+     0.32084,
+     0.322345,
+     0.175857,
+     0.180958
+    ],
+    "81-128": [
+     0.340008,
+     0.345797,
+     0.157406,
+     0.156788
+    ],
+    "129-176": [
+     0.337151,
+     0.342442,
+     0.16067,
+     0.159736
+    ],
+    "97-192": [
+     0.337835,
+     0.342768,
+     0.160221,
+     0.159176
+    ],
+    "1-192": [
+     0.332025,
+     0.336002,
+     0.16557,
+     0.166403
+    ]
+   },
+   "visits": {
+    "1-48": [
+     15.0264,
+     15.0189,
+     8.8458,
+     9.1089
+    ],
+    "9-48": [
+     12.861,
+     12.8734,
+     7.0258,
+     7.2398
+    ],
+    "81-128": [
+     16.3237,
+     16.5536,
+     7.6039,
+     7.5188
+    ],
+    "129-176": [
+     16.1958,
+     16.4487,
+     7.6973,
+     7.6582
+    ],
+    "97-192": [
+     32.4623,
+     32.8777,
+     15.3961,
+     15.2639
+    ],
+    "1-192": [
+     63.7858,
+     64.4372,
+     31.8278,
+     31.9493
+    ]
+   },
+   "paid": 160.05072021484375,
+   "error": {
+    "self": {
+     "1-48": [
+      0.361641,
+      0.363917
+     ],
+     "1-128": [
+      0.219672,
+      0.221318
+     ],
+     "1-192": [
+      0.177577,
+      0.178733
+     ],
+     "97-192": [
+      0.098946,
+      0.099343
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.355865,
+      0.356481
+     ],
+     "1-128": [
+      0.210314,
+      0.210619
+     ],
+     "1-192": [
+      0.16774,
+      0.16789
+     ],
+     "97-192": [
+      0.087839,
+      0.087922
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.356837,
+      0.35603
+     ],
+     "1-128": [
+      0.210765,
+      0.2102
+     ],
+     "1-192": [
+      0.167864,
+      0.167617
+     ],
+     "97-192": [
+      0.087547,
+      0.087756
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.364226,
+      0.364005
+     ],
+     "1-128": [
+      0.202276,
+      0.202076
+     ],
+     "1-192": [
+      0.154543,
+      0.154327
+     ],
+     "97-192": [
+      0.063996,
+      0.063852
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.291407,
+      0.292401
+     ],
+     "1-128": [
+      0.153651,
+      0.153765
+     ],
+     "1-192": [
+      0.120165,
+      0.120089
+     ],
+     "97-192": [
+      0.054557,
+      0.054037
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.273609,
+      0.280092
+     ],
+     "1-128": [
+      0.133378,
+      0.135462
+     ],
+     "1-192": [
+      0.099587,
+      0.100843
+     ],
+     "97-192": [
+      0.033236,
+      0.032801
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.517972,
+     0.518454
+    ],
+    "48": [
+     0.202708,
+     0.206237
+    ],
+    "80": [
+     0.135879,
+     0.137337
+    ],
+    "96": [
+     0.12031,
+     0.120921
+    ],
+    "112": [
+     0.110032,
+     0.110988
+    ],
+    "128": [
+     0.102122,
+     0.103168
+    ],
+    "192": [
+     0.087322,
+     0.087177
+    ]
+   },
+   "points": [
+    0.732351,
+    0.737863,
+    -0.162523,
+    0.0
+   ],
+   "gains": 121.02960205078125,
+   "losses": 39.0211181640625,
+   "stuck": 0.725830078125,
+   "stuck_at_a_place": 0.64288330078125,
+   "stuck_on_noise": 0.11334228515625,
+   "clips": 0.0
+  },
+  "2 lasts 1/64": {
+   "p": {
+    "1-48": [
+     0.301798,
+     0.333164,
+     0.180424,
+     0.184614
+    ],
+    "9-48": [
+     0.308169,
+     0.345782,
+     0.170838,
+     0.175211
+    ],
+    "81-128": [
+     0.238694,
+     0.526505,
+     0.120571,
+     0.114231
+    ],
+    "129-176": [
+     0.193198,
+     0.606546,
+     0.106084,
+     0.094172
+    ],
+    "97-192": [
+     0.20145,
+     0.592226,
+     0.108558,
+     0.097765
+    ],
+    "1-192": [
+     0.245269,
+     0.493584,
+     0.133139,
+     0.128009
+    ]
+   },
+   "visits": {
+    "1-48": [
+     14.5158,
+     15.9682,
+     8.6441,
+     8.8719
+    ],
+    "9-48": [
+     12.351,
+     13.821,
+     6.8246,
+     7.0034
+    ],
+    "81-128": [
+     11.4574,
+     25.2501,
+     5.8201,
+     5.4724
+    ],
+    "129-176": [
+     9.2628,
+     29.1421,
+     5.0793,
+     4.5158
+    ],
+    "97-192": [
+     19.3082,
+     56.8669,
+     10.4474,
+     9.3775
+    ],
+    "1-192": [
+     47.1024,
+     94.7404,
+     25.5902,
+     24.5671
+    ]
+   },
+   "paid": 167.43292236328125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.364554,
+      0.46048
+     ],
+     "1-128": [
+      0.230208,
+      0.430213
+     ],
+     "1-192": [
+      0.191133,
+      0.421511
+     ],
+     "97-192": [
+      0.118,
+      0.406921
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.358808,
+      0.455904
+     ],
+     "1-128": [
+      0.221089,
+      0.426732
+     ],
+     "1-192": [
+      0.181295,
+      0.419432
+     ],
+     "97-192": [
+      0.106687,
+      0.407167
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.353771,
+      0.470043
+     ],
+     "1-128": [
+      0.202568,
+      0.518022
+     ],
+     "1-192": [
+      0.158998,
+      0.56454
+     ],
+     "97-192": [
+      0.076827,
+      0.638569
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.363772,
+      0.472049
+     ],
+     "1-128": [
+      0.200874,
+      0.470198
+     ],
+     "1-192": [
+      0.153028,
+      0.477223
+     ],
+     "97-192": [
+      0.06209,
+      0.489493
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.291037,
+      0.420043
+     ],
+     "1-128": [
+      0.152834,
+      0.41505
+     ],
+     "1-192": [
+      0.119475,
+      0.417304
+     ],
+     "97-192": [
+      0.053938,
+      0.422731
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.291309,
+      0.369397
+     ],
+     "1-128": [
+      0.15143,
+      0.31309
+     ],
+     "1-192": [
+      0.112712,
+      0.302189
+     ],
+     "97-192": [
+      0.039114,
+      0.281151
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.517985,
+     0.533235
+    ],
+    "48": [
+     0.210625,
+     0.409269
+    ],
+    "80": [
+     0.150564,
+     0.414236
+    ],
+    "96": [
+     0.136968,
+     0.414147
+    ],
+    "112": [
+     0.127982,
+     0.411265
+    ],
+    "128": [
+     0.121163,
+     0.408968
+    ],
+    "192": [
+     0.107479,
+     0.401139
+    ]
+   },
+   "points": [
+    0.709666,
+    4.566579,
+    -0.156851,
+    0.0
+   ],
+   "gains": 129.0546875,
+   "losses": 38.37823486328125,
+   "stuck": 0.86480712890625,
+   "stuck_at_a_place": 0.83453369140625,
+   "stuck_on_noise": 0.06268310546875,
+   "clips": 0.0
+  },
+  "2 lasts 1/32": {
+   "p": {
+    "1-48": [
+     0.295023,
+     0.346212,
+     0.177282,
+     0.181482
+    ],
+    "9-48": [
+     0.300058,
+     0.361389,
+     0.167085,
+     0.171468
+    ],
+    "81-128": [
+     0.202419,
+     0.595965,
+     0.104456,
+     0.097161
+    ],
+    "129-176": [
+     0.1525,
+     0.687911,
+     0.085593,
+     0.073997
+    ],
+    "97-192": [
+     0.161513,
+     0.671225,
+     0.089071,
+     0.078191
+    ],
+    "1-192": [
+     0.216411,
+     0.549659,
+     0.119636,
+     0.114294
+    ]
+   },
+   "visits": {
+    "1-48": [
+     14.1963,
+     16.5939,
+     8.4895,
+     8.7203
+    ],
+    "9-48": [
+     12.0324,
+     14.4444,
+     6.6704,
+     6.8528
+    ],
+    "81-128": [
+     9.7155,
+     28.5999,
+     5.0228,
+     4.6619
+    ],
+    "129-176": [
+     7.326,
+     33.0446,
+     4.0992,
+     3.5302
+    ],
+    "97-192": [
+     15.5128,
+     64.4652,
+     8.5535,
+     7.4684
+    ],
+    "1-192": [
+     41.6042,
+     105.528,
+     22.9575,
+     21.9103
+    ]
+   },
+   "paid": 170.08966064453125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.366584,
+      0.517713
+     ],
+     "1-128": [
+      0.236975,
+      0.510071
+     ],
+     "1-192": [
+      0.199477,
+      0.501176
+     ],
+     "97-192": [
+      0.129351,
+      0.488266
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.360745,
+      0.51397
+     ],
+     "1-128": [
+      0.227552,
+      0.507571
+     ],
+     "1-192": [
+      0.189242,
+      0.499065
+     ],
+     "97-192": [
+      0.117414,
+      0.487031
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.351513,
+      0.532618
+     ],
+     "1-128": [
+      0.19889,
+      0.604764
+     ],
+     "1-192": [
+      0.155763,
+      0.64518
+     ],
+     "97-192": [
+      0.07404,
+      0.712629
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.363293,
+      0.532457
+     ],
+     "1-128": [
+      0.200036,
+      0.560821
+     ],
+     "1-192": [
+      0.152268,
+      0.571792
+     ],
+     "97-192": [
+      0.061372,
+      0.592104
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.290771,
+      0.493111
+     ],
+     "1-128": [
+      0.15244,
+      0.516159
+     ],
+     "1-192": [
+      0.119119,
+      0.521722
+     ],
+     "97-192": [
+      0.053637,
+      0.534076
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.305553,
+      0.429461
+     ],
+     "1-128": [
+      0.167504,
+      0.405157
+     ],
+     "1-192": [
+      0.125616,
+      0.401056
+     ],
+     "97-192": [
+      0.047653,
+      0.393149
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.518045,
+     0.544977
+    ],
+    "48": [
+     0.216303,
+     0.510109
+    ],
+    "80": [
+     0.160066,
+     0.50955
+    ],
+    "96": [
+     0.147405,
+     0.502179
+    ],
+    "112": [
+     0.139115,
+     0.499482
+    ],
+    "128": [
+     0.132333,
+     0.493352
+    ],
+    "192": [
+     0.118912,
+     0.471502
+    ]
+   },
+   "points": [
+    0.692503,
+    6.631295,
+    -0.156454,
+    0.0
+   ],
+   "gains": 132.06829833984375,
+   "losses": 38.0213623046875,
+   "stuck": 0.90716552734375,
+   "stuck_at_a_place": 0.8861083984375,
+   "stuck_on_noise": 0.04730224609375,
+   "clips": 0.0
+  },
+  "2 lasts 1/16": {
+   "p": {
+    "1-48": [
+     0.285933,
+     0.363245,
+     0.173548,
+     0.177273
+    ],
+    "9-48": [
+     0.289194,
+     0.381722,
+     0.162634,
+     0.16645
+    ],
+    "81-128": [
+     0.167611,
+     0.660036,
+     0.090427,
+     0.081926
+    ],
+    "129-176": [
+     0.118382,
+     0.752975,
+     0.070541,
+     0.058102
+    ],
+    "97-192": [
+     0.127656,
+     0.735771,
+     0.073999,
+     0.062574
+    ],
+    "1-192": [
+     0.189732,
+     0.599571,
+     0.10843,
+     0.102267
+    ]
+   },
+   "visits": {
+    "1-48": [
+     13.7731,
+     17.4205,
+     8.2912,
+     8.5152
+    ],
+    "9-48": [
+     11.611,
+     15.2667,
+     6.473,
+     6.6494
+    ],
+    "81-128": [
+     8.0479,
+     31.6699,
+     4.349,
+     3.9332
+    ],
+    "129-176": [
+     5.6956,
+     36.129,
+     3.3822,
+     2.7932
+    ],
+    "97-192": [
+     12.2612,
+     70.6119,
+     7.1212,
+     6.0056
+    ],
+    "1-192": [
+     36.4739,
+     115.0894,
+     20.7971,
+     19.6396
+    ]
+   },
+   "paid": 172.3603515625,
+   "error": {
+    "self": {
+     "1-48": [
+      0.369562,
+      0.577661
+     ],
+     "1-128": [
+      0.245073,
+      0.583035
+     ],
+     "1-192": [
+      0.209164,
+      0.577271
+     ],
+     "97-192": [
+      0.142019,
+      0.570221
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.363517,
+      0.576404
+     ],
+     "1-128": [
+      0.235801,
+      0.581809
+     ],
+     "1-192": [
+      0.199359,
+      0.576054
+     ],
+     "97-192": [
+      0.130981,
+      0.568887
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.34849,
+      0.596496
+     ],
+     "1-128": [
+      0.194307,
+      0.663034
+     ],
+     "1-192": [
+      0.151842,
+      0.692692
+     ],
+     "97-192": [
+      0.07081,
+      0.743497
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.362809,
+      0.593361
+     ],
+     "1-128": [
+      0.199034,
+      0.632677
+     ],
+     "1-192": [
+      0.151491,
+      0.645868
+     ],
+     "97-192": [
+      0.060752,
+      0.670055
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.290304,
+      0.569864
+     ],
+     "1-128": [
+      0.151872,
+      0.603381
+     ],
+     "1-192": [
+      0.118738,
+      0.611225
+     ],
+     "97-192": [
+      0.05348,
+      0.627569
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.329944,
+      0.50439
+     ],
+     "1-128": [
+      0.196964,
+      0.50425
+     ],
+     "1-192": [
+      0.151423,
+      0.505691
+     ],
+     "97-192": [
+      0.069174,
+      0.507814
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.518175,
+     0.565957
+    ],
+    "48": [
+     0.224159,
+     0.591451
+    ],
+    "80": [
+     0.171257,
+     0.592361
+    ],
+    "96": [
+     0.159321,
+     0.576912
+    ],
+    "112": [
+     0.151215,
+     0.576821
+    ],
+    "128": [
+     0.145083,
+     0.575829
+    ],
+    "192": [
+     0.131698,
+     0.553339
+    ]
+   },
+   "points": [
+    0.676097,
+    8.989273,
+    -0.149702,
+    0.0
+   ],
+   "gains": 134.66357421875,
+   "losses": 37.69677734375,
+   "stuck": 0.93896484375,
+   "stuck_at_a_place": 0.923095703125,
+   "stuck_on_noise": 0.03668212890625,
+   "clips": 0.0
+  },
+  "2 lasts 1/8": {
+   "p": {
+    "1-48": [
+     0.27777,
+     0.378954,
+     0.170007,
+     0.173268
+    ],
+    "9-48": [
+     0.279457,
+     0.400415,
+     0.158432,
+     0.161696
+    ],
+    "81-128": [
+     0.149245,
+     0.698377,
+     0.081127,
+     0.071251
+    ],
+    "129-176": [
+     0.101466,
+     0.788673,
+     0.060534,
+     0.049326
+    ],
+    "97-192": [
+     0.110364,
+     0.772014,
+     0.064344,
+     0.053278
+    ],
+    "1-192": [
+     0.174362,
+     0.631056,
+     0.100524,
+     0.094059
+    ]
+   },
+   "visits": {
+    "1-48": [
+     13.3858,
+     18.1744,
+     8.1183,
+     8.3215
+    ],
+    "9-48": [
+     11.2261,
+     16.015,
+     6.3017,
+     6.4572
+    ],
+    "81-128": [
+     7.1483,
+     33.5336,
+     3.9099,
+     3.4081
+    ],
+    "129-176": [
+     4.8939,
+     37.8428,
+     2.9077,
+     2.3556
+    ],
+    "97-192": [
+     10.6051,
+     74.1212,
+     6.1841,
+     5.0896
+    ],
+    "1-192": [
+     33.5092,
+     121.1508,
+     19.2849,
+     18.0552
+    ]
+   },
+   "paid": 173.94482421875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.372894,
+      0.627714
+     ],
+     "1-128": [
+      0.253134,
+      0.642823
+     ],
+     "1-192": [
+      0.218672,
+      0.640814
+     ],
+     "97-192": [
+      0.154201,
+      0.640613
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.366919,
+      0.627202
+     ],
+     "1-128": [
+      0.243384,
+      0.641201
+     ],
+     "1-192": [
+      0.208031,
+      0.639125
+     ],
+     "97-192": [
+      0.14179,
+      0.63822
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.345427,
+      0.641392
+     ],
+     "1-128": [
+      0.191347,
+      0.694354
+     ],
+     "1-192": [
+      0.149495,
+      0.714593
+     ],
+     "97-192": [
+      0.069553,
+      0.75019
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.362412,
+      0.63994
+     ],
+     "1-128": [
+      0.198479,
+      0.681161
+     ],
+     "1-192": [
+      0.151004,
+      0.692846
+     ],
+     "97-192": [
+      0.060351,
+      0.715354
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.289786,
+      0.631186
+     ],
+     "1-128": [
+      0.151371,
+      0.665261
+     ],
+     "1-192": [
+      0.118337,
+      0.67296
+     ],
+     "97-192": [
+      0.053281,
+      0.688616
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.364469,
+      0.576808
+     ],
+     "1-128": [
+      0.242988,
+      0.590172
+     ],
+     "1-192": [
+      0.196243,
+      0.593496
+     ],
+     "97-192": [
+      0.11402,
+      0.6
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.518272,
+     0.596601
+    ],
+    "48": [
+     0.232342,
+     0.654965
+    ],
+    "80": [
+     0.182391,
+     0.654552
+    ],
+    "96": [
+     0.170742,
+     0.646221
+    ],
+    "112": [
+     0.162822,
+     0.643749
+    ],
+    "128": [
+     0.157498,
+     0.644778
+    ],
+    "192": [
+     0.143889,
+     0.628503
+    ]
+   },
+   "points": [
+    0.659916,
+    11.002536,
+    -0.143857,
+    0.0
+   ],
+   "gains": 136.44708251953125,
+   "losses": 37.49774169921875,
+   "stuck": 0.9547119140625,
+   "stuck_at_a_place": 0.9427490234375,
+   "stuck_on_noise": 0.031005859375,
+   "clips": 0.0
+  },
+  "2 fades 0": {
+   "p": {
+    "1-48": [
+     0.299526,
+     0.298779,
+     0.19821,
+     0.203485
+    ],
+    "9-48": [
+     0.305587,
+     0.304747,
+     0.191999,
+     0.197668
+    ],
+    "81-128": [
+     0.277233,
+     0.280845,
+     0.221091,
+     0.220831
+    ],
+    "129-176": [
+     0.259319,
+     0.261925,
+     0.242387,
+     0.236369
+    ],
+    "97-192": [
+     0.263044,
+     0.265668,
+     0.238038,
+     0.233251
+    ],
+    "1-192": [
+     0.280069,
+     0.281654,
+     0.219266,
+     0.219011
+    ]
+   },
+   "visits": {
+    "1-48": [
+     14.4312,
+     14.3193,
+     9.4875,
+     9.762
+    ],
+    "9-48": [
+     12.272,
+     12.1812,
+     7.6592,
+     7.8876
+    ],
+    "81-128": [
+     13.3268,
+     13.4388,
+     10.6307,
+     10.6037
+    ],
+    "129-176": [
+     12.4518,
+     12.5848,
+     11.6085,
+     11.3549
+    ],
+    "97-192": [
+     25.285,
+     25.4972,
+     22.82,
+     22.3978
+    ],
+    "1-192": [
+     53.8454,
+     54.0391,
+     42.0779,
+     42.0376
+    ]
+   },
+   "paid": 149.96240234375,
+   "error": {
+    "self": {
+     "1-48": [
+      0.360017,
+      0.362585
+     ],
+     "1-128": [
+      0.206741,
+      0.208067
+     ],
+     "1-192": [
+      0.159575,
+      0.160513
+     ],
+     "97-192": [
+      0.071801,
+      0.07197
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.355233,
+      0.356174
+     ],
+     "1-128": [
+      0.200378,
+      0.200604
+     ],
+     "1-192": [
+      0.153933,
+      0.154067
+     ],
+     "97-192": [
+      0.066887,
+      0.066663
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.35653,
+      0.354941
+     ],
+     "1-128": [
+      0.200822,
+      0.199833
+     ],
+     "1-192": [
+      0.154178,
+      0.153563
+     ],
+     "97-192": [
+      0.066567,
+      0.066619
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.365578,
+      0.365284
+     ],
+     "1-128": [
+      0.204234,
+      0.203797
+     ],
+     "1-192": [
+      0.155737,
+      0.155196
+     ],
+     "97-192": [
+      0.064182,
+      0.063576
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.292411,
+      0.293412
+     ],
+     "1-128": [
+      0.154097,
+      0.154312
+     ],
+     "1-192": [
+      0.120192,
+      0.120229
+     ],
+     "97-192": [
+      0.053768,
+      0.053507
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.274814,
+      0.281262
+     ],
+     "1-128": [
+      0.134057,
+      0.136099
+     ],
+     "1-192": [
+      0.099856,
+      0.101076
+     ],
+     "97-192": [
+      0.032677,
+      0.032262
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.518242,
+     0.518741
+    ],
+    "48": [
+     0.194871,
+     0.199248
+    ],
+    "80": [
+     0.117233,
+     0.117721
+    ],
+    "96": [
+     0.097924,
+     0.09741
+    ],
+    "112": [
+     0.084611,
+     0.084879
+    ],
+    "128": [
+     0.075143,
+     0.07574
+    ],
+    "192": [
+     0.059882,
+     0.059856
+    ]
+   },
+   "points": [
+    0.775169,
+    0.774753,
+    -0.183767,
+    0.0
+   ],
+   "gains": 109.52728271484375,
+   "losses": 40.43511962890625,
+   "stuck": 0.157470703125,
+   "stuck_at_a_place": 0.13995361328125,
+   "stuck_on_noise": 0.07513427734375,
+   "clips": 0.0
+  },
+  "2 fades 1/64": {
+   "p": {
+    "1-48": [
+     0.290287,
+     0.317065,
+     0.193858,
+     0.19879
+    ],
+    "9-48": [
+     0.294522,
+     0.326627,
+     0.186796,
+     0.192054
+    ],
+    "81-128": [
+     0.216091,
+     0.426837,
+     0.180019,
+     0.177053
+    ],
+    "129-176": [
+     0.191114,
+     0.451064,
+     0.182753,
+     0.175069
+    ],
+    "97-192": [
+     0.195847,
+     0.446432,
+     0.182305,
+     0.175416
+    ],
+    "1-192": [
+     0.232844,
+     0.400844,
+     0.184142,
+     0.18217
+    ]
+   },
+   "visits": {
+    "1-48": [
+     13.9918,
+     15.1959,
+     9.2827,
+     9.5296
+    ],
+    "9-48": [
+     11.8331,
+     13.0561,
+     7.455,
+     7.6558
+    ],
+    "81-128": [
+     10.387,
+     20.4468,
+     8.6634,
+     8.5029
+    ],
+    "129-176": [
+     9.1732,
+     21.6699,
+     8.7517,
+     8.4052
+    ],
+    "97-192": [
+     18.8071,
+     42.841,
+     17.501,
+     16.8509
+    ],
+    "1-192": [
+     44.7834,
+     76.9069,
+     35.3537,
+     34.956
+    ]
+   },
+   "paid": 157.04400634765625,
+   "error": {
+    "self": {
+     "1-48": [
+      0.3626,
+      0.461619
+     ],
+     "1-128": [
+      0.214771,
+      0.432097
+     ],
+     "1-192": [
+      0.167749,
+      0.425763
+     ],
+     "97-192": [
+      0.081371,
+      0.414448
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.357697,
+      0.457099
+     ],
+     "1-128": [
+      0.208019,
+      0.428548
+     ],
+     "1-192": [
+      0.161625,
+      0.42273
+     ],
+     "97-192": [
+      0.075666,
+      0.412762
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.353487,
+      0.470294
+     ],
+     "1-128": [
+      0.193158,
+      0.514216
+     ],
+     "1-192": [
+      0.14737,
+      0.548932
+     ],
+     "97-192": [
+      0.059994,
+      0.608313
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.365069,
+      0.473401
+     ],
+     "1-128": [
+      0.20281,
+      0.474921
+     ],
+     "1-192": [
+      0.154409,
+      0.483881
+     ],
+     "97-192": [
+      0.06277,
+      0.499448
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.292003,
+      0.421354
+     ],
+     "1-128": [
+      0.153393,
+      0.420613
+     ],
+     "1-192": [
+      0.119743,
+      0.424679
+     ],
+     "97-192": [
+      0.053584,
+      0.433517
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.292519,
+      0.370903
+     ],
+     "1-128": [
+      0.152922,
+      0.318487
+     ],
+     "1-192": [
+      0.113882,
+      0.309256
+     ],
+     "97-192": [
+      0.039873,
+      0.291078
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.518247,
+     0.533577
+    ],
+    "48": [
+     0.202202,
+     0.410674
+    ],
+    "80": [
+     0.129263,
+     0.414812
+    ],
+    "96": [
+     0.110103,
+     0.416533
+    ],
+    "112": [
+     0.096589,
+     0.416454
+    ],
+    "128": [
+     0.086189,
+     0.414856
+    ],
+    "192": [
+     0.065381,
+     0.417887
+    ]
+   },
+   "points": [
+    0.765636,
+    4.445322,
+    -0.183626,
+    0.0
+   ],
+   "gains": 117.47637939453125,
+   "losses": 39.567626953125,
+   "stuck": 0.39306640625,
+   "stuck_at_a_place": 0.384033203125,
+   "stuck_on_noise": 0.041748046875,
+   "clips": 0.0
+  },
+  "2 fades 1/32": {
+   "p": {
+    "1-48": [
+     0.284744,
+     0.328221,
+     0.190934,
+     0.196102
+    ],
+    "9-48": [
+     0.287889,
+     0.339965,
+     0.183304,
+     0.188843
+    ],
+    "81-128": [
+     0.194571,
+     0.482569,
+     0.163556,
+     0.159303
+    ],
+    "129-176": [
+     0.168913,
+     0.513815,
+     0.162207,
+     0.155065
+    ],
+    "97-192": [
+     0.173914,
+     0.507683,
+     0.162599,
+     0.155804
+    ],
+    "1-192": [
+     0.215676,
+     0.445477,
+     0.170418,
+     0.168429
+    ]
+   },
+   "visits": {
+    "1-48": [
+     13.7258,
+     15.7376,
+     9.1406,
+     9.3961
+    ],
+    "9-48": [
+     11.5678,
+     13.5956,
+     7.3134,
+     7.5231
+    ],
+    "81-128": [
+     9.3163,
+     23.1703,
+     7.8575,
+     7.6558
+    ],
+    "129-176": [
+     8.1292,
+     24.649,
+     7.7773,
+     7.4445
+    ],
+    "97-192": [
+     16.6895,
+     48.7344,
+     15.6065,
+     14.9696
+    ],
+    "1-192": [
+     41.4598,
+     85.4877,
+     32.7198,
+     32.3327
+    ]
+   },
+   "paid": 159.66729736328125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.364345,
+      0.519995
+     ],
+     "1-128": [
+      0.21909,
+      0.520865
+     ],
+     "1-192": [
+      0.172032,
+      0.521032
+     ],
+     "97-192": [
+      0.086113,
+      0.521167
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.359373,
+      0.516445
+     ],
+     "1-128": [
+      0.212523,
+      0.517391
+     ],
+     "1-192": [
+      0.166237,
+      0.517817
+     ],
+     "97-192": [
+      0.081039,
+      0.5184
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.351333,
+      0.533458
+     ],
+     "1-128": [
+      0.189803,
+      0.601986
+     ],
+     "1-192": [
+      0.144677,
+      0.634766
+     ],
+     "97-192": [
+      0.058087,
+      0.691998
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.36476,
+      0.533854
+     ],
+     "1-128": [
+      0.202116,
+      0.565181
+     ],
+     "1-192": [
+      0.153737,
+      0.578374
+     ],
+     "97-192": [
+      0.06206,
+      0.601809
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.291808,
+      0.494595
+     ],
+     "1-128": [
+      0.153078,
+      0.521907
+     ],
+     "1-192": [
+      0.119492,
+      0.529917
+     ],
+     "97-192": [
+      0.053426,
+      0.546096
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.306913,
+      0.431422
+     ],
+     "1-128": [
+      0.170051,
+      0.412204
+     ],
+     "1-192": [
+      0.12794,
+      0.410833
+     ],
+     "97-192": [
+      0.049873,
+      0.407336
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.518303,
+     0.545308
+    ],
+    "48": [
+     0.206708,
+     0.515792
+    ],
+    "80": [
+     0.135588,
+     0.52197
+    ],
+    "96": [
+     0.116504,
+     0.517758
+    ],
+    "112": [
+     0.102447,
+     0.520903
+    ],
+    "128": [
+     0.091579,
+     0.526746
+    ],
+    "192": [
+     0.069092,
+     0.521931
+    ]
+   },
+   "points": [
+    0.761556,
+    6.101167,
+    -0.188817,
+    0.0
+   ],
+   "gains": 120.4395751953125,
+   "losses": 39.22772216796875,
+   "stuck": 0.48516845703125,
+   "stuck_at_a_place": 0.4774169921875,
+   "stuck_on_noise": 0.0311279296875,
+   "clips": 0.0
+  },
+  "2 fades 1/16": {
+   "p": {
+    "1-48": [
+     0.27742,
+     0.343216,
+     0.187187,
+     0.192178
+    ],
+    "9-48": [
+     0.279143,
+     0.357854,
+     0.178836,
+     0.184167
+    ],
+    "81-128": [
+     0.174587,
+     0.532038,
+     0.149632,
+     0.143743
+    ],
+    "129-176": [
+     0.15091,
+     0.563804,
+     0.147211,
+     0.138075
+    ],
+    "97-192": [
+     0.155265,
+     0.558021,
+     0.147548,
+     0.139166
+    ],
+    "1-192": [
+     0.199593,
+     0.485313,
+     0.159184,
+     0.15591
+    ]
+   },
+   "visits": {
+    "1-48": [
+     13.3758,
+     16.47,
+     8.9567,
+     9.1975
+    ],
+    "9-48": [
+     11.2199,
+     14.3237,
+     7.1304,
+     7.326
+    ],
+    "81-128": [
+     8.3987,
+     25.4716,
+     7.2095,
+     6.9202
+    ],
+    "129-176": [
+     7.2529,
+     27.0875,
+     7.0419,
+     6.6177
+    ],
+    "97-192": [
+     14.9355,
+     53.5596,
+     14.1536,
+     13.3512
+    ],
+    "1-192": [
+     38.3973,
+     93.1243,
+     30.5638,
+     29.9146
+    ]
+   },
+   "paid": 162.08544921875,
+   "error": {
+    "self": {
+     "1-48": [
+      0.366731,
+      0.580929
+     ],
+     "1-128": [
+      0.224573,
+      0.598626
+     ],
+     "1-192": [
+      0.17749,
+      0.603317
+     ],
+     "97-192": [
+      0.092077,
+      0.612084
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.361852,
+      0.57969
+     ],
+     "1-128": [
+      0.218149,
+      0.596946
+     ],
+     "1-192": [
+      0.171836,
+      0.601331
+     ],
+     "97-192": [
+      0.087229,
+      0.609354
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.348372,
+      0.597515
+     ],
+     "1-128": [
+      0.185907,
+      0.662854
+     ],
+     "1-192": [
+      0.141799,
+      0.68883
+     ],
+     "97-192": [
+      0.056639,
+      0.734955
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.364283,
+      0.594326
+     ],
+     "1-128": [
+      0.20125,
+      0.635943
+     ],
+     "1-192": [
+      0.153056,
+      0.650573
+     ],
+     "97-192": [
+      0.061552,
+      0.67709
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.291285,
+      0.571041
+     ],
+     "1-128": [
+      0.152524,
+      0.60803
+     ],
+     "1-192": [
+      0.119062,
+      0.618098
+     ],
+     "97-192": [
+      0.053215,
+      0.637818
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.331261,
+      0.506195
+     ],
+     "1-128": [
+      0.200337,
+      0.511198
+     ],
+     "1-192": [
+      0.155144,
+      0.515738
+     ],
+     "97-192": [
+      0.073785,
+      0.522932
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.51842,
+     0.566248
+    ],
+    "48": [
+     0.212848,
+     0.599182
+    ],
+    "80": [
+     0.143335,
+     0.609832
+    ],
+    "96": [
+     0.12377,
+     0.602688
+    ],
+    "112": [
+     0.109353,
+     0.608938
+    ],
+    "128": [
+     0.098315,
+     0.618021
+    ],
+    "192": [
+     0.072744,
+     0.608087
+    ]
+   },
+   "points": [
+    0.758099,
+    7.807573,
+    -0.175867,
+    0.0
+   ],
+   "gains": 123.15203857421875,
+   "losses": 38.93341064453125,
+   "stuck": 0.5692138671875,
+   "stuck_at_a_place": 0.56201171875,
+   "stuck_on_noise": 0.024658203125,
+   "clips": 0.0
+  },
+  "2 fades 1/8": {
+   "p": {
+    "1-48": [
+     0.270548,
+     0.357153,
+     0.183976,
+     0.188323
+    ],
+    "9-48": [
+     0.270955,
+     0.374424,
+     0.175029,
+     0.179592
+    ],
+    "81-128": [
+     0.160721,
+     0.567643,
+     0.13841,
+     0.133226
+    ],
+    "129-176": [
+     0.137443,
+     0.60293,
+     0.133462,
+     0.126166
+    ],
+    "97-192": [
+     0.141848,
+     0.596073,
+     0.134644,
+     0.127435
+    ],
+    "1-192": [
+     0.187519,
+     0.515894,
+     0.149758,
+     0.146829
+    ]
+   },
+   "visits": {
+    "1-48": [
+     13.0527,
+     17.1288,
+     8.7946,
+     9.0239
+    ],
+    "9-48": [
+     10.8995,
+     14.9761,
+     6.9702,
+     7.1542
+    ],
+    "81-128": [
+     7.7022,
+     27.205,
+     6.6735,
+     6.4193
+    ],
+    "129-176": [
+     6.609,
+     28.9551,
+     6.3715,
+     6.0644
+    ],
+    "97-192": [
+     13.6055,
+     57.2214,
+     12.9091,
+     12.264
+    ],
+    "1-192": [
+     36.0502,
+     99.0063,
+     28.7299,
+     28.2135
+    ]
+   },
+   "paid": 163.7864990234375,
+   "error": {
+    "self": {
+     "1-48": [
+      0.369618,
+      0.631403
+     ],
+     "1-128": [
+      0.230406,
+      0.657807
+     ],
+     "1-192": [
+      0.182984,
+      0.663135
+     ],
+     "97-192": [
+      0.097659,
+      0.674514
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.365025,
+      0.630996
+     ],
+     "1-128": [
+      0.224003,
+      0.655694
+     ],
+     "1-192": [
+      0.17736,
+      0.66089
+     ],
+     "97-192": [
+      0.092766,
+      0.671323
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.345442,
+      0.641838
+     ],
+     "1-128": [
+      0.183021,
+      0.696849
+     ],
+     "1-192": [
+      0.139826,
+      0.716487
+     ],
+     "97-192": [
+      0.056058,
+      0.751387
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.363861,
+      0.640503
+     ],
+     "1-128": [
+      0.200685,
+      0.683416
+     ],
+     "1-192": [
+      0.152586,
+      0.695906
+     ],
+     "97-192": [
+      0.061177,
+      0.719873
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.290864,
+      0.632175
+     ],
+     "1-128": [
+      0.15221,
+      0.668788
+     ],
+     "1-192": [
+      0.118864,
+      0.677644
+     ],
+     "97-192": [
+      0.053212,
+      0.695225
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.365745,
+      0.578494
+     ],
+     "1-128": [
+      0.247133,
+      0.596397
+     ],
+     "1-192": [
+      0.201607,
+      0.601696
+     ],
+     "97-192": [
+      0.121624,
+      0.611586
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.518535,
+     0.596893
+    ],
+    "48": [
+     0.219498,
+     0.66434
+    ],
+    "80": [
+     0.151871,
+     0.675557
+    ],
+    "96": [
+     0.131817,
+     0.671757
+    ],
+    "112": [
+     0.11664,
+     0.670836
+    ],
+    "128": [
+     0.104649,
+     0.678126
+    ],
+    "192": [
+     0.076798,
+     0.673433
+    ]
+   },
+   "points": [
+    0.753365,
+    9.250253,
+    -0.179067,
+    0.0
+   ],
+   "gains": 125.11077880859375,
+   "losses": 38.67572021484375,
+   "stuck": 0.636474609375,
+   "stuck_at_a_place": 0.63189697265625,
+   "stuck_on_noise": 0.0223388671875,
+   "clips": 0.0
+  },
+  "0.5 lasts 1/16 surprise": {
+   "p": {
+    "1-48": [
+     0.252166,
+     0.267992,
+     0.280235,
+     0.199607
+    ],
+    "9-48": [
+     0.251918,
+     0.270923,
+     0.28541,
+     0.191749
+    ],
+    "81-128": [
+     0.176481,
+     0.314501,
+     0.404497,
+     0.10452
+    ],
+    "129-176": [
+     0.132234,
+     0.325061,
+     0.467889,
+     0.074816
+    ],
+    "97-192": [
+     0.140458,
+     0.322907,
+     0.456372,
+     0.080262
+    ],
+    "1-192": [
+     0.186206,
+     0.303489,
+     0.38689,
+     0.123415
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.1452,
+     12.8223,
+     13.434,
+     9.5986
+    ],
+    "9-48": [
+     10.1145,
+     10.8138,
+     11.403,
+     7.6687
+    ],
+    "81-128": [
+     8.5,
+     15.0682,
+     19.4183,
+     5.0135
+    ],
+    "129-176": [
+     6.3729,
+     15.6064,
+     22.4391,
+     3.5815
+    ],
+    "97-192": [
+     13.5176,
+     30.9986,
+     43.794,
+     7.6898
+    ],
+    "1-192": [
+     35.8404,
+     58.2377,
+     74.2261,
+     23.6957
+    ]
+   },
+   "paid": 168.30426025390625,
+   "error": {
+    "self": {
+     "1-48": [
+      0.367795,
+      0.593607
+     ],
+     "1-128": [
+      0.209435,
+      0.634884
+     ],
+     "1-192": [
+      0.160961,
+      0.651715
+     ],
+     "97-192": [
+      0.070402,
+      0.680974
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.368494,
+      0.594055
+     ],
+     "1-128": [
+      0.212396,
+      0.634165
+     ],
+     "1-192": [
+      0.16543,
+      0.649485
+     ],
+     "97-192": [
+      0.077113,
+      0.676405
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.365562,
+      0.59944
+     ],
+     "1-128": [
+      0.20065,
+      0.657037
+     ],
+     "1-192": [
+      0.152862,
+      0.685198
+     ],
+     "97-192": [
+      0.061663,
+      0.731989
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.365627,
+      0.595114
+     ],
+     "1-128": [
+      0.200985,
+      0.634309
+     ],
+     "1-192": [
+      0.152625,
+      0.647233
+     ],
+     "97-192": [
+      0.060521,
+      0.670815
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.29218,
+      0.571999
+     ],
+     "1-128": [
+      0.152374,
+      0.605638
+     ],
+     "1-192": [
+      0.118946,
+      0.613305
+     ],
+     "97-192": [
+      0.053023,
+      0.629227
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.332611,
+      0.507213
+     ],
+     "1-128": [
+      0.199876,
+      0.50737
+     ],
+     "1-192": [
+      0.153813,
+      0.508248
+     ],
+     "97-192": [
+      0.070911,
+      0.509482
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.522552,
+     0.570331
+    ],
+    "48": [
+     0.199544,
+     0.626913
+    ],
+    "80": [
+     0.116436,
+     0.654073
+    ],
+    "96": [
+     0.096167,
+     0.660434
+    ],
+    "112": [
+     0.083045,
+     0.669665
+    ],
+    "128": [
+     0.073556,
+     0.682608
+    ],
+    "192": [
+     0.058439,
+     0.685014
+    ]
+   },
+   "points": [
+    2.932217,
+    8.673701,
+    12.171018,
+    0.0
+   ],
+   "gains": 168.30426025390625,
+   "losses": 0.0,
+   "stuck": 0.5699462890625,
+   "stuck_at_a_place": 0.5699462890625,
+   "stuck_on_noise": 0.40985107421875,
+   "clips": 0.0
+  },
+  "0.5 lasts 1/16 table": {
+   "p": {
+    "1-48": [
+     0.268616,
+     0.268727,
+     0.226255,
+     0.236402
+    ],
+    "9-48": [
+     0.271381,
+     0.27154,
+     0.222696,
+     0.234383
+    ],
+    "81-128": [
+     0.283617,
+     0.283727,
+     0.201854,
+     0.230803
+    ],
+    "129-176": [
+     0.281068,
+     0.281748,
+     0.198905,
+     0.238278
+    ],
+    "97-192": [
+     0.281567,
+     0.28202,
+     0.199321,
+     0.237092
+    ],
+    "1-192": [
+     0.278516,
+     0.278882,
+     0.207808,
+     0.234794
+    ]
+   },
+   "visits": {
+    "1-48": [
+     12.9526,
+     12.8609,
+     10.8478,
+     11.3386
+    ],
+    "9-48": [
+     10.9152,
+     10.8384,
+     8.897,
+     9.3493
+    ],
+    "81-128": [
+     13.6467,
+     13.6059,
+     9.6949,
+     11.0525
+    ],
+    "129-176": [
+     13.4952,
+     13.5423,
+     9.5585,
+     11.4039
+    ],
+    "97-192": [
+     27.0625,
+     27.0863,
+     19.1528,
+     22.6984
+    ],
+    "1-192": [
+     53.5359,
+     53.5309,
+     39.9255,
+     45.0077
+    ]
+   },
+   "paid": 146.9923095703125,
+   "error": {
+    "self": {
+     "1-48": [
+      0.362122,
+      0.594084
+     ],
+     "1-128": [
+      0.19844,
+      0.636667
+     ],
+     "1-192": [
+      0.150947,
+      0.652713
+     ],
+     "97-192": [
+      0.060501,
+      0.680901
+     ]
+    },
+    "borrowed": {
+     "1-48": [
+      0.361797,
+      0.594476
+     ],
+     "1-128": [
+      0.197802,
+      0.637958
+     ],
+     "1-192": [
+      0.150727,
+      0.653512
+     ],
+     "97-192": [
+      0.060682,
+      0.681255
+     ]
+    },
+    "mirror": {
+     "1-48": [
+      0.362784,
+      0.595672
+     ],
+     "1-128": [
+      0.198451,
+      0.637942
+     ],
+     "1-192": [
+      0.150912,
+      0.653819
+     ],
+     "97-192": [
+      0.060232,
+      0.681994
+     ]
+    },
+    "anywhere": {
+     "1-48": [
+      0.37074,
+      0.597823
+     ],
+     "1-128": [
+      0.208005,
+      0.641869
+     ],
+     "1-192": [
+      0.158222,
+      0.658428
+     ],
+     "97-192": [
+      0.064467,
+      0.687853
+     ]
+    },
+    "not noise": {
+     "1-48": [
+      0.296842,
+      0.575812
+     ],
+     "1-128": [
+      0.156526,
+      0.616814
+     ],
+     "1-192": [
+      0.121854,
+      0.62911
+     ],
+     "97-192": [
+      0.053926,
+      0.65227
+     ]
+    },
+    "best": {
+     "1-48": [
+      0.33806,
+      0.513431
+     ],
+     "1-128": [
+      0.209871,
+      0.524041
+     ],
+     "1-192": [
+      0.164864,
+      0.531108
+     ],
+     "97-192": [
+      0.084208,
+      0.542348
+     ]
+    }
+   },
+   "error_after": {
+    "8": [
+     0.521921,
+     0.569631
+    ],
+    "48": [
+     0.187278,
+     0.628598
+    ],
+    "80": [
+     0.101154,
+     0.659026
+    ],
+    "96": [
+     0.081408,
+     0.665004
+    ],
+    "112": [
+     0.069401,
+     0.670712
+    ],
+    "128": [
+     0.061376,
+     0.682109
+    ],
+    "192": [
+     0.053259,
+     0.681961
+    ]
+   },
+   "points": [
+    0.782704,
+    0.782719,
+    -0.188386,
+    0.0
+   ],
+   "gains": 107.06683349609375,
+   "losses": 39.92547607421875,
+   "stuck": 0.02166748046875,
+   "stuck_at_a_place": 0.01824951171875,
+   "stuck_on_noise": 0.00054931640625,
+   "clips": 0.0
+  }
+ },
+ "checks": {
+  "couples": [
+   [
+    "0 lasts 1/64",
+    "0 lasts 0",
+    192
+   ],
+   [
+    "0 lasts 1/32",
+    "0 lasts 0",
+    192
+   ],
+   [
+    "0 lasts 1/16",
+    "0 lasts 0",
+    192
+   ],
+   [
+    "0 lasts 1/8",
+    "0 lasts 0",
+    192
+   ],
+   [
+    "0 fades 1/64",
+    "0 fades 0",
+    192
+   ],
+   [
+    "0 fades 1/32",
+    "0 fades 0",
+    192
+   ],
+   [
+    "0 fades 1/16",
+    "0 fades 0",
+    192
+   ],
+   [
+    "0 fades 1/8",
+    "0 fades 0",
+    192
+   ]
+  ],
+  "lives": 1024,
+  "choices": 196608,
+  "lives_apart": 0,
+  "leads_there": [],
+  "worst": {
+   "p": 2.947803378727798e-06,
+   "last": 1.0375765031100936e-05,
+   "wrong": 4.923343658314039e-07,
+   "at": 3.5249037999562916e-07,
+   "taught": 1.3351440442121998e-07,
+   "w": 2.532108192088156e-05,
+   "base": 5.100159372606328e-08,
+   "stock": 0.0,
+   "points": 2.3689600396892274e-06
+  }
+ },
+ "proceed": true,
+ "duration_sec": 22.6071,
+ "peak_vram_mib": 133.71,
+ "peak_rss_mib": 1189.11
+}
