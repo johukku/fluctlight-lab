@@ -63,6 +63,7 @@ def sided(name, **k):
 BRANCH = {"": {}, " now": dict(extra=m.NOW), " other": dict(extra=m.ELSEWHERE), " new": dict(world=m.NEW)}
 FEES = {"0": 0., "1/32": 1/32, "1/8": 1/8, "1/4": 1/4}
 CONTROLS = {"own": ("own", "off"), "swap": ("swap", "off"), "count table that knows the noise": ("table", "off"), "count table that does not": ("plain", "off"),
+            "count table that takes every place for a lawful one": ("eager", "off"),
             "surprise": ("surprise", "off"), "one example at a time": ("single", "off single"), "body silent": ("still", "off still"), "the same point for any look": ("constant", "off"),
             **{f"fee {f}, body put back": (f"fee {f}", f"off fee {f}") for f in FEES}}
 
@@ -70,7 +71,7 @@ CONTROLS = {"own": ("own", "off"), "swap": ("swap", "off"), "count table that kn
 def plain_ways():
     out = {}
     for b, x in BRANCH.items():
-        for name, k in dict(own=dict(), swap=dict(swap=1), table=dict(points=m.TABLE), plain=dict(points=m.PLAIN), surprise=dict(points=m.SURPRISE),
+        for name, k in dict(own=dict(), swap=dict(swap=1), table=dict(points=m.TABLE), plain=dict(points=m.PLAIN), eager=dict(points=m.EAGER), surprise=dict(points=m.SURPRISE),
                             single=dict(points=m.SINGLE), constant=dict(points=m.CONSTANT), still=dict(still=1), off=dict(beta=0.), **{"off single": dict(beta=0., points=m.SINGLE), "off still": dict(beta=0., still=1)}).items():
             out.update(sided(name+b, **k, **x))
         for f, fee in FEES.items():
@@ -118,7 +119,7 @@ def strength_ways():
     for alpha in ("0.0", "0.01"):
         for beta in ("0.5", "2", "8"):
             out[f"changing {alpha} {beta} random sign"] = m.way(beta=float(beta), alpha=float(alpha), world=m.CHANGING, points=m.RANDOM)
-    for name, points in dict(surprise=m.SURPRISE, table=m.TABLE, plain=m.PLAIN).items():
+    for name, points in dict(surprise=m.SURPRISE, table=m.TABLE, plain=m.PLAIN, eager=m.EAGER).items():
         out[f"changing 0.0 0.5 {name}"] = m.way(world=m.CHANGING, points=points)
     return out
 
@@ -259,7 +260,7 @@ def lives(seeds, part, ways, audit):
         lines.append(f"{s[0]} {len(s)} {stamp(r)}")
         end = r["last"].max(-1) > .6
         sums = {k: r[k].astype(float).sum(0) for k in ("p", "looks", "wrong", "at", "points", "gains", "losses", "clips")}
-        sums.update(paid=(r["g"] < m.SKIP).sum((0, 2)), stuck=end.sum(0), stuck_on_noise=(r["last"][..., m.N] > .6).sum(0))
+        sums.update(paid=(r["g"] < m.SKIP).sum((0, 2)), stuck=end.sum(0), stuck_at_a_place=(r["last"][..., :3].max(-1) > .6).sum(0), stuck_on_noise=(r["last"][..., m.N] > .6).sum(0))
         now = dict(sums=sums, curves={k: np.asarray(v, float) for k, v in curves.items()})
         totals = now if totals is None else jax.tree.map(np.add, totals, now)
         for k, v in whole_parts(r).items():
@@ -279,7 +280,7 @@ def tell(q, names):
         out[n] = dict(p={w: short(q["p"][i, j]) for j, w in enumerate(m.WINDOWS)}, visits={w: short(q["looks"][i, j], 4) for j, w in enumerate(m.WINDOWS)}, paid=float(q["paid"][i]),
                       error={l: {s: short(q["wrong"][i, si, li]) for si, s in enumerate(m.SPANS)} for li, l in enumerate(st.LEARNERS)},
                       error_after={str(v): short(q["at"][i, j, 0]) for j, v in enumerate(m.MARKS)}, points=short(q["points"][i]),
-                      **{k: float(q[k][i]) for k in ("gains", "losses", "stuck", "stuck_on_noise", "clips")})
+                      **{k: float(q[k][i]) for k in ("gains", "losses", "stuck", "stuck_at_a_place", "stuck_on_noise", "clips")})
     return out
 
 
@@ -377,9 +378,9 @@ def strength_more(k):
                 own, room = e(n), e(n, "anywhere")-e(n, "best")
                 grid[n] = {"none - own": st.short(e(f"{w} {f} 0")-own), "anywhere - own": st.short(e(n, "anywhere")-own), "own - knows which is noise": st.short(own-e(n, "not noise")),
                            "mirror - own": st.short(e(n, "mirror")-own), "share of what was possible": float((e(n, "anywhere")-own).mean()/room.mean()),
-                           "none - own, after 192": st.short(k.final_error(f"{w} {f} 0")-k.final_error(n)), "stuck": float(k.stuck(n).mean())}
-    more = {n: {"anywhere - it": st.short(e(n, "anywhere")-e(n)), "none - it": st.short(e(" ".join(n.split(" ")[:2])+" 0")-e(n)), "stuck": float(k.stuck(n).mean())}
-            for n in k.row["wrong"] if len(n.split(" ")) > 3}
+                           "none - own, after 192": st.short(k.final_error(f"{w} {f} 0")-k.final_error(n)), "stuck": float(k.stuck(n).mean()), "stuck at a place": float(k.stuck(n, place=True).mean())}
+    more = {n: {"anywhere - it": st.short(e(n, "anywhere")-e(n)), "none - it": st.short(e(" ".join(n.split(" ")[:2])+" 0")-e(n)), "it - own": st.short(e(n)-e(" ".join(n.split(" ")[:3]))),
+                "stuck": float(k.stuck(n).mean()), "stuck at a place": float(k.stuck(n, place=True).mean())} for n in k.row["wrong"] if len(n.split(" ")) > 3}
     return dict(grid=grid, others=more), {}
 
 

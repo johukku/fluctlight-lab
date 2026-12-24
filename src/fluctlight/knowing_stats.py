@@ -67,10 +67,10 @@ class Kept:
     def after_lessons(self, name):
         return (self.of("taught", name+"|L")[:, 1].astype(float)+self.of("taught", name+"|R")[:, 0])/2/GRAIN
 
-    def stuck(self, name, share=.6):
-        """One of the four choices has more than this chance at the end."""
+    def stuck(self, name, share=.6, place=False):
+        """One of the four choices has more than this chance at the end; place: one of the three places, not counting `do not look`."""
         p = self.of("last", name).astype(float)/FINE
-        return (np.maximum(p.max(-1), 1-p.sum(-1)) > share).astype(float)
+        return ((p.max(-1) if place else np.maximum(p.max(-1), 1-p.sum(-1))) > share).astype(float)
 
 
 # ---- the inequalities; every column is one number per unit ----
@@ -119,7 +119,7 @@ def strength(k):
     return dict(strength=np.stack([
         e(c+"0.5", "anywhere")-e(c+"0.5"), e(c+"0")-e(c+"0.5"), e(c+"8")-e(c+"0"), e(c+"2")-e("changing 0.01 2"),
         k.final_error("lasting 0.0 2")-k.final_error("lasting 0.0 0"), k.stuck(c+"2 random sign")-k.stuck(c+"2"), e(c+"0.5")-e(c+"0.5", "not noise"),
-        e(c+"0.5 plain")-e(c+"0.5")], 1))
+        e(c+"0.5 eager")-e(c+"0.5"), k.stuck(c+"2 random sign", place=True)-k.stuck(c+"2", place=True)], 1))
 
 
 def turning(k):
@@ -149,8 +149,9 @@ ROWS = dict(                                                # name, limit (a num
           ("C10 2, known rule turned round: its error after 192, lasting - fading", 10*E, .02), ("C11 2, fading, the same: count table - own", 10*E, .02)],
     strength=[("D1 changing, .5: same moments, anywhere - own", E, .002), ("D2 changing: none - .5", E, .002), ("D3 changing: 8 - none", E, .002),
               ("D4 changing, 2: lasting - fading", E, .002), ("D5 lasting world, after 192: 2 - none", E, .002),
-              ("D6 changing, 2: stuck, sign at random - own", -.05, .015), ("D7 changing, .5: own - knows which is noise", E, .002),
-              ("D8 changing, .5: paid by a count that does not know the noise - own", (-E, E), .002)],
+              ("D6 changing, 2: one of four choices above 60% at the end, sign at random - own", -.05, .015), ("D7 changing, .5: own - knows which is noise", E, .002),
+              ("D8 changing, .5: paid by a count that takes every place for a lawful one - own", (-E, E), .002),
+              ("D9 D6 again, one of three places", -.05, .015)],
     turning=[("E1 turning - lasting place, with - without points, 97-192", 10*P, .01), ("E2 error at the turning place, 97-192", .59, .002),
              ("E3 error at the lasting place, with - without points, 97-192", E, .002), ("E4 lasting place - noise, 97-192", P, .01),
              ("E5 fading: E1 again", 5*P, .01), ("E6 error of both places, without - with points, 97-192", E, .002)])

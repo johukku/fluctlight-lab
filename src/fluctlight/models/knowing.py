@@ -16,9 +16,10 @@ L, R, N, SKIP = range(4)
 MEAL = 1.125
 RATE, TRUE = .25, .8                                        # step of the forecast; true mean of a lawful mark (one in ten is an exception)
 LESSON, COIN_LESSON = (8*TRUE**2-1)/48, -1/48               # expected first point where there is a rule, where there is none
+ANY_LESSON = (2*LESSON+COIN_LESSON)/3                       # and for someone who cannot tell the three places apart
 LEFT, RIGHT, NOTHING, BOTH = range(4)                       # known at birth
 OTHER, COIN, REVERSED = range(3)                            # what the unknown side was shown instead
-OWN, TABLE, PLAIN, SURPRISE, CONSTANT, SINGLE, RANDOM = range(7)
+OWN, TABLE, PLAIN, SURPRISE, CONSTANT, SINGLE, RANDOM, EAGER = range(8)
 UNTAUGHT, NOW, ELSEWHERE = range(3)                         # lessons put in after choice 8
 STAYS, NEW, RENEW, FLIP, CHANGING, TURNING = range(6)       # worlds
 TAUGHT_AT, NEW_AT, CHANGES, RENEWALS = 8, 128, (48, 96, 144), (48, 80, 112, 144, 176)
@@ -146,8 +147,8 @@ def life(z, w_):
         seen = count[at[0], page[0], number[0]]
         fades = jnp.float32((1-RATE)**2)**seen
         own = better(v[0], old[0], new[0])
-        point = jnp.select([w_["points"] == i for i in (TABLE, PLAIN, SURPRISE, CONSTANT, SINGLE, RANDOM)],
-                           [jnp.where(lawful[0], LESSON, COIN_LESSON)*fades, LESSON*fades, better(x[0], old[0], new[0]), .05,
+        point = jnp.select([w_["points"] == i for i in (TABLE, PLAIN, EAGER, SURPRISE, CONSTANT, SINGLE, RANDOM)],
+                           [jnp.where(lawful[0], LESSON, COIN_LESSON)*fades, ANY_LESSON*fades, LESSON*fades, better(x[0], old[0], new[0]), .05,
                             jnp.where(held != 0, better(held, old[0], new[0]), 0.), own*z["sign"][t]], own)
         point = jnp.where(paid, point, 0.).astype(jnp.float32)
         count = count.at[at[0], page[0], number[0]].add(train[0])

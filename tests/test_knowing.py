@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
 import exp24 as e                                                                    # noqa: E402
-from fluctlight import knowing_reference as ref, knowing_stats as st                 # noqa: E402
+from fluctlight import knowing_reference as ref, knowing_second, knowing_stats as st # noqa: E402
 from fluctlight.models import knowing as m                                           # noqa: E402
 
 jax.config.update("jax_default_matmul_precision", "highest")
@@ -121,6 +121,23 @@ class LifeTest(unittest.TestCase):
             for i in np.flatnonzero(~q["alive"]):
                 np.testing.assert_array_equal(np.diff(got[name]["p"][i, -5:], axis=0), 0)
         self.assertGreater(dead, 0)
+
+    def test_an_implementation_written_from_the_plan_alone(self):
+        ways = {"": m.way(known=m.RIGHT, extra=m.NOW, world=m.FLIP, alpha=.01), "table": m.way(known=m.LEFT, points=m.PLAIN, past=m.COIN, world=m.RENEW), "one": m.way(known=m.LEFT, points=m.SINGLE),
+                "changing": m.way(world=m.CHANGING, beta=2., points=m.RANDOM), "turning": m.way(world=m.TURNING, q=1/16, swap=1), "fee": m.way(known=m.LEFT, past=m.REVERSED, fee=.25, reset=1, still=1)}
+        words = {"": dict(known="right", extra="now", world="flip", alpha=.01), "table": dict(points="plain", past="coin", world="renew"), "one": dict(points="single"),
+                 "changing": dict(known="none", world="changing", beta=2., points="random"), "turning": dict(known="none", world="turning", q=1/16, swap=True),
+                 "fee": dict(past="reversed", fee=.25, reset=True, still=True)}
+        got = live(ways)
+        for u in range(3):
+            tape = {("xy" if k == "follows" else k): v[u] for k, v in TAPE.items()}
+            for name, how in words.items():
+                q, r = knowing_second.life(tape, how), {k: v[u] for k, v in got[name].items()}
+                np.testing.assert_array_equal(q["chosen"], r["g"], name)
+                for a, b in ((q["p"], r["p"]), (q["C"], r["point"]), (q["w"], r["w"]), (q["e"][0], r["wrong"][:, 0]), (q["body"]+q["reserve"], r["stock"])):
+                    np.testing.assert_allclose(a, b, atol=1e-4)
+                if name != "one":
+                    np.testing.assert_allclose(np.moveaxis(q["e"], 0, 1), r["wrong"], atol=1e-5)
 
     def test_the_same_meal_and_the_named_fee(self):
         got = live({"on": m.way(known=m.LEFT), "off": m.way(known=m.LEFT, beta=0.)})

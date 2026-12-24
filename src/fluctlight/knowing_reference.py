@@ -138,8 +138,8 @@ def lives(z, how, force=None):
             single, held = how["points"][who] == 5, stored[who, k, page, j]
             times = count[who, k, page, j]
             own = gain(v)
-            value = np.choose(how["points"][who], [own, np.where(lawful, 4.12, -1.)/48*(9/16)**times, 4.12/48*(9/16)**times, gain(x), np.full(len(who), .05),
-                                                   np.where(held != 0, gain(held), 0.), own*z["sign"][who, t]])
+            value = np.choose(how["points"][who], [own, np.where(lawful, 4.12, -1.)/48*(9/16)**times, 7.24/144*(9/16)**times, gain(x), np.full(len(who), .05),
+                                                   np.where(held != 0, gain(held), 0.), own*z["sign"][who, t], 4.12/48*(9/16)**times])
             use = ~single | (held != 0)
             theta[l, who, k, page, j] = np.where(use, new, old)
             count[who, k, page, j] += use
