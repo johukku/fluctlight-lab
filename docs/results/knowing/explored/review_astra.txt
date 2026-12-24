@@ -1,0 +1,31 @@
+commit 7339dbf75bb41658384cb9114828dfaaf784a86f
+H5, H7 and 24C: the side unknown at birth. Error after 80 / 96 / 128 choices | chance in 1-48, 81-128 (as planned), 97-128 (added after the review)
+  plain own: 0.1030 0.0839 0.0660 | 27.73% 30.04% 30.06%
+  fade 0.5 fades: 0.1054 0.0861 0.0654 | 26.98% 26.13% 25.95%
+  fade 2 fades: 0.1044 0.0885 0.0705 | 33.21% 29.40% 28.75%
+  fade 2 lasts: 0.1167 0.1046 0.0907 | 35.97% 41.81% 41.75%
+H8: whose schedule, whose examples
+  same examples, the schedule of the other - one's own (equal to H8 in every unit): -0.001528 +- 0.01005 [-0.00175, -0.00131]; units above/at/below zero 3596/7/4589 of 8192
+  mean difference in error after 8 / 48 / 128 / 192 choices: -0.00013 -0.00184 -0.00184 -0.00119
+  so the sum of E[pD] over choices 9-192 was +0.0097: seen here, not derived
+24B: as many lessons on both sides, one of them by coin
+  unknown - known, with - without points: +0.047405 +- 0.03230 [+0.04671, +0.04810]; units above/at/below zero 7814/0/378 of 8192
+24D: the same moments of paying, a place at random - own choice of place (error of L and R, choices 1-192)
+  beta 0: +0.000846 +- 0.04384 [+0.00017, +0.00152]; units above/at/below zero 8260/14/8110 of 16384
+  beta 0.5: +0.009047 +- 0.04663 [+0.00833, +0.00976]; units above/at/below zero 9618/9/6757 of 16384
+  beta 2: -0.017823 +- 0.07045 [-0.01890, -0.01674]; units above/at/below zero 7196/10/9178 of 16384
+  beta 8: -0.103035 +- 0.09732 [-0.10452, -0.10154]; units above/at/below zero 2176/3/14205 of 16384
+  largest share of what someone who sees the true error of that moment gets: 0.0852 at changing 0.01 1, of 21 settings. That is no upper limit for a whole life
+24E: a rule that turns round with chance 1/16, choices 97-192, both places
+  error at the lasting / the turning place: own choice [0.0741 0.6179] random place, same moments [0.0634 0.679 ] without points [0.0647 0.6929]
+  random place, same moments - own: +0.025175 +- 0.07024 [+0.02410, +0.02625]; units above/at/below zero 10609/3/5772 of 16384
+  without points - with (E6): +0.032832 +- 0.05506 [+0.03199, +0.03367]; units above/at/below zero 12063/2/4319 of 16384
+Section 30 of the theory notes: is E[pD] > 0 a consequence? (sums over all outcomes)
+  forecast 0.0, true 0.8, response proportional to the point: E[response x (error of the other - own error)] = +0.01920
+  forecast 0.8, true 0.8, response proportional to the point: E[response x (error of the other - own error)] = +0.00120
+  forecast 0.8, true 0.8, response only to points above 0.1: E[response x (error of the other - own error)] = -0.00180
+  the same point, another error: forecast 0, true 0.8, both examples +1: 0.14583 0.3025 | both -1: 0.14583 1.1025
+  with a proportional response it is Var(error after the lesson)/3 >= 0; with other responses either sign can come out
+One lesson after keeping or erasing a forecast of 0.8 (sums over all outcomes): point of experiment 24 (G), and counted from before the erasing (D)
+  true mean +0.8: G, D when kept [-0.0075, -0.0075], when erased [0.08583, -0.1275]
+  true mean -0.8: G, D when kept [0.36583, 0.36583], when erased [0.08583, 0.72583]
