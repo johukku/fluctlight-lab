@@ -456,6 +456,7 @@ def differences(part, k, ways):
         out.update({f"{what}, {n}: sees - does not": d(f(n+" sees"), f(n)) for what, f in does for n in ("G", "D", "I", "G sham", "off")})
         out.update({f"{what}, {n}: trace .95 - .5": d(f(n+" .95"), f(n+" .5")) for what, f in does for n in ("G", "I", "G sham", "off")})
         out.update({f"chance of erasing when {w}, {n} - sham": d(k.chance(n+" sees", which=i), k.chance("G sham sees", which=i)) for i, w in enumerate(("not certain", "certain")) for n in "GDI"})
+        out.update({f"share of lives that erase in more than a tenth of the later slots: {n}": st.short((k.chance(n) > .1).astype(float)) for n in ways if "sees" not in n})
         return out
     out = {}
     for q, h in CHANCES.items():

@@ -1,5 +1,5 @@
-"""Experiments 25 to 25G once more, written from docs/experiments/phase1-forgetting-execution.md alone: section 3, and
-14.4 (the length of the trace) and 14.7 (the points L) for what was added later.
+"""Experiments 25 to 25H once more, written from docs/experiments/phase1-forgetting-execution.md alone: section 3, and
+for what was added later 14.4 (the length of the trace), 14.7 (the points L) and 14.11 (the points W, the habit).
 
 One life at a time, in float64, for comparison with the experiment's own code, which was not read for this file. Nothing
 is imported from the package. `python -m fluctlight.forgetting_second` runs the checks at the end of the file.
@@ -13,6 +13,7 @@ one just before this lesson, u the one after it; e is the squared error to the t
 - I  G, and in the slot of the erasing L(v,forecast)-L(v,0): the same loss as in D, taken from the erasing itself.
 - J  as I, but the erasing is judged by the example of the last lesson, which the learner has already met.
 - L  the amounts of I at the time of D: what an erasing costs is held back and comes with the next lesson.
+- W  the amounts of I three slots late, whatever is done in that slot.
 """
 import math
 
@@ -21,10 +22,12 @@ import numpy as np
 LESSON, ERASE, REST = 0, 1, 2        # in the period task "keep and learn", "erase and learn"
 WORKS, IDLE = 0, 1                   # two forecasts live side by side: erasing empties the first, and never the second
 PERIOD = 8
+DELAY = 3                            # W: slots from an erasing to what it costs
+HABIT = 2., -2., 0.                  # weights at birth of one that practises much and hardly ever erases (25H)
 LIMITS = np.array([.05, .10, .20])
 NAMES = dict(
     task=("periods", "free"),
-    points=("G", "B", "D", "I", "J", "L", "pays keeping", "pays erasing"),
+    points=("G", "B", "D", "I", "J", "L", "W", "pays keeping", "pays erasing"),
     erase=("real", "sham", "none"),
     cue=("none", "match", "coin", "sure"),
     mind=("learned", "never", "always", "rule"),
@@ -76,11 +79,12 @@ def pace_for(left):
 
 
 def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none", mind="learned", world="still", h=0.,
-         taught=True, first=None, tests=1, reset=False, left=.8, pace=1.):
+         taught=True, first=None, tests=1, reset=False, left=.8, pace=1., habit=False):
     """One life on the draws of one unit (section 3.4; markers are +1 lawful, -1 exception, noise is per answer).
 
     `left` is the share of the trace that is left after one move, `pace` multiplies the learning rate of the weights and
-    not that of the usual value (section 14.4; `pace_for` gives the one that belongs to `left`).
+    not that of the usual value (section 14.4; `pace_for` gives the one that belongs to `left`). With `habit` both
+    weight sets start at HABIT, and nothing else is different at birth (section 14.11).
 
     Returned per slot: `g` the answer, `chance` [slots, 2, 3] of both weight sets before the draw (0 for an answer that
     is not open; 1 for the only one that is, so in slots 1 to 7 of a period and for the fixed minds), `point` before it
@@ -89,13 +93,15 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
     sham ones too, with the error just before under the rule in force. Also `forecast` [slots + 1, 2] (row 0 is at
     birth), `rule` in force and weight set `kit` (-1: nothing to choose) per slot, and the food account. If the body
     gives out, the life stops there and later rows stay empty (g = -1, e = nan). The mind "rule" goes by the hint,
-    whatever `cue` is. `held` is what L has held back and no lesson has paid by the end (0 for all others).
+    whatever `cue` is. `held` is what erasings have cost under L or W and the end came before (0 for all others).
     """
     for name, value in dict(task=task, points=points, erase=erase, cue=cue, mind=mind, world=world).items():
         if value not in NAMES[name]:
             raise ValueError(f"{name}={value!r} is not one of {NAMES[name]}")
     if task == "free" and (mind != "learned" or cue in ("match", "coin") or points.startswith("pays")):
         raise ValueError("hints, fixed minds and the paid control are defined for the opening of a period only")
+    if habit and task != "free":
+        raise ValueError("the habit at birth is defined for the free task only")
     if erase == "none" and mind in ("always", "rule"):
         raise ValueError(f"mind={mind!r} needs an erasing to choose")
     if first is not None and first not in _open(task, erase, mind, True, 0):
@@ -119,9 +125,12 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
     own = IDLE if erase == "sham" else WORKS                     # the one the learner uses, is judged by and looks at
     last, last_seen = x, [rule * float(k) for k in draws["exam"][:tests]]    # a and v before; only a lesson renews them
     held = 0.                                                    # for L, over any number of slots without a lesson
+    late = np.zeros(slots + DELAY)                               # for W, by the slot in which it falls due
     out["forecast"][0] = now
     body, reserve, base = 6., 2., 0.
     w, trace = np.zeros((2, 3)), np.zeros((2, 3))
+    if habit:
+        w = np.tile(HABIT, (2, 1))
 
     def act(meal, cost):
         """Eat (a body holds 10), pay, fill a body below 1 up to 1 from the reserve. Returns the relief of the lack.
@@ -192,13 +201,15 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
                 out["fell"][f] += error <= LIMITS
                 out["lost"][f] += (0. - mean) ** 2 - error
             now[WORKS] = 0.
-            if points in ("I", "J", "L"):                        # nothing, if sham or already empty
+            if points in ("I", "J", "L", "W"):                   # nothing, if sham or already empty
                 judge = last_seen if points == "J" else seen
                 point += (_loss(judge, before[own]) - _loss(judge, now[own])) / 3.
             if points == "L":
                 point, held = 0., held + point
+            elif points == "W":
+                point, late[t + DELAY] = 0., point
         if lesson:
-            start = _loss(seen, now[own])                        # G, I, J, L and the other slots of the paid control
+            start = _loss(seen, now[own])                        # G, I, J, L, W and the other slots of the paid control
             if points == "D":
                 start = _loss(seen, last)
             elif points == "B":
@@ -210,6 +221,8 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
             last, last_seen = now[own], seen
         if opening and points.startswith("pays"):
             point = .05 if answer == (LESSON if points == "pays keeping" else ERASE) else 0.
+        if points == "W":                                        # on top of what this slot earns, and be it a rest
+            point, late[t] = point + late[t], 0.
 
         # 6  Second action: the meal, the fees and the points.
         trace *= left
@@ -219,7 +232,8 @@ def live(draws, *, task, points="G", beta=.5, alpha=0., erase="real", cue="none"
         out["point"][t], out["forecast"][t + 1] = point, now
         out["e"][t] = [(x - mean) ** 2 for x in now]
 
-    return out | dict(w=w, base=base, body=body, reserve=reserve, alive=body > 0., held=held)
+    return out | dict(w=w, base=base, body=body, reserve=reserve, alive=body > 0.,
+                      held=held + float(late.sum()))
 
 
 # ---- checks ----------------------------------------------------------------------------------------------------------
@@ -242,7 +256,7 @@ def _draws(seed, slots=192, tests=4):
 def _owed(draws, life, points, task, erase, tests):
     """Three times the sum of points, from the path alone: section 2.3 of the plan and a part for turns of the world.
 
-    For L it is that of I, so with what is still held back at the end.
+    For L and W it is that of I, so with what is still held back at the end.
     """
     x, m = life["forecast"][:, IDLE if erase == "sham" else WORKS], .8 * life["rule"]
     v = life["rule"] * draws["v"][:, :tests].mean(1)
@@ -260,7 +274,7 @@ def _owed(draws, life, points, task, erase, tests):
     if points == "B":
         return (a[0] ** 2 - 2 * exam * a[0]) - (u[-1] ** 2 - 2 * vj[-1] * u[-1])
     total = ends + ((b - mj) ** 2 - (a - mj) ** 2).sum() + 2 * ((vj - mj) * (u - b)).sum()
-    if points in ("I", "J", "L") and erase == "real":
+    if points in ("I", "J", "L", "W") and erase == "real":
         met = np.concatenate([[exam], vj])[np.searchsorted(on, np.arange(len(v)))]     # the last lesson before a slot
         judge = met if points == "J" else v
         total += (wiped * (old ** 2 - 2 * judge * old)).sum()
@@ -282,6 +296,34 @@ def _check_late(draws, life, task, erase, tests):
     on = np.flatnonzero(lesson)
     owing = [t for t in np.flatnonzero(~lesson & (at_once != 0.)) if t < on[-1]]
     return sum(rule[on[np.searchsorted(on, t)]] != rule[t] for t in owing)
+
+
+def _check_delayed(draws, life, task, erase, tests):
+    """W on its own path, slot by slot: what the lesson itself earns, and what the erasing three slots before has cost.
+
+    Returns the answers of the slots in which a cost fell due.
+    """
+    x, g = life["forecast"][:, IDLE if erase == "sham" else WORKS], life["g"]
+    v = life["rule"] * draws["v"][:, :tests].mean(1)
+    wiped, lesson = (g == ERASE) & (erase == "real"), (g == LESSON) | (task == "periods")
+    old, new = np.where(wiped, 0., x[:-1]), x[1:]                # before and after the lesson
+    cost = wiped * (x[:-1] ** 2 - 2 * v * x[:-1]) / 3
+    due = np.concatenate([np.zeros(3), cost])
+    earned = lesson * (old ** 2 - 2 * v * old - new ** 2 + 2 * v * new) / 3
+    assert np.abs(life["point"] - earned - due[:len(g)]).max() < 1e-12
+    assert abs(life["held"] - due[len(g):].sum()) < 1e-12
+    return set(g[due[:len(g)] != 0.].tolist())
+
+
+def _check_habit(seed=700_995_000):
+    """The first chances of section 14.11, and one slot by hand: nothing but the weights is different at birth."""
+    draws = _draws(seed, slots=1)
+    life = live(draws, task="free", habit=True, first=LESSON)
+    assert np.abs(life["chance"][0] - [.8668, .0159, .1173]).max() < 5e-5
+    chosen = np.array([1., 0., 0.]) - np.exp(HABIT) / np.exp(HABIT).sum()
+    hunger, meal = .4 ** 2 - .45625 ** 2, .45625 ** 2 - (.4 + 1 / 640) ** 2 + .5 * life["point"][0]
+    by_hand = np.array(HABIT) + 1.5 * (hunger + .8 * (meal - .1 * hunger)) * chosen
+    assert np.abs(life["w"] - [by_hand, HABIT]).max() < 1e-14
 
 
 def _check_pace(seed=700_995_000):
@@ -317,7 +359,7 @@ BEFORE = (      # w[0, 1] and base at the end, seed 700,995,000, from the versio
 
 
 def _check(seeds=range(700_995_000, 700_995_004)):
-    """Food, sums of points, lives that must not part (section 13), and the additions of 14.4 and 14.7."""
+    """Food, sums of points, lives that must not part (section 13), and what 14.4, 14.7 and 14.11 have added."""
     def same(one, two, *names):
         return all(np.array_equal(one[n], two[n]) for n in names or ("g", "chance", "w", "body", "base"))
 
@@ -329,15 +371,17 @@ def _check(seeds=range(700_995_000, 700_995_004)):
         life = live(_draws(700_995_000), **kind)
         assert abs(life["w"][0, 1] - weight) < 1e-12 and abs(life["base"] - usual) < 1e-12, kind
     _check_pace()
+    _check_habit()
     lives = len(BEFORE)
-    turned = 0
+    turned, met = 0, set()
     for seed in seeds:
         d = _draws(seed)
         mirror = d | dict(rule=-d["rule"])
         for task, world, h in worlds:
-            for points in "GBDIJL":
+            for points in "GBDIJLW":
                 for tests in (1, 4):
-                    for more in kinds + ((dict(cue="match"), dict(cue="coin")) if task == "periods" else ()):
+                    for more in kinds + ((dict(cue="match"), dict(cue="coin")) if task == "periods" else
+                                         (dict(habit=True, reset=True),)):
                         kind = dict(task=task, world=world, h=h, points=points, tests=tests) | more
                         life = live(d, **kind)
                         assert life["alive"] and life["reserve"] == 2. and life["lowest"] >= 1.
@@ -345,24 +389,26 @@ def _check(seeds=range(700_995_000, 700_995_004)):
                         assert np.allclose(life["chance"].sum(-1), 1., atol=1e-12)
                         way = task, more.get("erase", "real"), tests
                         assert abs(3 * (life["point"].sum() + life["held"]) - _owed(d, life, points, *way)) < 1e-9, kind
-                        assert life["held"] == 0. or points == "L" and way[:2] == ("free", "real"), kind
+                        assert life["held"] == 0. or points in "LW" and way[:2] == ("free", "real"), kind
                         if points == "L":
                             turned += _check_late(d, life, *way)
+                        elif points == "W":
+                            met |= _check_delayed(d, life, *way)
                         assert same(life, live(mirror, **kind)), kind    # no forecast is 0 where its sign is asked
                         lives += 2
             kind = dict(task=task, world=world, h=h)
             real, sham = (live(d, beta=0., erase=x, **kind) for x in ("real", "sham"))
             assert same(real, sham, "g", "chance", "w", "body", "base", "e", "fell", "lost")
-            shams = [live(d, points=p, erase="sham", **kind) for p in "GDIJL"]
+            shams = [live(d, points=p, erase="sham", **kind) for p in "GDIJLW"]
             assert all(same(shams[0], x) for x in shams[1:])
             none = [live(d, points=p, erase="none", **kind) for p in "GD"]
             assert same(*none) and np.array_equal(*none[0]["e"].T) and not none[0]["lost"].any()
-            lives += 9
+            lives += 10
         i, late, dd = (live(d, task="periods", points=p, world="by period", h=.5, cue="match") for p in "ILD")
         assert same(i, late, "g", "chance", "point", "w", "body", "base")
         assert np.array_equal(i["g"], dd["g"]) and np.allclose(i["point"], dd["point"], atol=1e-12)
         lives += 3
-    assert turned > 0                                            # or the case of 14.7 in a turning world was not met
+    assert turned > 0 and met == {LESSON, ERASE, REST}           # or a case of 14.7 or 14.11 was not met at all
     return lives
 
 
