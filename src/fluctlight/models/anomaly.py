@@ -164,10 +164,11 @@ def newborn(world):
     return life._replace(weights=zero, trace=zero), dict(memory(), belief=jnp.asarray(CHAINS[2], jnp.float32)[world])
 
 
-def spend(carry, marks, labels, noise, signs, other, leans, world, use, wait, full=False):
+def spend(carry, marks, labels, noise, signs, other, leans, world, use, wait, full=False, passed=1.):
     """Whole periods of life. use: which sources reach the choice of entrance; wait: rooms before today's taste may be used.
 
     carry: a newborn, or a life at the end of a period. other: another individual's signs, for the sham.
+    passed: 0 keeps the point for the own forecasts away from every update, while the forecasts go on (experiment 22).
     """
     go, plus = (jnp.asarray(c, jnp.float32)[world] for c in CHAINS[:2])
     looks = use[SOURCES.index("today")] > 0
@@ -179,7 +180,7 @@ def spend(carry, marks, labels, noise, signs, other, leans, world, use, wait, fu
         sign = jnp.where(t == 0, 1, signs[q])
         extra = signals(mind, leans[q], plus, sign, wait, t, looks)*use[:, None]
         pend, seen = visit(life, x, y, z, (fs.PLAIN + (fs.RICH-fs.PLAIN)*sign*leans[q]).astype(jnp.float32), extra)
-        after, clips, ok = fs.settle(pend, 1.)
+        after, clips, ok = fs.settle(pend, passed)
         taste = jnp.where(pend.active, jnp.sign(seen["eaten"]-fs.PLAIN), 0.).astype(jnp.int32)
         note = taste*leans[q][pend.gate]*(t > 0)
         now = jnp.where(note != 0, note, mind["today"])

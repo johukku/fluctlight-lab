@@ -6,7 +6,7 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜21Cの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜22Bの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -20,6 +20,49 @@ git log -1 --oneline
 nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
+
+<a id="when-to-check"></a>
+## 実験22・22Bと21Cの再点検　自分の判断を、いつ確かめるか
+
+[Astraの原案](experiments/phase1-when-to-check.md) · [点検・変更の説明・実行の記録](experiments/phase1-when-to-check-execution.md) · 確認の実行前記録：[21C再点検](results/when-to-check/recheck/confirm/prediction.md)・[22](results/when-to-check/main/confirm/prediction.md)・[22B](results/when-to-check/extend/confirm/prediction.md) · [結果](RESULTS.md#when-to-check)
+
+確認は一度だけの規則なので、`--stage confirm` は記録があれば開始を拒む。検算には保存記録を使う。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+for p in recheck main extend; do ./scripts/run_jax.sh python scripts/exp22.py --part $p --dry-run; done
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_checking.py'
+```
+
+`recheck` が21Cの再点検、`main` が22、`extend` が22B。`--dry-run` は計画外の種で8組を動かし、参照計算との照合とピークVRAMを表示する。何も保存しない。
+
+**実験コードを読み込まない別集計。** 異変の後に元へ戻る確率と、形の出やすさを、隠れた経路の足し上げで作り直す。その上で、22の15個、22Bの17個、21C再点検の11個の不等式の値・区間・判定と、全条件の一生の手取りを照合する。`--replay 3` は、三つの部分から3区画ずつを種から作り直し、摂取・支払い・生存・終わりの重みと、複製の結果のSHA-256を保存値と比べる（GPU）。
+
+```bash
+./scripts/run_jax.sh python scripts/check_checking.py
+./scripts/run_jax.sh python scripts/check_checking.py --replay 3
+```
+
+再生は本番と同じ組数で計算する。組数を変えると最後の桁が変わり、まれに僅差の選択が分かれて別の一生になる。本実行では、先頭32組を二通りの組数で動かし、食い違った一生の数を `summary.json` の `checks.again_apart` に残した。JAXの版やGPUが違う場合も、SHA-256は変わりうる。
+
+**図とリプレイ。** 図は保存記録だけを読む。リプレイは、選んだ一組の一生を種から動かし直し、摂取量・支払い・払う重みが保存値と一致しなければ止まる（GPU）。例を選ぶ規則は `replay_checking.py` の冒頭にある。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+R=docs/results/when-to-check
+./scripts/run_jax.sh python scripts/plot_checking.py $R /tmp/comparison.png
+./scripts/run_jax.sh python scripts/replay_checking.py $R/extend/confirm /tmp/split.gif --example split
+./scripts/run_jax.sh python scripts/replay_checking.py $R/extend/confirm /tmp/loss.gif --example loss
+```
+
+**記録の読み方。** 食べた量は全て1/8を単位とする整数。世界の順はA・B・C、形の順は「一度・二度」（22）または「その他・一度・二度」（22B）。
+
+- `main/confirm/decisions.npz`　未来の乱数を使う前に書いた、32期目の本人の状態と払う確率。
+- `main/confirm/units.npz`　locked は固定8室の摂取を96未来（配置3・鏡像2・各16本）で合計した値［組, 世界, 形, 次の期が古い側・新しい側, 枝］。枝の順は、本人・払う・払わない・後出し・偽の合図・無料。paid_own は本人の枝で払った回数、pay は払う重み、food・paid・last は一生の摂取・支払い回数・生きた期数。`_rest` は、本人と最強の固定規則だけを動かした残りの組。
+- `extend/confirm/units.npz`　food・paid・last［組, 世界, 条件］。条件の順は names。`|1` は役に立つ合図、`|0` は役に立たない合図。pay は最後の払う重み［組, 世界, 学ぶ条件, 形］で、払う確率は `1/(1+exp(−2w))`。copied_gain と copied_felt は、値段9通りでの確認の得と、本人が受け取った教訓。
+- `recheck/confirm/units.npz`　food・last と、own の三つの重み［組, 世界, 切る・通す, 形］。
+- `*/confirm/digest.txt`　区画ごとのSHA-256。行動列は先頭の少数の組だけを `checked.npz` に残した。
 
 <a id="anomaly"></a>
 ## 実験21・21B・21C　異変をどう受け止めるか
