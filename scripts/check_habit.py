@@ -1,5 +1,6 @@
 """Second count of experiments 23, 23B, 23C and the repeated price test from the saved records alone. NumPy only; imports no experiment code.
 
+--after prints the counts made after the confirmation (when lives ended, who was saved or lost, survivors alone); none is judged.
 --replay N also rebuilds N evenly spaced blocks of each part from their seeds (needs JAX and a GPU) and compares the
 SHA-256 with the archived digest. --old reads the nine prices of 22B again.
 """
@@ -232,6 +233,32 @@ def nine_old_prices():
                 print(f"  drawn on by the {text}: {min(r for r in np.roots(np.polyfit(p[i], m[i], deg)).real if r > 0)/v:.4f}")
 
 
+def after(root, stage):
+    """Counted after the results were known. Lives, not units: each of the three worlds of a unit is one life."""
+    half = lambda x: 1.96*x.std(ddof=1)/np.sqrt(len(x))
+    for name in ("main", "switch", "audit"):
+        a, s = load(root/name/stage)
+        b = Book(a, s)
+        last, n = a["last"].astype(int), b.n
+        for k in (k for k in n if k.split("|")[0] in ("F0", "F50", "F90", "F100", "R50", "R90", "W", "A", "sham W")):
+            v, dead = last[:, :, n[k]], last[:, :, n[k]] < 256
+            by = [100*(v[dead] < d).mean() for d in (16, 48)]
+            print(f"  {k:9s} net {b.gain[:, :, n[k]].mean():7.1f}  died {100*dead.mean():5.2f}%, of these by day 16 {by[0]:5.1f}%, by day 48 {by[1]:5.1f}%"
+                  f"  survivors' net {b.gain[:, :, n[k]][~dead].mean():7.1f}  days paid {a['paid'][:, :, n[k]].mean():5.1f}")
+        rows = [r for t in s["tables"].values() for r in t]
+        print(f"  resampled intervals give the same word in {sum(r['verdict'] == r.get('resampled_verdict', r['verdict']) for r in rows)} of {len(rows)} inequalities")
+        if name == "main":
+            for c in "UN":
+                x, y = (last[:, :, n[f"{k}|{c}"]] >= 48 for k in ("R90", "R50"))
+                print(f"  {c}, day 48, nine in ten against one half: {(x & ~y).sum()} lives saved, {(y & ~x).sum()} lost, of {x.size}")
+            d = b.food("R90|N")-b.food("F0")
+            print(f"  N, R90 - never: {d.mean():.1f} +- {half(d):.1f}")
+        if name == "audit":
+            for x, y in (("W|U", "F100|U"), ("W|N", "F0"), ("W|M", "A|M"), ("W|NU", "A|NU"), ("W|UN", "A|UN")):
+                d = b.food(x)-b.food(y)
+                print(f"  {x} - {y}: {d.mean():+.2f} +- {half(d):.2f}")
+
+
 JOBS = dict(price=price, main=main_part, switch=switch, audit=audit)
 
 
@@ -261,10 +288,13 @@ if __name__ == "__main__":
     parser.add_argument("--run", type=Path, help="one folder of runs/ instead of the archive (with --part)")
     parser.add_argument("--replay", type=int, default=0)
     parser.add_argument("--old", action="store_true", help="the nine prices of 22B only")
+    parser.add_argument("--after", action="store_true", help="counts made after the confirmation, nothing judged")
     parser.add_argument("--dry-run", action="store_true", help="the same as --old: reads one small file")
     o = parser.parse_args()
     if o.old or o.dry_run:
         nine_old_prices()
+    elif o.after:
+        after(o.root, o.stage)
     else:
         only = [o.part] if o.part else list(JOBS)
         for name in only:
