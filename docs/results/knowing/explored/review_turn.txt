@@ -1,0 +1,53 @@
+commit ea10ebed5d7788864c3b4b2221cd477655f9be74
+4096 units, seeds 701000001+i; L lasting, R turns round with chance 1/16; choices 97-192
+on
+   self       error L 0.0737 R 0.6199 both 0.3468;  visits L 17.9 R 49.2 N 13.9; R share of L+R 0.733
+   borrowed   error L 0.0711 R 0.6200 both 0.3456;  visits L 17.9 R 49.2 N 13.9; R share of L+R 0.733
+   mirror     error L 0.0571 R 0.7151 both 0.3861;  visits L 49.2 R 17.9 N 13.9; R share of L+R 0.267
+   anywhere   error L 0.0633 R 0.6782 both 0.3707;  visits L 27.0 R 27.0 N 27.0; R share of L+R 0.499
+   not noise  error L 0.0540 R 0.6405 both 0.3472;  visits L 40.5 R 40.5 N 0.0; R share of L+R 0.500
+   best       error L 0.0802 R 0.5268 both 0.3035;  visits L 9.3 R 71.7 N 0.0; R share of L+R 0.885
+off
+   self       error L 0.0647 R 0.6930 both 0.3788;  visits L 23.3 R 23.2 N 23.4; R share of L+R 0.500
+   borrowed   error L 0.0648 R 0.6935 both 0.3791;  visits L 23.3 R 23.2 N 23.4; R share of L+R 0.500
+   mirror     error L 0.0638 R 0.6920 both 0.3779;  visits L 23.2 R 23.3 N 23.4; R share of L+R 0.500
+   anywhere   error L 0.0663 R 0.6898 both 0.3781;  visits L 23.3 R 23.3 N 23.3; R share of L+R 0.500
+   not noise  error L 0.0544 R 0.6570 both 0.3557;  visits L 34.9 R 35.0 N 0.0; R share of L+R 0.500
+   best       error L 0.0904 R 0.5515 both 0.3209;  visits L 7.7 R 62.2 N 0.0; R share of L+R 0.890
+on, never turns
+   self       error L 0.0649 R 0.0641 both 0.0645;  visits L 26.9 R 26.8 N 19.9; R share of L+R 0.499
+   borrowed   error L 0.0639 R 0.0640 both 0.0640;  visits L 26.9 R 26.8 N 19.9; R share of L+R 0.499
+   mirror     error L 0.0633 R 0.0628 both 0.0630;  visits L 26.8 R 26.9 N 19.9; R share of L+R 0.501
+   anywhere   error L 0.0647 R 0.0633 both 0.0640;  visits L 24.6 R 24.6 N 24.6; R share of L+R 0.500
+   not noise  error L 0.0543 R 0.0529 both 0.0536;  visits L 36.9 R 36.8 N 0.0; R share of L+R 0.500
+   best       error L 0.0328 R 0.0322 both 0.0325;  visits L 37.1 R 36.6 N 0.0; R share of L+R 0.496
+off, never turns
+   self       error L 0.0647 R 0.0632 both 0.0640;  visits L 23.3 R 23.2 N 23.4; R share of L+R 0.500
+   borrowed   error L 0.0648 R 0.0649 both 0.0648;  visits L 23.3 R 23.2 N 23.4; R share of L+R 0.500
+   mirror     error L 0.0638 R 0.0626 both 0.0632;  visits L 23.2 R 23.3 N 23.4; R share of L+R 0.500
+   anywhere   error L 0.0663 R 0.0650 both 0.0657;  visits L 23.3 R 23.3 N 23.3; R share of L+R 0.500
+   not noise  error L 0.0544 R 0.0533 both 0.0539;  visits L 34.9 R 35.0 N 0.0; R share of L+R 0.500
+   best       error L 0.0332 R 0.0324 both 0.0328;  visits L 35.3 R 34.6 N 0.0; R share of L+R 0.495
+on, fades
+   self       error L 0.0666 R 0.6633 both 0.3649;  visits L 21.2 R 33.3 N 20.5; R share of L+R 0.611
+   borrowed   error L 0.0667 R 0.6628 both 0.3648;  visits L 21.2 R 33.3 N 20.5; R share of L+R 0.611
+   mirror     error L 0.0581 R 0.6988 both 0.3784;  visits L 33.3 R 21.2 N 20.5; R share of L+R 0.389
+   anywhere   error L 0.0647 R 0.6843 both 0.3745;  visits L 25.0 R 25.0 N 25.0; R share of L+R 0.500
+   not noise  error L 0.0541 R 0.6492 both 0.3516;  visits L 37.5 R 37.6 N 0.0; R share of L+R 0.501
+   best       error L 0.0845 R 0.5397 both 0.3121;  visits L 8.5 R 66.6 N 0.0; R share of L+R 0.887
+on, beta 2
+   self       error L 0.1451 R 0.5734 both 0.3592;  visits L 12.4 R 70.3 N 7.1; R share of L+R 0.850
+   borrowed   error L 0.1340 R 0.5713 both 0.3527;  visits L 12.4 R 70.3 N 7.1; R share of L+R 0.850
+   mirror     error L 0.0706 R 0.7425 both 0.4065;  visits L 70.3 R 12.4 N 7.1; R share of L+R 0.150
+   anywhere   error L 0.0602 R 0.6709 both 0.3655;  visits L 30.0 R 30.0 N 29.9; R share of L+R 0.500
+   not noise  error L 0.0535 R 0.6288 both 0.3412;  visits L 44.9 R 45.0 N 0.0; R share of L+R 0.500
+   best       error L 0.0696 R 0.5099 both 0.2897;  visits L 10.4 R 79.5 N 0.0; R share of L+R 0.884
+   borrowed - self, error of both: -0.00125 +- 0.00176
+   mirror - self, error of both: +0.03929 +- 0.00273
+   anywhere - self, error of both: +0.02393 +- 0.00215
+   not noise - self, error of both: +0.00043 +- 0.00193
+   best - self, error of both: -0.04334 +- 0.00186
+  E3 (on - off at L) +0.00900 +- 0.00151  the same where nothing turns +0.00018 +- 0.00111
+  E6 (off - on, both) +0.03201 +- 0.00165   at R only (off - on) +0.07303 +- 0.00305
+  E2 on at R +0.61993 +- 0.00426  off at R +0.69296 +- 0.00424
+13.4 s
