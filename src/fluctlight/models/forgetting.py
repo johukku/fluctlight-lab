@@ -19,7 +19,7 @@ FAVOUR, CLEAR, AFTER = .05, .5, 16                          # point of the contr
 KNOWN = (.05, .10, .20)                                     # reducible error at which it counts as learned; the middle one is judged
 LESSON, ERASE, REST = range(3)                              # choices. Where life has periods: 0 keeps, 1 erases, and the lesson follows anyway
 PERIODS, FREE = range(2)                                    # tasks
-GAIN, BALANCE, DEBT, AT_ONCE, OLD_TEST, FIXED = range(6)    # the point: G, B, D, I, J; FIXED: a control
+GAIN, BALANCE, DEBT, AT_ONCE, OLD_TEST, FIXED, LATER = range(7)      # the point: G, B, D, I, J; a control; L: the loss of I, delivered with the next lesson
 REAL, SHAM, NONE = range(3)                                 # erasing works, only costs, is not on offer
 ALONE, MATCH, COIN, SURE = range(4)                         # which of two sets of weights chooses: always the first; does the hint fit; a coin; am I certain
 LEARNED, NEVER, ALWAYS, RULE = range(4)                     # who decides at the opening of a period: the weights, or a fixed answer
@@ -93,8 +93,9 @@ def life(z, w_):
         new = jnp.where(lesson, taught(left, y), left)
         a, b, u, exam = m["kept"], left[own], new[own], m["exam"]
         gain = loss(v, b)-loss(v, u)
+        owed = m["owed"]+jnp.where(erased & (w_["points"] == LATER), loss(v, mine)-loss(v, b), 0.)
         after_lesson = jnp.select([w_["points"] == BALANCE, w_["points"] == DEBT, w_["points"] == FIXED],
-                                  [loss(exam, a)-loss(v, u), loss(v, a)-loss(v, u), jnp.where(opening, 3*FAVOUR*(g == w_["favoured"]), gain)], gain)
+                                  [loss(exam, a)-loss(v, u), loss(v, a)-loss(v, u), jnp.where(opening, 3*FAVOUR*(g == w_["favoured"]), gain)], gain+owed)
         at_erasing = jnp.select([w_["points"] == AT_ONCE, w_["points"] == OLD_TEST], [loss(v, mine)-loss(v, b), loss(exam, mine)-loss(exam, b)], 0.)
         point = (jnp.where(lesson, after_lesson, 0.)+jnp.where(erased, at_erasing, 0.))/3
         # the second move: the same meal for everyone
@@ -112,7 +113,7 @@ def life(z, w_):
             3*point, jnp.where(lesson, e(a)-m["was"], 0.), jnp.where(lesson, e(b)-e(a), 0.), jnp.where(lesson, 2*(tested-mean)*(u-b), 0.), jnp.where(lesson, 2*(tested-mean)*(u-a), 0.),
             jnp.where(erased, b-mine, 0.)*jnp.where(w_["points"] == OLD_TEST, 2*asked-mine-b, 2*tested-mine-b)])
         now = dict(alive=ok2, body=b2, reserve=s2, w=w2, base=base2, trace=trace2, theta=new, rule=rule,
-                   kept=jnp.where(lesson, u, a), exam=jnp.where(lesson, v, exam), was=jnp.where(lesson, e(u), m["was"]), books=books, since=since,
+                   kept=jnp.where(lesson, u, a), exam=jnp.where(lesson, v, exam), owed=jnp.where(lesson, 0., owed), was=jnp.where(lesson, e(u), m["was"]), books=books, since=since,
                    blank=jnp.where(lesson, False, m["blank"] | erased),
                    fell=m["fell"]+(erased & (e(old)[:, None] <= jnp.array(KNOWN))), lost=m["lost"]+jnp.where(erased, e(0.)-e(old), 0.),
                    push=m["push"]+here[:, None]*f.WEIGHT_LR*w_["pace"]*w_["beta"]*point*trace2.sum(0), points=m["points"]+here*point,
@@ -123,13 +124,13 @@ def life(z, w_):
     exam = (z["rule"]*z["exam"]).astype(jnp.float32)
     zero, first = jnp.zeros((2, 3)), (theta-TRUE*z["rule"])**2
     start = dict(alive=jnp.bool_(True), body=jnp.float32(6.), reserve=jnp.float32(2.), w=zero, base=jnp.float32(0.), trace=zero, theta=jnp.stack([theta, theta]), rule=z["rule"].astype(jnp.int32),
-                 kept=theta, exam=exam, was=first, books=jnp.zeros(6), since=jnp.int32(10**6), blank=jnp.bool_(False), fell=jnp.zeros((2, 3), jnp.int32), lost=jnp.zeros(2),
+                 kept=theta, exam=exam, owed=jnp.float32(0.), was=first, books=jnp.zeros(6), since=jnp.int32(10**6), blank=jnp.bool_(False), fell=jnp.zeros((2, 3), jnp.int32), lost=jnp.zeros(2),
                  push=jnp.zeros((3, 3)), points=jnp.zeros(3), counts=jnp.zeros(3), clips=jnp.int32(0))
     end, r = jax.lax.scan(step, start, jnp.arange(z["v"].shape[0]))
     # the ledger: the points again, from errors under the true rule and the slips of the test examples
     c = end["books"]
-    from_errors = jnp.select([w_["points"] == BALANCE, w_["points"] == DEBT, (w_["points"] == AT_ONCE) | (w_["points"] == OLD_TEST)],
-                             [loss(exam, theta)-loss(end["exam"], end["kept"]), first-end["was"]+c[1]+c[4], first-end["was"]+c[1]+c[2]+c[3]+c[5]], first-end["was"]+c[1]+c[2]+c[3])
+    from_errors = jnp.select([w_["points"] == BALANCE, w_["points"] == DEBT, (w_["points"] == AT_ONCE) | (w_["points"] == OLD_TEST) | (w_["points"] == LATER)],
+                             [loss(exam, theta)-loss(end["exam"], end["kept"]), first-end["was"]+c[1]+c[4], first-end["was"]+c[1]+c[2]+c[3]+c[5]-end["owed"]], first-end["was"]+c[1]+c[2]+c[3])
     return dict(end, unbalanced=jnp.where(w_["points"] == FIXED, 0., c[0]-from_errors)), r
 
 

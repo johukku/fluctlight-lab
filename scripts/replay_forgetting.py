@@ -139,7 +139,7 @@ def frame(x, q, case, told):
                 for t in np.flatnonzero(x["turned"][c]):
                     d.line([at(t, low), at(t, high)], fill="#7f6fb5", width=S)
             return at
-        at = panel("選ぶ確率", 250, 340, 0, 1, ((0, "0%"), (.5, "50%"), (1, "100%")))
+        at = panel("選ぶ確率", 256, 340, 0, 1, ((0, "0%"), (.5, "50%"), (1, "100%")))
         if q > 1:
             for k, _, color in reversed(who):
                 if periods:                                 # the chance is used at the opening only

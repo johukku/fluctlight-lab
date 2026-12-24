@@ -13,7 +13,7 @@ from statistics import NormalDist
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-FAMILY = dict(plain=13, free=13, change=13, timing=7, aware=5, rare=6, patient=5)       # inequalities judged together
+FAMILY = dict(plain=13, free=13, change=13, timing=8, aware=5, rare=6, patient=5)       # inequalities judged together
 CHANCES = {"1/2": .5, "1/4": .25, "1/8": .125, "1/16": .0625, "1/32": .03125, "1/64": .015625, "0": 0.}
 
 
@@ -59,7 +59,7 @@ def change(z):
 
 def timing(z):
     p, e = (lambda life, what: z.get("late", life, 0, what)), (lambda life: z.get("e", life, 0))
-    return [p("G sham", 1)-p("I", 1), e("D")-e("I"), e("G")-e("I"), p("D", 0)-p("off", 0), e("J")-e("I"), e("G turning")-e("I turning"), z.get("e_turned", "I turning")-z.get("e_turned", "G turning")]
+    return [p("G sham", 1)-p("I", 1), e("D")-e("I"), e("G")-e("I"), p("D", 0)-p("off", 0), e("J")-e("I"), e("G turning")-e("I turning"), z.get("e_turned", "I turning")-z.get("e_turned", "G turning"), e("L")-e("I")]
 
 
 def aware(z):
@@ -229,7 +229,8 @@ def second(folder, part, units):
             q = forgetting_second.live(tape, **how, beta=float(np.float32(w["beta"])), alpha=float(np.float32(w["alpha"])), h=float(np.float32(w["h"])), taught=bool(w["taught"]), first=None if w["first"] < 0 else w["first"],
                                        tests=w["tests"], reset=bool(w["reset"]))
             assert np.array_equal(q["g"], r["g"][u, i, :stop]), (part, name, u)
-            pairs = [("chance", q["chance"], full["chance"][u, i, :stop]), ("point", q["point"], full["point"][u, i, :stop]), ("error", q["e"], full["e"][u, i, :stop])]
+            drawn = (q["kit"] >= 0) & (how["mind"] == "learned")    # elsewhere it writes 1 for the only answer that is open
+            pairs = [("chance", q["chance"][drawn], full["chance"][u, i, :stop][drawn]), ("point", q["point"], full["point"][u, i, :stop]), ("error", q["e"], full["e"][u, i, :stop])]
             if stop == s["slots"]:
                 pairs += [("w", q["w"], r["w"][u, i]), ("stock", q["body"]+q["reserve"], r["stock"][u, i]), ("fell", q["fell"], r["fell"][u, i]), ("lost", q["lost"], r["lost"][u, i])]
             for k, a, b in pairs:

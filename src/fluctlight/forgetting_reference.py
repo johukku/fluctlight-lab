@@ -27,7 +27,7 @@ def lives(z, how, force=None):
     held, exam = theta[:, 0].copy(), z["exam"]*rule[:, None]
     body, reserve, alive = np.full(n, 6.), np.full(n, 2.), np.ones(n, bool)
     w, trace, usual = np.zeros((n, 2, 3)), np.zeros((n, 2, 3)), np.zeros(n)
-    awaits = np.zeros(n, bool)                              # erased since the last lesson
+    awaits, owed = np.zeros(n, bool), np.zeros(n)           # erased since the last lesson; and what that will cost at the next one, where it is not charged at once
     out = dict(g=np.zeros((n, slots), int), lead=np.full((n, slots), np.inf), chance=np.zeros((n, slots, 2, 3)), e=np.zeros((n, slots, 2)), point=np.zeros((n, slots)), theta=np.zeros((n, slots, 2)),
                which=np.zeros((n, slots), int), fell=np.zeros((n, 2, 3)), lost=np.zeros((n, 2)), push=np.zeros((n, 3, 3)), points=np.zeros((n, 3)))
 
@@ -99,7 +99,8 @@ def lives(z, how, force=None):
         # the points
         gain = loss(v, before)-loss(v, after)
         kind = how["points"]
-        at_lesson = np.where(kind == 1, loss(exam, held)-loss(v, after), np.where(kind == 2, loss(v, held)-loss(v, after), gain))
+        owed = np.where((kind == 6) & erases, owed+loss(v, mine)-loss(v, before), owed)
+        at_lesson = np.where(kind == 1, loss(exam, held)-loss(v, after), np.where(kind == 2, loss(v, held)-loss(v, after), gain+owed))
         at_lesson = np.where((kind == 5) & opening, .15*(g == how["favoured"]), at_lesson)
         at_once = np.where(kind == 3, loss(v, mine)-loss(v, before), np.where(kind == 4, loss(exam, mine)-loss(exam, before), 0.))
         point = np.where(lesson, at_lesson, 0.)/3+np.where(erases, at_once, 0.)/3
@@ -111,7 +112,7 @@ def lives(z, how, force=None):
         row = np.where(~lesson, 2, np.where(awaits | erases, 0, 1))
         out["push"][each, row] += (1.5*how["pace"]*how["beta"]*point)[:, None]*trace.sum(1)
         out["points"][each, row] += point
-        awaits = np.where(lesson, False, awaits | erases)
+        awaits, owed = np.where(lesson, False, awaits | erases), np.where(lesson, 0., owed)
         held, exam = np.where(lesson, after, held), np.where(lesson[:, None], v, exam)
         out["e"][:, t], out["point"][:, t], out["theta"][:, t] = e(theta), point, theta
     return dict(out, w=w, base=usual, body=body, reserve=reserve, alive=alive)

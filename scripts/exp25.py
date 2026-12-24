@@ -59,7 +59,7 @@ def draw(seeds, part):
 
 # ---- ways of living ----
 
-PAY = dict(G=m.GAIN, D=m.DEBT, B=m.BALANCE, I=m.AT_ONCE, J=m.OLD_TEST)
+PAY = dict(G=m.GAIN, D=m.DEBT, B=m.BALANCE, I=m.AT_ONCE, J=m.OLD_TEST, L=m.LATER)
 
 
 def usual(**k):
@@ -101,7 +101,7 @@ def timing_ways():
     out = {}
     for w, x in {"": {}, " turning": dict(world=m.BY_SLOT, h=1/32)}.items():
         way = functools.partial(m.way, task=m.FREE, **x)
-        out.update({n+w: way(points=PAY[n]) for n in "GDIJB"})
+        out.update({n+w: way(points=PAY[n]) for n in "GDIJBL"})
         out.update({"G sham"+w: way(erase=m.SHAM), "off"+w: way(beta=0.)})
     return out
 
@@ -248,7 +248,7 @@ def check(part, z, r, full, ways, audit):
 # ---- all lives of a part ----
 
 FOLLOWED = dict(                                            # lives whose every choice goes into the record
-    plain=None, change=None, free=("G", "D", "B", "G sham", "off", "none", "G new", "D new"), timing=("G", "D", "I", "J", "G turning", "I turning"), aware=(), rare=("G 1/2", "D 1/2", "D 1/32"), patient=())
+    plain=None, change=None, free=("G", "D", "B", "G sham", "off", "none", "G new", "D new"), timing=("G", "D", "I", "J", "L", "G turning", "I turning"), aware=(), rare=("G 1/2", "D 1/2", "D 1/32"), patient=())
 KEEP = dict(                                                # numbers per unit that go into the record, and for which lives (None: all)
     plain=dict(late=None, e_late=None, odds=lambda n: n.endswith("first"), first=lambda n: n.endswith("first"), e_first=lambda n: n.endswith("first")),
     free=dict(late=None, e=None, e_end=("G", "D", "B", "G sham", "off", "none"), fell=None, lost=("G", "D", "B", "G sham", "off")),
@@ -408,8 +408,8 @@ def differences(part, k, ways):
         return out
     if part == "timing":
         out = {f"{what}, {a}{w} - {b}{w}": d(f(a+w), f(b+w)) for what, f in (("chance of erasing", k.chance), ("chance of a lesson", lambda n: k.chance(n, 0)), ("rounds", k.rounds), ("error", k.error)) for w in ("", " turning")
-               for a, b in (("G", "I"), ("D", "I"), ("J", "I"), ("G", "D"), ("off", "I"), ("off", "D"), ("off", "G"), ("B", "D"))}
-        out.update({f"error in the 16 slots after a turn, {a} - {b}": st.short((lambda x: x[np.isfinite(x)])(k.of("e_turned", a+" turning")-k.of("e_turned", b+" turning"))) for a, b in (("I", "G"), ("D", "G"), ("J", "I"), ("off", "I"), ("G sham", "G"), ("I", "D"))})
+               for a, b in (("G", "I"), ("D", "I"), ("J", "I"), ("L", "I"), ("L", "D"), ("G", "D"), ("off", "I"), ("off", "D"), ("off", "G"), ("B", "D"))}
+        out.update({f"error in the 16 slots after a turn, {a} - {b}": st.short((lambda x: x[np.isfinite(x)])(k.of("e_turned", a+" turning")-k.of("e_turned", b+" turning"))) for a, b in (("I", "G"), ("D", "G"), ("J", "I"), ("L", "I"), ("off", "I"), ("G sham", "G"), ("I", "D"))})
         return out
     if part == "patient":
         e, times = lambda n: k.error(n, what="e_late"), (".5", ".8", ".95")

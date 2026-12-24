@@ -135,7 +135,8 @@ def broad():
             "G sees": m.way(task=m.FREE, cue=m.SURE, reset=1, beta=2.), "D coin": m.way(points=m.DEBT, world=m.BY_PERIOD, h=.5, cue=m.COIN), "rule": m.way(world=m.BY_PERIOD, h=.25, cue=m.MATCH, mind=m.RULE),
             "always": m.way(mind=m.ALWAYS), "sham": m.way(task=m.FREE, erase=m.SHAM, beta=2.), "none": m.way(task=m.FREE, erase=m.NONE), "pays": m.way(points=m.FIXED, erase=m.SHAM, favoured=1), "first": m.way(points=m.DEBT, first=1),
             "I match": m.way(points=m.AT_ONCE, world=m.BY_PERIOD, h=.5, cue=m.MATCH, beta=2.), "J": m.way(points=m.OLD_TEST, beta=2.),
-            "long": m.way(task=m.FREE, points=m.AT_ONCE, left=.95, pace=m.reach(.8)/m.reach(.95)), "short": m.way(task=m.FREE, points=m.DEBT, left=.5, pace=m.reach(.8)/m.reach(.5), beta=2.)}
+            "long": m.way(task=m.FREE, points=m.AT_ONCE, left=.95, pace=m.reach(.8)/m.reach(.95)), "short": m.way(task=m.FREE, points=m.DEBT, left=.5, pace=m.reach(.8)/m.reach(.5), beta=2.),
+            "L free": m.way(task=m.FREE, points=m.LATER, beta=2.), "L turning": m.way(task=m.FREE, points=m.LATER, world=m.BY_SLOT, h=1/8, beta=2., alpha=.01), "L": m.way(points=m.LATER, beta=2.)}
 
 
 class LifeTest(unittest.TestCase):
@@ -159,7 +160,7 @@ class LifeTest(unittest.TestCase):
             g, periods = self.got[name]["g"], way["task"] == m.PERIODS
             turns = (TAPE["turn"] < np.float32(way["h"])) & ((way["world"] == m.BY_SLOT) | ((way["world"] == m.BY_PERIOD) & (np.arange(g.shape[1]) % m.PERIOD == 0)))
             h = st.history(TAPE, g, periods, way["erase"] == m.REAL, way["taught"] > 0, turns)
-            np.testing.assert_allclose(st.points_of("GBDIJ"[way["points"]], h, g, periods), self.got[name]["slot_point"], atol=1e-5, err_msg=name)
+            np.testing.assert_allclose(st.points_of("GBDIJ?L"[way["points"]], h, g, periods), self.got[name]["slot_point"], atol=1e-5, err_msg=name)
             own = 0 if way["erase"] == m.REAL else 1
             np.testing.assert_allclose((h["after"]-.8*h["rule"])**2, self.got[name]["slot_e"][..., own], atol=1e-5, err_msg=name)
 
@@ -203,16 +204,36 @@ class LifeTest(unittest.TestCase):
     def test_what_cannot_differ(self):
         """A sham changes no forecast, so every account is the same; without erasing on offer too; without points nobody can tell what an action does."""
         for task in (m.PERIODS, m.FREE):
-            r = live({**{f"sham {p}": m.way(task=task, points=p, erase=m.SHAM) for p in (m.GAIN, m.DEBT, m.AT_ONCE, m.OLD_TEST)},
+            r = live({**{f"sham {p}": m.way(task=task, points=p, erase=m.SHAM) for p in (m.GAIN, m.DEBT, m.AT_ONCE, m.OLD_TEST, m.LATER)},
                       **{f"none {p}": m.way(task=task, points=p, erase=m.NONE) for p in (m.GAIN, m.DEBT)}, "off": m.way(task=task, beta=0.), "off sham": m.way(task=task, beta=0., erase=m.SHAM)})
-            for a, b in (("sham 0", "sham 2"), ("sham 0", "sham 3"), ("sham 0", "sham 4"), ("none 0", "none 2"), ("off", "off sham")):
+            for a, b in (("sham 0", "sham 2"), ("sham 0", "sham 3"), ("sham 0", "sham 4"), ("sham 0", "sham 6"), ("none 0", "none 2"), ("off", "off sham")):
                 for k in ("g", "slot_chance", "stock", "w"):
                     np.testing.assert_array_equal(r[a][k], r[b][k])
             self.assertTrue((r["sham 0"]["g"] != r["off"]["g"]).any())
             self.assertTrue((r["none 0"]["g"] != m.ERASE).all())
-        r = live({n: m.way(points=p, beta=2.) for n, p in (("I", m.AT_ONCE), ("D", m.DEBT))})
+        r = live({n: m.way(points=p, beta=2.) for n, p in (("I", m.AT_ONCE), ("D", m.DEBT), ("L", m.LATER))})
         np.testing.assert_array_equal(r["I"]["g"], r["D"]["g"])                      # with a lesson in the same slot the two are one
         np.testing.assert_allclose(r["I"]["slot_point"], r["D"]["slot_point"], atol=1e-6)
+        np.testing.assert_array_equal(r["I"]["slot_point"], r["L"]["slot_point"])
+
+    def test_the_same_loss_later(self):
+        """L beside I on one path of answers: the same amounts, held back until the next lesson; the rest of the points is that of G."""
+        r = live({"L": m.way(task=m.FREE, points=m.LATER, beta=2.)})["L"]
+        h = st.history(TAPE, r["g"], False, True)
+        at_once, plain, late = (st.points_of(k, h, r["g"], False) for k in "IGL")
+        for u in range(len(SEEDS)):
+            waiting, seen = 0., 0
+            for t in range(192):
+                g = r["g"][u, t]
+                if g == 1:
+                    waiting += at_once[u, t]
+                    self.assertEqual(float(r["slot_point"][u, t]), 0.)
+                if g == 0:
+                    self.assertAlmostEqual(float(r["slot_point"][u, t]), plain[u, t]+waiting, 5)
+                    seen += waiting != 0
+                    waiting = 0.
+            self.assertGreater(seen, 3)
+            self.assertAlmostEqual(late[u].sum()+waiting, at_once[u].sum(), 9)
 
     def test_the_body_pays_for_lessons_and_erasing_alike(self):
         for name, way in broad().items():
@@ -399,16 +420,16 @@ class RecordTest(unittest.TestCase):
 
     def test_the_verdict_needs_both_intervals(self):
         rng = np.random.default_rng(0)
-        x = rng.normal(size=(2000, 7))*.01+np.array([.02, 0, .02, .01, 0, .05, -.05])
+        x = rng.normal(size=(2000, 8))*.01+np.array([.02, 0, .02, .01, 0, .05, -.05, .03])
         rows = st.table("timing", x, 2000)
-        self.assertEqual([r["verdict"] for r in rows], ["support", "reject", "hold", "hold", "support", "support", "support"])
-        self.assertEqual(st.table("timing", np.zeros((50, 7)), 200)[0]["verdict"], "hold")
+        self.assertEqual([r["verdict"] for r in rows], ["support", "reject", "hold", "hold", "support", "support", "support", "support"])
+        self.assertEqual(st.table("timing", np.zeros((50, 8)), 200)[0]["verdict"], "hold")
         holes = x.copy()
         holes[::2, 6] = np.nan
         last = st.table("timing", holes, 500)[6]
         self.assertEqual(last["n"], 1000)
         self.assertAlmostEqual(last["mean"], float(np.nanmean(holes[:, 6])), 12)
-        self.assertEqual({p: st.TESTS[p] for p in st.TESTS}, dict(plain=13, free=13, change=13, timing=7, aware=5, rare=6, patient=5))
+        self.assertEqual({p: st.TESTS[p] for p in st.TESTS}, dict(plain=13, free=13, change=13, timing=8, aware=5, rare=6, patient=5))
 
     def test_choices_as_bits(self):
         g = np.random.default_rng(0).integers(0, 3, (4, 5, 192)).astype(np.uint8)

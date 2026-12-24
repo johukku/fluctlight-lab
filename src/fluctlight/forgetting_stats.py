@@ -69,7 +69,7 @@ def change(k):
 def timing(k):
     turned = k.of("e_turned", "I turning")-k.of("e_turned", "G turning")
     return np.stack([k.chance("G sham")-k.chance("I"), k.error("D")-k.error("I"), k.error("G")-k.error("I"), k.chance("D", 0)-k.chance("off", 0), k.error("J")-k.error("I"),
-                     k.error("G turning")-k.error("I turning"), turned], 1)
+                     k.error("G turning")-k.error("I turning"), turned, k.error("L")-k.error("I")], 1)
 
 
 def aware(k):
@@ -96,7 +96,8 @@ ROWS = dict(                                                # name, limit (a num
     change=[("C1 erasing when the rule has turned - when not, D - D with a coin for a hint", .02, .005), ("C2 D: error if it erased as often without looking - error", .01, .003),
             ("C3 rule turned: error, G - D", .01, .004), ("C4 rule stays: error, G - D", .005, .003)],
     timing=[("D1 chance of erasing, sham - I", .01, .004), ("D2 error, D - I", .02, .005), ("D3 error, G - I", .02, .005), ("D4 chance of a lesson, D - no points", .01, .004),
-            ("D5 error, J - I", (-.02, .02), .005), ("D6 rule turns: error, G - I", .02, .005), ("D7 rule turns: error in the 16 slots after, I - G", (-np.inf, .02), .005)],
+            ("D5 error, J - I", (-.02, .02), .005), ("D6 rule turns: error, G - I", .02, .005), ("D7 rule turns: error in the 16 slots after, I - G", (-np.inf, .02), .005),
+            ("D8 error, L - I: the same loss, with the next lesson - at once", .02, .005)],
     aware=[("E1 sees: chance of erasing when certain, G - its sham", .05, .01), ("E2 sees: error, G - I", .05, .01), ("E3 G: error, sees - does not", .02, .01),
            ("E4 does not see: error, G - D", .02, .01), ("E5 sees: error, D - I", .02, .01)],
     rare=[("F1 1/2: error, always - D", .01, .004), ("F2 1/2: error, D - rule", .01, .004), ("F3 1/32: error, D - never", .01, .004), ("F4 1/64: error, rule - never", .005, .002),
@@ -163,13 +164,19 @@ def history(z, g, periods, erase_works, taught=True, turns=None):
 
 
 def points_of(way, h, g, periods):
-    """The points of a life from its choices and the draws. way: G, B, D, I or J."""
+    """The points of a life from its choices and the draws. way: G, B, D, I, J or L."""
     loss = lambda v, x: (v-x)**2
     lesson, erased = periods | (g == 0), g == 1
     v, u = h["test"], h["after"]
     after = dict(B=lambda: loss(h["exam"], h["held"])-loss(v, u), D=lambda: loss(v, h["held"])-loss(v, u)).get(way, lambda: loss(v, h["before"])-loss(v, u))()
-    at_once = dict(I=lambda: loss(v, h["start"])-loss(v, h["before"]), J=lambda: loss(h["exam"], h["start"])-loss(h["exam"], h["before"])).get(way, lambda: np.zeros_like(v))()
-    return (np.where(lesson, after, 0)+np.where(erased, at_once, 0))/3
+    at_once = dict(I=lambda: loss(v, h["start"])-loss(v, h["before"]), L=lambda: loss(v, h["start"])-loss(v, h["before"]), J=lambda: loss(h["exam"], h["start"])-loss(h["exam"], h["before"])).get(way, lambda: np.zeros_like(v))()
+    losses = np.where(erased, at_once, 0)
+    if way == "L":                                          # each loss waits for the next lesson; what no lesson follows is never charged
+        total = np.cumsum(losses, 1)
+        settled = np.maximum.accumulate(np.where(lesson, np.arange(lesson.shape[1]), -1), 1)
+        before = np.concatenate([np.full((len(g), 1), -1), settled[:, :-1]], 1)
+        losses = np.where(lesson, total-np.where(before >= 0, np.take_along_axis(total, np.maximum(before, 0), 1), 0), 0)
+    return (np.where(lesson, after, 0)+losses)/3
 
 
 def rounds(h, g, limit, turning=False):
