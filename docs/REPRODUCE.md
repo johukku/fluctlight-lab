@@ -6,7 +6,7 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜25Hの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜26の確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -20,6 +20,40 @@ git log -1 --oneline
 nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
+
+<a id="settlement"></a>
+## 実験26　練習時の精算と、その後の練習
+
+[結果](RESULTS.md#settlement) · [承認計画](experiments/phase1-settlement.md) · [確認前に固定した組数](experiments/phase1-settlement-execution.md) · [全資料](results/settlement/)
+
+### 保存した記録から判定と表示を再現する
+
+WSLのネイティブ領域で、リポジトリのルートから実行する。図にはWindowsのメイリオ太字（`/mnt/c/Windows/Fonts/meiryob.ttc`）を使う。確認実行用のコマンドは再実行しない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python scripts/report_settlement.py --dry-run
+out="$(mktemp -d)"
+./scripts/run_jax.sh python scripts/report_settlement.py --audit "$out/audit.json" --draw "$out/figures"
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_settlement.py'
+```
+
+- 再集計はCPU。`--audit` と `--draw` は省略できる。指定がなくても保存値から四列、選例と区間を再計算する。`--audit` は種から見本だけを復元し、[全組の行動](results/settlement/confirm/units.npz)を固定したまま点と誤差を再構成する。新しい行動は選ばない。[照合結果](results/settlement/audit.json)の `posthoc` は初回精算などの事後分析。確認実行内の先頭32組だけは、選択からの倍精度照合も行った。
+- `units.npz` の順序は `names`（L、Lp、I、L0、Lp0、plain）。`g` は組×条件×192枠、練習0・消去1・休み2。`points` は全点、`q` はそのうち次の練習に持ち越した精算分。`theta`、`chance`、`error` は主比較二条件だけで、行動後の予測、行動前の練習確率、行動後の外れ。`x` は判定に使った差で、練習だけはL′からLを引く。
+- [非ゼロ精算の記録](results/settlement/confirm/payments.npz)は二条件の各履歴で、同じ精算直前の状態から通常の更新と補正を計算した。`unit`、`way`、`slot` は0始まり。`ordinary` と `adjusted` はそれぞれの更新直後の三択確率、`direct` は通常の重みから持ち越し分を除いた重みを引いたベクトル。`px_gap` と `odds_gap` は消去確率と練習対休みの対数確率比の検査。`summary.json` の最大差の枠番号は1始まり。
+- `--draw` は[比較図](results/settlement/figures/comparison.png)、[48枠別の値](results/settlement/figures/by48.csv)、[選例と補助集計](results/settlement/figures/examples.json)とGIF二本を作る。26aの差が平均に最も近い種302006859が[通常例](results/settlement/figures/usual.gif)、負の組の中央値に最も近い種302002915が[逆の例](results/settlement/figures/reverse.gif)。同距離なら小さい種。全192枠の軌跡を使い、第1枠と以後の偶数枠までを順に描く。GIFは各97フレームで、最後の枠を長く表示する。
+
+### 版と計算資源
+
+計画版 `76ec1ba9f40ed65ef0fef47e24efcdda82389478` の[GitHub受領](results/settlement/plan-receipt.json)はイベント56789220017、2026年12月26日14時04分26秒UTC。[実行版の受領](results/settlement/confirm/receipt.json)はイベント56790134000、14時11分31秒UTC。ブランチ `refs/heads/codex/phase1-settlement` の先端、祖先関係、計画と871ファイルの一致を照合し、14時12分03秒UTCに確認を開始した。計画書の「未測定」は計画固定時の状態を表す。
+
+| 段階と記録 | 実行版 | 組数 | 時間 | ピークVRAM／ホストRSS（MiB） |
+|---|---|---:|---:|---:|
+| [動作確認](results/settlement/smoke/summary.json) | `46707b8` | 8 | 5.89秒 | 352.001／869.62 |
+| [開発](results/settlement/dev/summary.json) | `bb0357d` | 1,024 | 5.01秒 | 352.006／991.86 |
+| [確認](results/settlement/confirm/summary.json) | `b8194ac` | 8,192 | 22.33秒 | 352.006／1,530.08 |
+
+JAXのfloat32、積の精度 `highest`、TF32無効。ピークVRAMはJAXの使用中バイト数の最大値。ホストは実行プロセスの最大RSS。三段階とも開始前に各 `prediction.md` を保存。確認後に加えた表示・再集計のコードは実行版に含まれない。
 
 <a id="forgetting"></a>
 ## 実験25・25B〜25H　記憶を消して学び直す

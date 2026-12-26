@@ -10,9 +10,36 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月26日**　[実験25Hまでの記録](docs/RESULTS.md#phase1-index)を main に統合しました。[実験13](docs/RESULTS.md#season)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を、[21・21B・21C](docs/RESULTS.md#anomaly)で異変の受け止め方を、[22・22B](docs/RESULTS.md#when-to-check)で確かめる習慣の学び方を、[23・23B・23C](docs/RESULTS.md#checking-habit)で生まれつきの確かめ癖を、[24・24B〜24E](docs/RESULTS.md#knowing)で上達への好奇心がどこへ向かい、いつ偏りが弱まるかを検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月26日**　[実験26までの記録](docs/RESULTS.md#phase1-index)をまとめました。[実験13](docs/RESULTS.md#season)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を、[21・21B・21C](docs/RESULTS.md#anomaly)で異変の受け止め方を、[22・22B](docs/RESULTS.md#when-to-check)で確かめる習慣の学び方を、[23・23B・23C](docs/RESULTS.md#checking-habit)で生まれつきの確かめ癖を、[24・24B〜24E](docs/RESULTS.md#knowing)で上達への好奇心がどこへ向かい、いつ偏りが弱まるかを検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　実験25　覚えたことを自分で消すと、また上達の点を稼げるか
+## 現在地　実験26　消した損を練習で知らせると、その後の練習が減るか
+
+**消した損を次の練習で伝えると、練習を休む方にまで行動の癖が傾くことがあります。** 研究者がその働きだけを外すと、192回の選択で、練習が平均21回増えました。
+
+個体は「練習」「消去」「休み」を選べます。消したときの損益を次の練習でまとめて伝える方式をLと呼びます。L′では、精算した瞬間に消去を選ぶ確率をLと同じに保ち、消した分の点が練習と休みのどちらを選びやすくするかに直接響かないようにしました。精算が届く頃には、もうその回の練習を選んでいます。違いが出るのはその先です。
+
+| 規則の変わらない8,192世界の平均 | L　通常の精算 | L′　補正あり |
+|---|---:|---:|
+| 練習した回数 | 68.25 | 89.49 |
+| 白紙で過ごした枠数 | 88.77 | 74.80 |
+| 予測の外れ（小さい方が良い） | 0.4330 | 0.3905 |
+| 覚え直して再び消す巡数 | 5.98 | 8.35 |
+
+**[確認済み]** 6,975組で予測が良くなり、1,216組で悪化、1組で同じでした。予定した4項目はすべて支持されました。一方、覚え直したものを再び消す巡数は増え、最後に残った身体と貯蔵の合計は6.03から5.72に減りました。全員が生き残る条件です。
+
+![実験26の全組の推移と外れの差の分布](docs/results/settlement/figures/comparison.png)
+
+**一生を比べる。** 上はL、下はL′。黄色は白紙で過ごした時間です。最初は平均の差に近い組、次は補正で悪化した組の中央値に近い例です。
+
+![外れの差が平均に近い一組](docs/results/settlement/figures/usual.gif)
+
+![練習が1回増えても、消去も増え、予測が悪化した一組](docs/results/settlement/figures/reverse.gif)
+
+補正を入れたのは研究者です。本人が自分の好奇心を変えることはまだできません。消去課題はここで区切り、同じ地図と経験を持つ一体が、空腹と余裕で食べることと知ることをどう選ぶかに戻ります。
+
+[計画](docs/experiments/phase1-settlement.md) · [結果・限界](docs/RESULTS.md#settlement) · [検算とリプレイの作り方](docs/REPRODUCE.md#settlement) · [Phase 1の残る検査](docs/ROADMAP.md#phase1-exit)
+
+## 実験25　覚えたことを自分で消すと、また上達の点を稼げるか
 
 **消して覚え直す回数を減らしたら、予測はかえって下手になりました。** 消した分を次の練習で差し引くと、練習そのものが減りました。消した後に一度も練習せず一生を終えた個体も、33.7%から42.1%に増えました。
 
