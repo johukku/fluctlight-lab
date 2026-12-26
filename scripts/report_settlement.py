@@ -21,6 +21,38 @@ def load(path):
         return {k: a for k, a in f.items()}
 
 
+def audit_archive(u):
+    """Regenerate only the example streams. No action sampling or GPU."""
+    peak = {k: 0. for k in ("E", "q", "point", "pr", "theta")}
+    for start in range(0, len(u["seed"]), 256):
+        part = slice(start, start+256)
+        seeds = u["seed"][part]
+        def marks(purpose, shape):
+            return np.array([np.where(np.random.default_rng([int(s), purpose]).random(shape) < .1, -1, 1)
+                             for s in seeds])
+        rule = np.array([2*np.random.default_rng([int(s), 0]).integers(2)-1 for s in seeds])
+        np.testing.assert_array_equal(u["rule"][part], rule)
+        z = dict(rule=rule, early=marks(1, 8), v=marks(2, (192, 1)), z=marks(3, 192),
+                 noise=np.zeros((len(seeds), 192, 3)))
+        g = u["g"][part]
+        r = st.reference(z, g)
+        for k, saved, rebuilt in (
+                ("E", u["E"][part], r["e"].mean(-1)),
+                ("point", u["points"][part], r["point"]),
+                ("q", u["q"][part], r["q"]),
+                ("theta", u["theta"][part], r["theta"][:, :2]),
+                ("pr", u["chance"][part], r["pr"][:, :2])):
+            diff = float(np.max(np.abs(saved-rebuilt)))
+            st.require(diff <= 4e-5, k)
+            peak[k] = max(diff, peak[k])
+        np.testing.assert_array_equal(u["stock"][part], 8.-(g != 2).sum(2)/64)
+        for k, samples in (("early", z["early"]), ("unseen", marks(10, 64))):
+            targets = rule[:, None]*samples
+            loss = ((r["theta"][:, :, -1, None]-targets[:, None, :])**2).mean(-1)
+            np.testing.assert_allclose(loss, u[k][part], atol=4e-5, rtol=0)
+    return peak
+
+
 def recount(u, summary, ev):
     g, s = u["g"], u["seed"]
     np.testing.assert_array_equal(s, 302_000_000+np.arange(8192))
@@ -81,7 +113,8 @@ def details(u, out, idx):
                     *[a[:, j, start:start+48].mean() for a in series(u)],
                     (g == 0).sum(1).mean(), (g == 1).sum(1).mean()])
     more = {}
-    for k in ["erases", "terminal", "open", "nonblank", "unseen", "lost", "rounds", "regained"]:
+    for k in ["erases", "terminal", "open", "nonblank", "unseen", "lost", "rounds", "regained",
+              "early", "stock", "unpaid", "paid", "n_paid"]:
         d = u[k][:, 0].astype(float)-u[k][:, 1]
         more[k] = {"L-Lp": float(d.mean()), "sd": float(d.std(ddof=1)), "pos": int((d>0).sum()),
                    "neg": int((d<0).sum()), "zero": int((d==0).sum())}
@@ -89,6 +122,24 @@ def details(u, out, idx):
                   descriptive=more)
     (out/"examples.json").write_text(json.dumps(report, indent=2)+"\n")
     return report
+
+
+def posthoc(u, ev):
+    """Descriptive only. Each world contributes its first non-zero settlement."""
+    def describe(a):
+        return dict(mean=float(a.mean()), sd=float(a.std(ddof=1)), n=len(a),
+                    positive=int((a > 0).sum()), negative=int((a < 0).sum()), ties=int((a == 0).sum()))
+    first = []
+    for j in (0, 1):
+        subset = np.flatnonzero(ev["way"] == j)
+        first.append(subset[np.unique(ev["unit"][subset], return_index=True)[1]])
+    for key in ("unit", "slot", "ordinary", "adjusted", "q"):
+        np.testing.assert_array_equal(ev[key][first[0]], ev[key][first[1]])
+    i = first[0]
+    effect = ev["adjusted"][i, 0].astype(float)-ev["ordinary"][i, 0]
+    return dict(first_delta_pP=describe(effect), L_minus_I=describe(u["E"][:, 0]-u["E"][:, 2]),
+                Lp_minus_I=describe(u["E"][:, 1]-u["E"][:, 2]),
+                more_lessons_but_worse=int(((u["x"][:, 1] > 0) & (u["x"][:, 0] < 0)).sum()))
 
 def compare_plot(u, out):
     import matplotlib
@@ -192,6 +243,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--draw", type=Path)
+    p.add_argument("--audit", type=Path, help="write archive and descriptive checks to this file")
     args = p.parse_args()
     root = DEFAULT.parent/"smoke" if args.dry_run else DEFAULT
     u = load(root/"units.npz")
@@ -200,9 +252,14 @@ def main():
         print("two slots", st.blanks(g)[0].shape, "CPU only, peak VRAM 0 MiB")
         return
     info = json.loads((root/"summary.json").read_text())
-    d = recount(u, info, load(root/"payments.npz"))
+    ev = load(root/"payments.npz")
+    d = recount(u, info, ev)
     chosen = select(d)
     print("Recount OK", info["exp_id"], chosen)
+    if args.audit:
+        audit = dict(exp_id=info["exp_id"], max_abs=audit_archive(u), posthoc=posthoc(u, ev))
+        args.audit.write_text(json.dumps(audit, indent=2)+"\n")
+        print(audit)
     if args.draw:
         args.draw.mkdir(exist_ok=True, parents=True)
         print(details(u, args.draw, chosen))
