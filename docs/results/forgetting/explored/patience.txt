@@ -1,0 +1,26 @@
+commit 1593feec52654556fb0a500cfd2d92a355258657
+pace 1/1, 1536 slots, G 0.8    error 0.294+-0.003; chance of a lesson 0.703+-0.005 erasing 0.229+-0.004; units with a chance above 0.9 of one answer at the end 0.026
+pace 1/1, 1536 slots, D 0.8    error 0.255+-0.010; chance of a lesson 0.521+-0.019 erasing 0.123+-0.010; units with a chance above 0.9 of one answer at the end 0.273
+pace 1/1, 1536 slots, I 0.8    error 0.080+-0.002; chance of a lesson 0.774+-0.015 erasing 0.013+-0.001; units with a chance above 0.9 of one answer at the end 0.556
+pace 1/1, 1536 slots, off 0.8  error 0.445+-0.007; chance of a lesson 0.287+-0.011 erasing 0.295+-0.011; units with a chance above 0.9 of one answer at the end 0.021
+pace 1/1, 1536 slots, G 0.95   error 0.381+-0.008; chance of a lesson 0.487+-0.015 erasing 0.360+-0.014; units with a chance above 0.9 of one answer at the end 0.227
+pace 1/1, 1536 slots, D 0.95   error 0.369+-0.013; chance of a lesson 0.348+-0.023 erasing 0.277+-0.021; units with a chance above 0.9 of one answer at the end 0.599
+pace 1/1, 1536 slots, I 0.95   error 0.292+-0.014; chance of a lesson 0.441+-0.025 erasing 0.202+-0.020; units with a chance above 0.9 of one answer at the end 0.729
+pace 1/1, 1536 slots, off 0.95 error 0.429+-0.009; chance of a lesson 0.298+-0.016 erasing 0.303+-0.015; units with a chance above 0.9 of one answer at the end 0.147
+pace 1/4, 6144 slots, G 0.8    error 0.308+-0.001; chance of a lesson 0.701+-0.002 erasing 0.240+-0.002; units with a chance above 0.9 of one answer at the end 0.000
+pace 1/4, 6144 slots, D 0.8    error 0.198+-0.005; chance of a lesson 0.584+-0.013 erasing 0.076+-0.003; units with a chance above 0.9 of one answer at the end 0.076
+pace 1/4, 6144 slots, I 0.8    error 0.073+-0.001; chance of a lesson 0.817+-0.009 erasing 0.013+-0.000; units with a chance above 0.9 of one answer at the end 0.421
+pace 1/4, 6144 slots, off 0.8  error 0.454+-0.004; chance of a lesson 0.289+-0.006 erasing 0.285+-0.006; units with a chance above 0.9 of one answer at the end 0.000
+pace 1/4, 6144 slots, G 0.95   error 0.380+-0.003; chance of a lesson 0.584+-0.005 erasing 0.345+-0.005; units with a chance above 0.9 of one answer at the end 0.000
+pace 1/4, 6144 slots, D 0.95   error 0.313+-0.010; chance of a lesson 0.432+-0.019 erasing 0.177+-0.013; units with a chance above 0.9 of one answer at the end 0.252
+pace 1/4, 6144 slots, I 0.95   error 0.199+-0.009; chance of a lesson 0.564+-0.020 erasing 0.098+-0.011; units with a chance above 0.9 of one answer at the end 0.444
+pace 1/4, 6144 slots, off 0.95 error 0.448+-0.005; chance of a lesson 0.291+-0.009 erasing 0.292+-0.009; units with a chance above 0.9 of one answer at the end 0.002
+G: error, trace .95 - .8: pace 1/1 0.087+-0.007; pace 1/4 0.072+-0.002
+D: error, trace .95 - .8: pace 1/1 0.114+-0.013; pace 1/4 0.115+-0.010
+I: error, trace .95 - .8: pace 1/1 0.213+-0.014; pace 1/4 0.126+-0.009
+1024 units, seeds 925100000+i, peak MiB 360
+commit 3b08d15e066c3488000586a14260e2313ddf36d1
+pace 1/16, 24576 slots, I 0.8    error 0.071+-0.000; chance of a lesson 0.839+-0.004 erasing 0.013+-0.000; units with a chance above 0.9 of one answer at the end 0.270
+pace 1/16, 24576 slots, I 0.95   error 0.145+-0.004; chance of a lesson 0.636+-0.014 erasing 0.049+-0.003; units with a chance above 0.9 of one answer at the end 0.188
+I: error, trace .95 - .8: pace 1/16 0.074+-0.004
+1024 units, seeds 925100000+i, float64 on the CPU

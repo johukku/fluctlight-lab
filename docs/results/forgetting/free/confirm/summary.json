@@ -1,0 +1,5921 @@
+{
+ "study": "25B",
+ "part": "free",
+ "stage": "confirm",
+ "dtype": "float32",
+ "tf32_disabled": true,
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "device": "NVIDIA GeForce RTX 3060 Ti",
+ "seed_base": 275000000,
+ "units": 8192,
+ "slots": 192,
+ "god_experiment": true,
+ "plan_commit": "bec1d1e4b766053cac3ad7fa51803634622ea1b6",
+ "status": "ok",
+ "intervention": "lesson, erasing or rest at every slot; points on different accounts",
+ "seeds": {
+  "ranges": [
+   [
+    270000000,
+    270065536
+   ],
+   [
+    271000000,
+    271065536
+   ],
+   [
+    272000000,
+    272065536
+   ],
+   [
+    273000000,
+    273065536
+   ],
+   [
+    274000000,
+    274065536
+   ],
+   [
+    275000000,
+    275065536
+   ],
+   [
+    276000000,
+    276065536
+   ],
+   [
+    277000000,
+    277065536
+   ],
+   [
+    278000000,
+    278065536
+   ],
+   [
+    279000000,
+    279065536
+   ],
+   [
+    280000000,
+    280065536
+   ],
+   [
+    281000000,
+    281065536
+   ],
+   [
+    282000000,
+    282065536
+   ],
+   [
+    283000000,
+    283065536
+   ],
+   [
+    284000000,
+    284065536
+   ],
+   [
+    285000000,
+    285065536
+   ],
+   [
+    286000000,
+    286065536
+   ],
+   [
+    287000000,
+    287065536
+   ],
+   [
+    288000000,
+    288065536
+   ],
+   [
+    289000000,
+    289065536
+   ],
+   [
+    290000000,
+    290065536
+   ],
+   [
+    291000000,
+    291065536
+   ],
+   [
+    292000000,
+    292065536
+   ],
+   [
+    293000000,
+    293065536
+   ]
+  ],
+  "past_starts": 89
+ },
+ "development": {
+  "exp_id": "exp25free_dev_20261225_061712",
+  "git_commit": "5c2187de2a4b40a59798fbb22ced8a9c411d874a"
+ },
+ "exp_id": "exp25free_confirm_20261225_062436",
+ "git_commit": "5a612be7259e3bc6a06c44b3f2fc3699f55e5848",
+ "timestamp": "2026-12-25T06:24:36+09:00",
+ "started_utc": "2026-12-24T21:24:36+00:00",
+ "receipt": {
+  "repo": "johukku/fluctlight-lab",
+  "ref": "refs/heads/claude/phase1-forgetting",
+  "execution": {
+   "id": 56489498888,
+   "activity_type": "push",
+   "timestamp": "2026-12-24T21:24:24Z",
+   "ref": "refs/heads/claude/phase1-forgetting",
+   "before": "174d1c69ecb33139c92b32aeceec483e79fcb745",
+   "after": "5a612be7259e3bc6a06c44b3f2fc3699f55e5848"
+  },
+  "plan": {
+   "id": 56478619743,
+   "activity_type": "branch_creation",
+   "timestamp": "2026-12-24T20:05:48Z",
+   "ref": "refs/heads/claude/phase1-forgetting",
+   "before": "0000000000000000000000000000000000000000",
+   "after": "bec1d1e4b766053cac3ad7fa51803634622ea1b6"
+  },
+  "plan_commit": "bec1d1e4b766053cac3ad7fa51803634622ea1b6",
+  "plan_path": "docs/experiments/phase1-forgetting.md",
+  "plan_blob": "f4a337aabe65c871c21ace367066c6d61282df49",
+  "plan_sha256": "99271a2b2352d362ede34f8d2b1e0f990d3011c8573a8c3b6677af24ffdbcb69",
+  "files_compared": 812,
+  "checked_github_utc": "2026-12-24T21:24:36+00:00",
+  "checked_local_utc": "2026-12-24T21:24:36+00:00",
+  "notes": {
+   "at_plan_commit": "f9a2b5e87c5ff08c43c630a2fb788dcaec758099",
+   "at_execution": "e77ec43c64853f26e89516fa21b9092add09eb9f"
+  }
+ },
+ "table": [
+  {
+   "mean": -0.05498382156242847,
+   "sd": 0.06828885092315139,
+   "median": -0.0520637827115282,
+   "lower": -0.05716469038494405,
+   "upper": -0.05280295273991288,
+   "n": 8192,
+   "positive": 1598,
+   "zero": 0,
+   "negative": 6594,
+   "name": "B1 chance of erasing, G - its sham",
+   "limit": 0.01,
+   "resampled": [
+    -0.05717844268886405,
+    -0.052821501255407556
+   ],
+   "wanted": 0.004,
+   "half_width": 0.002180868822515586,
+   "verdict": "reject",
+   "sign": "below zero",
+   "need": 2922.2024116350067
+  },
+  {
+   "mean": 2.878173828125,
+   "sd": 2.210517955724569,
+   "median": 3.0,
+   "lower": 2.807578853600158,
+   "upper": 2.948768802649842,
+   "n": 8192,
+   "positive": 7099,
+   "zero": 702,
+   "negative": 391,
+   "name": "B2 rounds, G - the schedule of its sham",
+   "limit": 0.5,
+   "resampled": [
+    2.807861328125,
+    2.9498291015625
+   ],
+   "wanted": 0.15,
+   "half_width": 0.07059497452484198,
+   "verdict": "support",
+   "sign": "above zero",
+   "need": 2177.390096400639
+  },
+  {
+   "mean": 2.873779296875,
+   "sd": 2.309775180312563,
+   "median": 3.0,
+   "lower": 2.800014449324223,
+   "upper": 2.947544144425777,
+   "n": 8192,
+   "positive": 6994,
+   "zero": 720,
+   "negative": 478,
+   "name": "B3 rounds, G - no points",
+   "limit": 0.5,
+   "resampled": [
+    2.798583984375,
+    2.9471250093900236
+   ],
+   "wanted": 0.15,
+   "half_width": 0.07376484755077684,
+   "verdict": "support",
+   "sign": "above zero",
+   "need": 2377.319594585551
+  },
+  {
+   "mean": 0.3458194360136986,
+   "sd": 0.03922197632638048,
+   "median": 0.3458251953125,
+   "lower": 0.34456684522953224,
+   "upper": 0.3470720267978649,
+   "n": 8192,
+   "positive": 8192,
+   "zero": 0,
+   "negative": 0,
+   "name": "B4 error, G - the same schedule without erasing",
+   "limit": 0.02,
+   "resampled": [
+    0.34455486852675676,
+    0.34707323271208085
+   ],
+   "wanted": 0.005,
+   "half_width": 0.0012525907841663408,
+   "verdict": "support",
+   "sign": "above zero",
+   "need": 616.9494837965933
+  },
+  {
+   "mean": 2.1534423828125,
+   "sd": 2.445002999694437,
+   "median": 2.0,
+   "lower": 2.0753589073855774,
+   "upper": 2.2315258582394226,
+   "n": 8192,
+   "positive": 6137,
+   "zero": 1015,
+   "negative": 1040,
+   "name": "B5 rounds, G - D",
+   "limit": 0.5,
+   "resampled": [
+    2.076416015625,
+    2.2337275578425473
+   ],
+   "wanted": 0.15,
+   "half_width": 0.07808347542692262,
+   "verdict": "support",
+   "sign": "above zero",
+   "need": 2663.8326758317976
+  },
+  {
+   "mean": -0.03421378880739212,
+   "sd": 0.04690894194862332,
+   "median": -0.035400390625,
+   "lower": -0.035711870084350075,
+   "upper": -0.032715707530434165,
+   "n": 8192,
+   "positive": 1768,
+   "zero": 1,
+   "negative": 6423,
+   "name": "B6 error, G - D",
+   "limit": 0.02,
+   "resampled": [
+    -0.03571916612295004,
+    -0.03273570537567139
+   ],
+   "wanted": 0.005,
+   "half_width": 0.001498081276957955,
+   "verdict": "reject",
+   "sign": "below zero",
+   "need": 882.4740298248605
+  }
+ ],
+ "size": {
+  "need": {
+   "B1 chance of erasing, G - its sham": 2922.2024116350067,
+   "B2 rounds, G - the schedule of its sham": 2177.390096400639,
+   "B3 rounds, G - no points": 2377.319594585551,
+   "B4 error, G - the same schedule without erasing": 616.9494837965933,
+   "B5 rounds, G - D": 2663.8326758317976,
+   "B6 error, G - D": 882.4740298248605
+  },
+  "units": 8192,
+  "capped": false
+ },
+ "told": {
+  "chance of erasing, G - off": {
+   "mean": -0.05537686617539769,
+   "low": -0.056956696381995416,
+   "high": -0.05379703596879997,
+   "sd": 0.07295403442994887,
+   "positive": 1687,
+   "zero": 1,
+   "negative": 6504
+  },
+  "chance of erasing, D - off": {
+   "mean": -0.04102111802436198,
+   "low": -0.04293960912042059,
+   "high": -0.03910262692830337,
+   "sd": 0.08859285313757095,
+   "positive": 2388,
+   "zero": 2,
+   "negative": 5802
+  },
+  "chance of erasing, B - off": {
+   "mean": -0.043037082179965866,
+   "low": -0.04597453499548805,
+   "high": -0.04009962936444368,
+   "sd": 0.13564687707893913,
+   "positive": 2733,
+   "zero": 0,
+   "negative": 5459
+  },
+  "chance of erasing, G - D": {
+   "mean": -0.014355748151035706,
+   "low": -0.016265177123894428,
+   "high": -0.012446319178176984,
+   "sd": 0.08817437876914064,
+   "positive": 3633,
+   "zero": 0,
+   "negative": 4559
+  },
+  "chance of erasing, G - B": {
+   "mean": -0.012339783995431829,
+   "low": -0.015204559804818947,
+   "high": -0.009475008186044711,
+   "sd": 0.13229076907081216,
+   "positive": 4106,
+   "zero": 0,
+   "negative": 4086
+  },
+  "chance of erasing, D - B": {
+   "mean": 0.002015964155603876,
+   "low": -0.0009546832787947911,
+   "high": 0.0049866115900025435,
+   "sd": 0.13717975153487133,
+   "positive": 4428,
+   "zero": 11,
+   "negative": 3753
+  },
+  "chance of erasing, D - G sham": {
+   "mean": -0.04062807341139277,
+   "low": -0.042275468129017106,
+   "high": -0.03898067869376843,
+   "sd": 0.07607405558354716,
+   "positive": 2164,
+   "zero": 0,
+   "negative": 6028
+  },
+  "chance of erasing, G new - D new": {
+   "mean": -0.012011942270828566,
+   "low": -0.013847204693399277,
+   "high": -0.010176679848257854,
+   "sd": 0.08474948599226784,
+   "positive": 3734,
+   "zero": 0,
+   "negative": 4458
+  },
+  "chance of erasing, G new - off new": {
+   "mean": -0.05821813814898528,
+   "low": -0.05979626357001956,
+   "high": -0.056640012727950995,
+   "sd": 0.07287531015681409,
+   "positive": 1600,
+   "zero": 1,
+   "negative": 6591
+  },
+  "chance of erasing, D new - off new": {
+   "mean": -0.04620619587815671,
+   "low": -0.04811319321587592,
+   "high": -0.044299198540437505,
+   "sd": 0.08806208974406181,
+   "positive": 2187,
+   "zero": 1,
+   "negative": 6004
+  },
+  "chance of erasing, G strong - D strong": {
+   "mean": 0.011186949244678418,
+   "low": 0.005984421819950209,
+   "high": 0.016389476669406627,
+   "sd": 0.24024440302591366,
+   "positive": 5139,
+   "zero": 0,
+   "negative": 3053
+  },
+  "chance of erasing, G fades - D fades": {
+   "mean": -0.006248226734760052,
+   "low": -0.006915658145438626,
+   "high": -0.005580795324081478,
+   "sd": 0.030820916014218668,
+   "positive": 3362,
+   "zero": 2,
+   "negative": 4828
+  },
+  "chance of erasing, G strong fades - D strong fades": {
+   "mean": 0.010608630079585336,
+   "low": 0.008312572678130934,
+   "high": 0.012904687481039737,
+   "sd": 0.1060282617836389,
+   "positive": 4672,
+   "zero": 1,
+   "negative": 3519
+  },
+  "chance of erasing, G 16 tests - D 16 tests": {
+   "mean": -0.015961700600108722,
+   "low": -0.017360419714232724,
+   "high": -0.014562981485984719,
+   "sd": 0.06459061358839659,
+   "positive": 3414,
+   "zero": 1,
+   "negative": 4777
+  },
+  "chance of erasing, B 16 tests - D 16 tests": {
+   "mean": -0.0004412357036078047,
+   "low": -0.0014988511314236908,
+   "high": 0.0006163797242080813,
+   "sd": 0.048838990425869366,
+   "positive": 4055,
+   "zero": 0,
+   "negative": 4137
+  },
+  "chance of erasing, B 4 tests - D 4 tests": {
+   "mean": -0.0006209743898775463,
+   "low": -0.0023556548645707475,
+   "high": 0.0011137060848156548,
+   "sd": 0.08010477236554854,
+   "positive": 4001,
+   "zero": 0,
+   "negative": 4191
+  },
+  "chance of erasing, G 16 tests - G": {
+   "mean": -0.0017881703538662546,
+   "low": -0.0030007947993907712,
+   "high": -0.000575545908341738,
+   "sd": 0.05599705916492819,
+   "positive": 4116,
+   "zero": 0,
+   "negative": 4076
+  },
+  "chance of erasing, D 16 tests - D": {
+   "mean": -0.00018221790479324036,
+   "low": -0.0017990695970262482,
+   "high": 0.0014346337874397677,
+   "sd": 0.0746636274776101,
+   "positive": 4222,
+   "zero": 1,
+   "negative": 3969
+  },
+  "chance of erasing, B 16 tests - B": {
+   "mean": 0.0013925105472028308,
+   "low": -0.001404804557563498,
+   "high": 0.0041898256519691595,
+   "sd": 0.12917554153115618,
+   "positive": 4573,
+   "zero": 0,
+   "negative": 3619
+  },
+  "chance of a lesson, G - off": {
+   "mean": 0.16784063717443445,
+   "low": 0.16570094318720802,
+   "high": 0.1699803311616609,
+   "sd": 0.09880764917759345,
+   "positive": 7894,
+   "zero": 0,
+   "negative": 298
+  },
+  "chance of a lesson, D - off": {
+   "mean": 0.044365073440003434,
+   "low": 0.041864416521614906,
+   "high": 0.04686573035839196,
+   "sd": 0.11547634053313209,
+   "positive": 5044,
+   "zero": 1,
+   "negative": 3147
+  },
+  "chance of a lesson, B - off": {
+   "mean": 0.05345117835710403,
+   "low": 0.049901325594587334,
+   "high": 0.057001031119620724,
+   "sd": 0.16392652803848856,
+   "positive": 4643,
+   "zero": 1,
+   "negative": 3548
+  },
+  "chance of a lesson, G - D": {
+   "mean": 0.12347556373443103,
+   "low": 0.12092496378935022,
+   "high": 0.12602616367951183,
+   "sd": 0.1177826296986563,
+   "positive": 7088,
+   "zero": 0,
+   "negative": 1104
+  },
+  "chance of a lesson, G - B": {
+   "mean": 0.11438945881733044,
+   "low": 0.11078749078421984,
+   "high": 0.11799142685044103,
+   "sd": 0.16633312795622324,
+   "positive": 6402,
+   "zero": 0,
+   "negative": 1790
+  },
+  "chance of a lesson, D - B": {
+   "mean": -0.009086104917100594,
+   "low": -0.01288755369564683,
+   "high": -0.005284656138554359,
+   "sd": 0.1755448300175256,
+   "positive": 4136,
+   "zero": 11,
+   "negative": 4045
+  },
+  "chance of a lesson, D - G sham": {
+   "mean": 0.043617832134069584,
+   "low": 0.041511862759073946,
+   "high": 0.04572380150906522,
+   "sd": 0.09725030047546857,
+   "positive": 5347,
+   "zero": 0,
+   "negative": 2845
+  },
+  "chance of a lesson, G new - D new": {
+   "mean": 0.11445232218769075,
+   "low": 0.11195967372385929,
+   "high": 0.1169449706515222,
+   "sd": 0.11510652289890319,
+   "positive": 6987,
+   "zero": 0,
+   "negative": 1205
+  },
+  "chance of a lesson, G new - off new": {
+   "mean": 0.17141893927743762,
+   "low": 0.1692561830791295,
+   "high": 0.17358169547574573,
+   "sd": 0.09987262523277778,
+   "positive": 7907,
+   "zero": 0,
+   "negative": 285
+  },
+  "chance of a lesson, D new - off new": {
+   "mean": 0.05696661708974689,
+   "low": 0.054456628294892714,
+   "high": 0.05947660588460106,
+   "sd": 0.11590727167631915,
+   "positive": 5401,
+   "zero": 0,
+   "negative": 2791
+  },
+  "chance of a lesson, G strong - D strong": {
+   "mean": 0.18331642957067312,
+   "low": 0.1763466109684363,
+   "high": 0.19028624817290996,
+   "sd": 0.32185508553677117,
+   "positive": 5522,
+   "zero": 0,
+   "negative": 2670
+  },
+  "chance of a lesson, G fades - D fades": {
+   "mean": 0.048325605473220415,
+   "low": 0.04746359811141435,
+   "high": 0.04918761283502648,
+   "sd": 0.03980612251205186,
+   "positive": 7333,
+   "zero": 1,
+   "negative": 858
+  },
+  "chance of a lesson, G strong fades - D strong fades": {
+   "mean": 0.09415236170617322,
+   "low": 0.09110981937999779,
+   "high": 0.09719490403234865,
+   "sd": 0.14049974275172153,
+   "positive": 6239,
+   "zero": 0,
+   "negative": 1953
+  },
+  "chance of a lesson, G 16 tests - D 16 tests": {
+   "mean": 0.1296922069761149,
+   "low": 0.12788787354336703,
+   "high": 0.13149654040886274,
+   "sd": 0.08332123466563963,
+   "positive": 7830,
+   "zero": 0,
+   "negative": 362
+  },
+  "chance of a lesson, B 16 tests - D 16 tests": {
+   "mean": 0.0008790273237821397,
+   "low": -0.00044841486142607224,
+   "high": 0.0022064695089903516,
+   "sd": 0.06129915890898388,
+   "positive": 4042,
+   "zero": 0,
+   "negative": 4150
+  },
+  "chance of a lesson, B 4 tests - D 4 tests": {
+   "mean": 0.0015461438633697642,
+   "low": -0.0006666511436279313,
+   "high": 0.0037589388703674594,
+   "sd": 0.10218333745788111,
+   "positive": 4015,
+   "zero": 1,
+   "negative": 4176
+  },
+  "chance of a lesson, G 16 tests - G": {
+   "mean": 0.00454647884658484,
+   "low": 0.0028642278796137816,
+   "high": 0.0062287298135558986,
+   "sd": 0.07768366147937061,
+   "positive": 4219,
+   "zero": 0,
+   "negative": 3973
+  },
+  "chance of a lesson, D 16 tests - D": {
+   "mean": -0.0016701643950989926,
+   "low": -0.0038980551586936807,
+   "high": 0.0005577263684956955,
+   "sd": 0.10288043537506479,
+   "positive": 4434,
+   "zero": 2,
+   "negative": 3756
+  },
+  "chance of a lesson, B 16 tests - B": {
+   "mean": -0.009877241988417449,
+   "low": -0.01327501235644445,
+   "high": -0.006479471620390448,
+   "sd": 0.15690360608304352,
+   "positive": 4308,
+   "zero": 0,
+   "negative": 3884
+  },
+  "rounds, G - off": {
+   "mean": 2.873779296875,
+   "low": 2.8237607800264035,
+   "high": 2.9237978137235965,
+   "sd": 2.309775180312563,
+   "positive": 6994,
+   "zero": 720,
+   "negative": 478
+  },
+  "rounds, D - off": {
+   "mean": 0.7203369140625,
+   "low": 0.669576021179231,
+   "high": 0.771097806945769,
+   "sd": 2.344056919304067,
+   "positive": 4080,
+   "zero": 1664,
+   "negative": 2448
+  },
+  "rounds, B - off": {
+   "mean": 0.590087890625,
+   "low": 0.5292959710766306,
+   "high": 0.6508798101733694,
+   "sd": 2.807273701485652,
+   "positive": 3966,
+   "zero": 1257,
+   "negative": 2969
+  },
+  "rounds, G - D": {
+   "mean": 2.1534423828125,
+   "low": 2.1004954879036477,
+   "high": 2.2063892777213523,
+   "sd": 2.445002999694437,
+   "positive": 6137,
+   "zero": 1015,
+   "negative": 1040
+  },
+  "rounds, G - B": {
+   "mean": 2.28369140625,
+   "low": 2.22120203438292,
+   "high": 2.34618077811708,
+   "sd": 2.885659337097152,
+   "positive": 6060,
+   "zero": 859,
+   "negative": 1273
+  },
+  "rounds, D - B": {
+   "mean": 0.1302490234375,
+   "low": 0.06679533890721995,
+   "high": 0.19370270796778005,
+   "sd": 2.9301897549474583,
+   "positive": 3597,
+   "zero": 1459,
+   "negative": 3136
+  },
+  "rounds, D - G sham": {
+   "mean": 0.7247314453125,
+   "low": 0.6798665786444043,
+   "high": 0.7695963119805957,
+   "sd": 2.0717878503210323,
+   "positive": 4085,
+   "zero": 1922,
+   "negative": 2185
+  },
+  "rounds, G new - D new": {
+   "mean": 1.923095703125,
+   "low": 1.8728886465344947,
+   "high": 1.9733027597155053,
+   "sd": 2.31848164431432,
+   "positive": 5969,
+   "zero": 1140,
+   "negative": 1083
+  },
+  "rounds, G new - off new": {
+   "mean": 2.9840087890625,
+   "low": 2.933353679596441,
+   "high": 3.034663898528559,
+   "sd": 2.3391720101353197,
+   "positive": 7057,
+   "zero": 685,
+   "negative": 450
+  },
+  "rounds, D new - off new": {
+   "mean": 1.0609130859375,
+   "low": 1.0099628889740424,
+   "high": 1.1118632829009576,
+   "sd": 2.3527986792261943,
+   "positive": 4603,
+   "zero": 1563,
+   "negative": 2026
+  },
+  "rounds, G strong - D strong": {
+   "mean": 4.3682861328125,
+   "low": 4.286309614610567,
+   "high": 4.450262651014433,
+   "sd": 3.785544615095445,
+   "positive": 6972,
+   "zero": 446,
+   "negative": 774
+  },
+  "rounds, G fades - D fades": {
+   "mean": 1.1727294921875,
+   "low": 1.1398832298382087,
+   "high": 1.2055757545367913,
+   "sd": 1.5167879081675888,
+   "positive": 5412,
+   "zero": 1855,
+   "negative": 925
+  },
+  "rounds, G strong fades - D strong fades": {
+   "mean": 2.58154296875,
+   "low": 2.5183979264909007,
+   "high": 2.6446880110090993,
+   "sd": 2.9159371480633576,
+   "positive": 6262,
+   "zero": 774,
+   "negative": 1156
+  },
+  "rounds, G 16 tests - D 16 tests": {
+   "mean": 2.217529296875,
+   "low": 2.174674569764084,
+   "high": 2.260384023985916,
+   "sd": 1.9789628176997682,
+   "positive": 6612,
+   "zero": 1023,
+   "negative": 557
+  },
+  "rounds, B 16 tests - D 16 tests": {
+   "mean": 0.0084228515625,
+   "low": -0.023378260939138397,
+   "high": 0.0402239640641384,
+   "sd": 1.4685245583141096,
+   "positive": 2638,
+   "zero": 2867,
+   "negative": 2687
+  },
+  "rounds, B 4 tests - D 4 tests": {
+   "mean": -0.0208740234375,
+   "low": -0.06694961042197643,
+   "high": 0.025201563546976433,
+   "sd": 2.1276969798448273,
+   "positive": 3033,
+   "zero": 1929,
+   "negative": 3230
+  },
+  "rounds, G 16 tests - G": {
+   "mean": 0.1546630859375,
+   "low": 0.11752338055840257,
+   "high": 0.19180279131659744,
+   "sd": 1.7150522465195293,
+   "positive": 3234,
+   "zero": 2225,
+   "negative": 2733
+  },
+  "rounds, D 16 tests - D": {
+   "mean": 0.090576171875,
+   "low": 0.04566123217522107,
+   "high": 0.13549111157477894,
+   "sd": 2.074100142909294,
+   "positive": 3354,
+   "zero": 2095,
+   "negative": 2743
+  },
+  "rounds, B 16 tests - B": {
+   "mean": 0.229248046875,
+   "low": 0.17134734918537203,
+   "high": 0.28714874456462797,
+   "sd": 2.673761696115475,
+   "positive": 3776,
+   "zero": 1442,
+   "negative": 2974
+  },
+  "error, G - off": {
+   "mean": -0.057300008833408356,
+   "low": -0.05812534049547911,
+   "high": -0.056474677171337605,
+   "sd": 0.038112497304698296,
+   "positive": 486,
+   "zero": 2,
+   "negative": 7704
+  },
+  "error, D - off": {
+   "mean": -0.023086220026016235,
+   "low": -0.02413040022508322,
+   "high": -0.02204203982694925,
+   "sd": 0.04821857303124797,
+   "positive": 2725,
+   "zero": 1,
+   "negative": 5466
+  },
+  "error, B - off": {
+   "mean": -0.031240388751029968,
+   "low": -0.032810779239302784,
+   "high": -0.029669998262757152,
+   "sd": 0.0725181233220285,
+   "positive": 2962,
+   "zero": 6,
+   "negative": 5224
+  },
+  "error, G - D": {
+   "mean": -0.03421378880739212,
+   "low": -0.0352296087552407,
+   "high": -0.03319796885954354,
+   "sd": 0.04690894194862332,
+   "positive": 1768,
+   "zero": 1,
+   "negative": 6423
+  },
+  "error, G - B": {
+   "mean": -0.026059620082378387,
+   "low": -0.02760372270352766,
+   "high": -0.024515517461229114,
+   "sd": 0.07130419162531086,
+   "positive": 2614,
+   "zero": 5,
+   "negative": 5573
+  },
+  "error, D - B": {
+   "mean": 0.008154168725013733,
+   "low": 0.006509661911609598,
+   "high": 0.009798675538417869,
+   "sd": 0.07594069678142333,
+   "positive": 4233,
+   "zero": 27,
+   "negative": 3932
+  },
+  "error, D - G sham": {
+   "mean": -0.02237395942211151,
+   "low": -0.023244860216106174,
+   "high": -0.02150305862811685,
+   "sd": 0.040216806999142866,
+   "positive": 2409,
+   "zero": 7,
+   "negative": 5776
+  },
+  "error, G new - D new": {
+   "mean": -0.030275993049144745,
+   "low": -0.031224805660093165,
+   "high": -0.029327180438196324,
+   "sd": 0.04381465020584108,
+   "positive": 1893,
+   "zero": 5,
+   "negative": 6294
+  },
+  "error, G new - off new": {
+   "mean": -0.06011863052845001,
+   "low": -0.060957596391038774,
+   "high": -0.05927966466586125,
+   "sd": 0.038742102897667434,
+   "positive": 435,
+   "zero": 2,
+   "negative": 7755
+  },
+  "error, D new - off new": {
+   "mean": -0.029842637479305267,
+   "low": -0.030874253546472254,
+   "high": -0.02881102141213828,
+   "sd": 0.04763838149712799,
+   "positive": 2250,
+   "zero": 7,
+   "negative": 5935
+  },
+  "error, G strong - D strong": {
+   "mean": -0.04167570918798447,
+   "low": -0.044663307598367,
+   "high": -0.03868811077760193,
+   "sd": 0.1379625205187684,
+   "positive": 3283,
+   "zero": 3,
+   "negative": 4906
+  },
+  "error, G fades - D fades": {
+   "mean": -0.01617833971977234,
+   "low": -0.016608099809576424,
+   "high": -0.015748579629968253,
+   "sd": 0.019845634206289552,
+   "positive": 1618,
+   "zero": 8,
+   "negative": 6566
+  },
+  "error, G strong fades - D strong fades": {
+   "mean": -0.02657538652420044,
+   "low": -0.027942587123021428,
+   "high": -0.02520818592537945,
+   "sd": 0.06313513891713494,
+   "positive": 2676,
+   "zero": 4,
+   "negative": 5512
+  },
+  "error, G 16 tests - D 16 tests": {
+   "mean": -0.036067016422748566,
+   "low": -0.03675637291290541,
+   "high": -0.03537765993259172,
+   "sd": 0.031833381149052285,
+   "positive": 988,
+   "zero": 3,
+   "negative": 7201
+  },
+  "error, B 16 tests - D 16 tests": {
+   "mean": -0.0009178593754768372,
+   "low": -0.0014688554989067497,
+   "high": -0.0003668632520469246,
+   "sd": 0.025444120508394525,
+   "positive": 4065,
+   "zero": 29,
+   "negative": 4098
+  },
+  "error, B 4 tests - D 4 tests": {
+   "mean": -0.00227423757314682,
+   "low": -0.003216886208770223,
+   "high": -0.0013315889375234173,
+   "sd": 0.043530007675138295,
+   "positive": 4096,
+   "zero": 8,
+   "negative": 4088
+  },
+  "error, G 16 tests - G": {
+   "mean": -0.0003452003002166748,
+   "low": -0.000986815973576719,
+   "high": 0.00029641537314336935,
+   "sd": 0.029628786517450455,
+   "positive": 4064,
+   "zero": 9,
+   "negative": 4119
+  },
+  "error, D 16 tests - D": {
+   "mean": 0.0015080273151397705,
+   "low": 0.0005879530861967396,
+   "high": 0.0024281015440828016,
+   "sd": 0.04248755764771273,
+   "positive": 3944,
+   "zero": 19,
+   "negative": 4229
+  },
+  "error, B 16 tests - B": {
+   "mean": 0.008744336664676666,
+   "low": 0.007262072623356641,
+   "high": 0.01022660070599669,
+   "sd": 0.06844858482457905,
+   "positive": 4291,
+   "zero": 1,
+   "negative": 3900
+  },
+  "error, G - the same schedule without erasing": {
+   "mean": 0.3458194360136986,
+   "low": 0.34497007842234595,
+   "high": 0.3466687936050512,
+   "sd": 0.03922197632638048,
+   "positive": 8192,
+   "zero": 0,
+   "negative": 0
+  },
+  "error, D - the same schedule without erasing": {
+   "mean": 0.3799509331583977,
+   "low": 0.3788536980154096,
+   "high": 0.38104816830138577,
+   "sd": 0.05066856556167057,
+   "positive": 8192,
+   "zero": 0,
+   "negative": 0
+  },
+  "error, B - the same schedule without erasing": {
+   "mean": 0.3720739334821701,
+   "low": 0.3704753266162493,
+   "high": 0.3736725403480909,
+   "sd": 0.07382111055307579,
+   "positive": 8192,
+   "zero": 0,
+   "negative": 0
+  },
+  "error, off - the same schedule without erasing": {
+   "mean": 0.40530597418546677,
+   "low": 0.4046593586483235,
+   "high": 0.40595258972261006,
+   "sd": 0.029859672237362432,
+   "positive": 8192,
+   "zero": 0,
+   "negative": 0
+  },
+  "rounds, D - the schedule of the sham": {
+   "mean": 0.7247314453125,
+   "low": 0.6798665786444043,
+   "high": 0.7695963119805957,
+   "sd": 2.0717878503210323,
+   "positive": 4085,
+   "zero": 1922,
+   "negative": 2185
+  }
+ },
+ "story": {
+  "G": {
+   "lessons": {
+    "mean": 85.5616455078125,
+    "low": 85.28904198331894,
+    "high": 85.83424903230606,
+    "sd": 12.588395150677766,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 55.5577392578125,
+    "low": 55.36132025682818,
+    "high": 55.75415825879682,
+    "sd": 9.070315595095627,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 12.702940631925603,
+    "low": 12.662594341135843,
+    "high": 12.743286922715363,
+    "sd": 1.8631272367780258,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 23.410888671875,
+    "low": 23.23374675955726,
+    "high": 23.58803058419274,
+    "sd": 8.180130444553555,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 7.890625,
+    "low": 7.837855802356666,
+    "high": 7.943394197643334,
+    "sd": 2.436797223926512,
+    "positive": 8191,
+    "zero": 1,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 8.2568359375,
+    "low": 8.203484295574947,
+    "high": 8.310187579425053,
+    "sd": 2.4636935701316918,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 8.608154296875,
+    "low": 8.554098757375982,
+    "high": 8.662209836374018,
+    "sd": 2.4961984352949163,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 14.9481201171875,
+    "low": 14.882505812965514,
+    "high": 15.013734421409486,
+    "sd": 3.029963719719406,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 5.5325927734375,
+    "low": 5.487695360390798,
+    "high": 5.577490186484202,
+    "sd": 2.073290790077166,
+    "positive": 8162,
+    "zero": 30,
+    "negative": 0
+   },
+   "rounds, own - erasing and rest exchanged": {
+    "mean": 0.02001953125,
+    "low": -0.0218789183270868,
+    "high": 0.0619179808270868,
+    "sd": 1.9348034492839647,
+    "positive": 3232,
+    "zero": 1735,
+    "negative": 3225
+   },
+   "learned_when_erased": 0.16661649774020112,
+   "learned_at_birth": 0.8380126953125,
+   "never_learned": 0.0,
+   "open_at_end": 0.648681640625,
+   "open_since": 12.446179902145277,
+   "wait": 16.292582714004617,
+   "slots_to_next_lesson": 2.383065924240273,
+   "unsettled": 0.3369140625,
+   "loss on childhood examples": 0.7580952670900603,
+   "loss on unseen examples": 0.7594916045750986,
+   "error + 0.36": 0.7589599087797753
+  },
+  "D": {
+   "lessons": {
+    "mean": 68.5994873046875,
+    "low": 68.2691669954895,
+    "high": 68.9298076138855,
+    "sd": 15.253664039023295,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 57.77880859375,
+    "low": 57.52436252081771,
+    "high": 58.03325466668229,
+    "sd": 11.749913052519773,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 11.190578000376906,
+    "low": 11.147812810398706,
+    "high": 11.233343190355106,
+    "sd": 1.9748281359879953,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 28.1219482421875,
+    "low": 27.89251017560645,
+    "high": 28.35138630876855,
+    "sd": 10.595083281096594,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 5.8382568359375,
+    "low": 5.783891588844854,
+    "high": 5.892622083030146,
+    "sd": 2.510500237067234,
+    "positive": 8158,
+    "zero": 34,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 6.1033935546875,
+    "low": 6.047904312743807,
+    "high": 6.158882796631193,
+    "sd": 2.562404523186055,
+    "positive": 8166,
+    "zero": 26,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 6.3692626953125,
+    "low": 6.312193349483716,
+    "high": 6.426332041141284,
+    "sd": 2.635371195651469,
+    "positive": 8176,
+    "zero": 16,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 12.17822265625,
+    "low": 12.108761170986371,
+    "high": 12.247684141513629,
+    "sd": 3.207620392568229,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 4.081787109375,
+    "low": 4.035847302159723,
+    "high": 4.127726916590277,
+    "sd": 2.1214268870742763,
+    "positive": 7958,
+    "zero": 234,
+    "negative": 0
+   },
+   "rounds, own - erasing and rest exchanged": {
+    "mean": -0.0640869140625,
+    "low": -0.10285004579527059,
+    "high": -0.025323782329729413,
+    "sd": 1.7900194813563775,
+    "positive": 3043,
+    "zero": 1911,
+    "negative": 3238
+   },
+   "learned_when_erased": 0.1229411565861862,
+   "learned_at_birth": 0.8380126953125,
+   "never_learned": 0.0,
+   "open_at_end": 0.734130859375,
+   "open_since": 26.234785500498838,
+   "wait": 23.633095312767075,
+   "slots_to_next_lesson": 2.963148687072813,
+   "unsettled": 0.420654296875,
+   "loss on childhood examples": 0.7924315254328969,
+   "loss on unseen examples": 0.7937852349862743,
+   "error + 0.36": 0.7931740388598455
+  },
+  "B": {
+   "lessons": {
+    "mean": 69.8892822265625,
+    "low": 69.41420706385573,
+    "high": 70.36435738926927,
+    "sd": 21.938211861110805,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 57.373046875,
+    "low": 56.9757109834705,
+    "high": 57.7703827665295,
+    "sd": 18.348336542649033,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 10.652635142936425,
+    "low": 10.604286437301871,
+    "high": 10.70098384857098,
+    "sd": 2.232665966745147,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 29.314697265625,
+    "low": 28.955035028516473,
+    "high": 29.674359502733527,
+    "sd": 16.608627382606656,
+    "positive": 8191,
+    "zero": 1,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 5.682861328125,
+    "low": 5.623240674948453,
+    "high": 5.742481981301547,
+    "sd": 2.753186492075604,
+    "positive": 8111,
+    "zero": 81,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 5.97314453125,
+    "low": 5.911600757658431,
+    "high": 6.034688304841569,
+    "sd": 2.8419931197654087,
+    "positive": 8133,
+    "zero": 59,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 6.2718505859375,
+    "low": 6.207773098180192,
+    "high": 6.335928073694808,
+    "sd": 2.95899599115692,
+    "positive": 8148,
+    "zero": 44,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 11.62255859375,
+    "low": 11.545653092181547,
+    "high": 11.699464095318453,
+    "sd": 3.5513731702599305,
+    "positive": 8191,
+    "zero": 1,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 4.0594482421875,
+    "low": 4.008627744732829,
+    "high": 4.110268739642171,
+    "sd": 2.346809363165493,
+    "positive": 7846,
+    "zero": 346,
+    "negative": 0
+   },
+   "rounds, own - erasing and rest exchanged": {
+    "mean": -0.0675048828125,
+    "low": -0.10587187711596469,
+    "high": -0.029137888509035308,
+    "sd": 1.7717264878841161,
+    "positive": 3035,
+    "zero": 1951,
+    "negative": 3206
+   },
+   "learned_when_erased": 0.12153617021276596,
+   "learned_at_birth": 0.8380126953125,
+   "never_learned": 0.0,
+   "open_at_end": 0.7010498046875,
+   "open_since": 32.842939230367406,
+   "wait": 23.9719420669144,
+   "slots_to_next_lesson": 3.0938840040805693,
+   "unsettled": 0.4168701171875,
+   "loss on childhood examples": 0.7840579031191063,
+   "loss on unseen examples": 0.7856574692650029,
+   "error + 0.36": 0.7850202166369596
+  },
+  "G sham": {
+   "lessons": {
+    "mean": 63.362548828125,
+    "low": 63.16165184961652,
+    "high": 63.56344580663348,
+    "sd": 9.2771014415174,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 62.954833984375,
+    "low": 62.78265835316986,
+    "high": 63.12700961558014,
+    "sd": 7.950795518708939,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 36.96633444199641,
+    "low": 36.86127488539331,
+    "high": 37.07139399859951,
+    "sd": 4.851482442612571,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 5.1580810546875,
+    "low": 5.112879281059182,
+    "high": 5.203282828315818,
+    "sd": 2.087345675379129,
+    "positive": 8154,
+    "zero": 38,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 5.378662109375,
+    "low": 5.333010970004411,
+    "high": 5.424313248745589,
+    "sd": 2.1080966672872496,
+    "positive": 8169,
+    "zero": 23,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 5.564208984375,
+    "low": 5.5179691789943055,
+    "high": 5.6104487897556945,
+    "sd": 2.1352803229672044,
+    "positive": 8180,
+    "zero": 12,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 11.8450927734375,
+    "low": 11.786877040713986,
+    "high": 11.903308506161014,
+    "sd": 2.6883095105659276,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 3.4039306640625,
+    "low": 3.3653829988561763,
+    "high": 3.4424783292688237,
+    "sd": 1.78006958147267,
+    "positive": 7901,
+    "zero": 291,
+    "negative": 0
+   },
+   "rounds, own - erasing and rest exchanged": {
+    "mean": -0.001953125,
+    "low": -0.03855161377516902,
+    "high": 0.03464536377516902,
+    "sd": 1.6900597285944006,
+    "positive": 3119,
+    "zero": 1971,
+    "negative": 3102
+   },
+   "learned_when_erased": 0.8841070646040727,
+   "learned_at_birth": 0.8380126953125,
+   "never_learned": 0.0,
+   "open_at_end": 0.814208984375,
+   "open_since": 30.057721139430285,
+   "wait": 26.348871615683965,
+   "slots_to_next_lesson": 3.08805478857446,
+   "unsettled": 0.4996337890625,
+   "loss on childhood examples": 0.4059133491079974,
+   "loss on unseen examples": 0.4137768499843994,
+   "error + 0.36": 0.4123032511113311
+  },
+  "off": {
+   "lessons": {
+    "mean": 63.210205078125,
+    "low": 63.08770180039104,
+    "high": 63.33270835585896,
+    "sd": 5.657005610008921,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 63.0191650390625,
+    "low": 62.896186001667864,
+    "high": 63.142144076457136,
+    "sd": 5.67897543089237,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 11.447021978362592,
+    "low": 11.413417665456334,
+    "high": 11.48062629126885,
+    "sd": 1.5517934715513257,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 31.8192138671875,
+    "low": 31.693117699413754,
+    "high": 31.945310034961246,
+    "sd": 5.822919530739754,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 5.1729736328125,
+    "low": 5.1316744259903375,
+    "high": 5.2142728396346625,
+    "sd": 1.907131376429498,
+    "positive": 8170,
+    "zero": 22,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 5.383056640625,
+    "low": 5.341965848303406,
+    "high": 5.424147432946594,
+    "sd": 1.8975071278319902,
+    "positive": 8183,
+    "zero": 9,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 5.555908203125,
+    "low": 5.514544933239317,
+    "high": 5.597271473010683,
+    "sd": 1.910089706332449,
+    "positive": 8189,
+    "zero": 3,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 11.9688720703125,
+    "low": 11.91662127304777,
+    "high": 12.02112286757723,
+    "sd": 2.4128583228273217,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 3.39111328125,
+    "low": 3.3558639200028386,
+    "high": 3.4263626424971614,
+    "sd": 1.6277591752073202,
+    "positive": 7979,
+    "zero": 213,
+    "negative": 0
+   },
+   "rounds, own - erasing and rest exchanged": {
+    "mean": 0.029541015625,
+    "low": -0.006807017088992208,
+    "high": 0.0658890483389922,
+    "sd": 1.678494067908856,
+    "positive": 3184,
+    "zero": 1929,
+    "negative": 3079
+   },
+   "learned_when_erased": 0.10128754699730559,
+   "learned_at_birth": 0.8380126953125,
+   "never_learned": 0.0,
+   "open_at_end": 0.8271484375,
+   "open_since": 28.341499409681226,
+   "wait": 26.241834541626947,
+   "slots_to_next_lesson": 3.057857614287873,
+   "unsettled": 0.49755859375,
+   "loss on childhood examples": 0.8152230631241478,
+   "loss on unseen examples": 0.8167023582512071,
+   "error + 0.36": 0.8162601596659124
+  },
+  "none": {
+   "lessons": {
+    "mean": 93.5673828125,
+    "low": 93.23234462304272,
+    "high": 93.90242100195728,
+    "sd": 15.471528210397326,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 8192,
+    "negative": 0
+   },
+   "learned_when_erased": null,
+   "learned_at_birth": 0.8380126953125,
+   "never_learned": 0.0,
+   "open_at_end": 0.0,
+   "open_since": null,
+   "wait": null,
+   "slots_to_next_lesson": null,
+   "unsettled": 0.0,
+   "loss on childhood examples": 0.4079539167330159,
+   "loss on unseen examples": 0.41395089405969165,
+   "error + 0.36": 0.41242293519811674
+  },
+  "G new": {
+   "lessons": {
+    "mean": 86.4078369140625,
+    "low": 86.13115414146965,
+    "high": 86.68451968665535,
+    "sd": 12.776768309413775,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 54.955078125,
+    "low": 54.757859953537356,
+    "high": 55.152296296462644,
+    "sd": 9.10722001073951,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 12.314713099318684,
+    "low": 12.274322485546909,
+    "high": 12.35510371309046,
+    "sd": 1.8651740012609779,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 23.380126953125,
+    "low": 23.20368462965809,
+    "high": 23.55656927659191,
+    "sd": 8.147824549339731,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 7.3077392578125,
+    "low": 7.255329755267711,
+    "high": 7.360148760357289,
+    "sd": 2.420187079055257,
+    "positive": 8183,
+    "zero": 9,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 7.6136474609375,
+    "low": 7.560494401246844,
+    "high": 7.666800520628156,
+    "sd": 2.45452335987435,
+    "positive": 8184,
+    "zero": 8,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 7.972412109375,
+    "low": 7.918639252072004,
+    "high": 8.026184966677997,
+    "sd": 2.4831446231983856,
+    "positive": 8189,
+    "zero": 3,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 14.3001708984375,
+    "low": 14.234519116679168,
+    "high": 14.365822680195832,
+    "sd": 3.031694372460162,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 4.876220703125,
+    "low": 4.831611642968015,
+    "high": 4.920829763281985,
+    "sd": 2.059975114407363,
+    "positive": 8096,
+    "zero": 96,
+    "negative": 0
+   },
+   "rounds, own - erasing and rest exchanged": {
+    "mean": 0.0345458984375,
+    "low": -0.00717762918023121,
+    "high": 0.07626942605523121,
+    "sd": 1.9267258327198,
+    "positive": 3255,
+    "zero": 1740,
+    "negative": 3197
+   },
+   "learned_when_erased": 0.15673979102249708,
+   "learned_at_birth": 0.0,
+   "never_learned": 0.0,
+   "open_at_end": 0.6412353515625,
+   "open_since": 12.315438796877974,
+   "wait": 15.542533553420016,
+   "slots_to_next_lesson": 2.3602642843133106,
+   "unsettled": 0.3323974609375,
+   "loss on childhood examples": 0.7588340685002254,
+   "loss on unseen examples": 0.7599592190330817,
+   "error + 0.36": 0.7594355205740042
+  },
+  "D new": {
+   "lessons": {
+    "mean": 71.0009765625,
+    "low": 70.66679530485341,
+    "high": 71.33515782014659,
+    "sd": 15.431956468725245,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "erased": {
+    "mean": 56.8134765625,
+    "low": 56.55923579921853,
+    "high": 57.06771732578147,
+    "sd": 11.740432180922292,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "lost": {
+    "mean": 10.954185609309294,
+    "low": 10.912266055091195,
+    "high": 10.996105163527393,
+    "sd": 1.9357780278815022,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "already_zero": {
+    "mean": 27.486083984375,
+    "low": 27.258292821425055,
+    "high": 27.713875147324945,
+    "sd": 10.519031903103787,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds at 0.05": {
+    "mean": 5.4803466796875,
+    "low": 5.426088876940879,
+    "high": 5.534604482434121,
+    "sd": 2.505538628859926,
+    "positive": 8110,
+    "zero": 82,
+    "negative": 0
+   },
+   "rounds at 0.1": {
+    "mean": 5.6905517578125,
+    "low": 5.635037180184054,
+    "high": 5.746066335440946,
+    "sd": 2.5635744846224267,
+    "positive": 8119,
+    "zero": 73,
+    "negative": 0
+   },
+   "learned_again": {
+    "mean": 5.9693603515625,
+    "low": 5.912135057977788,
+    "high": 6.026585645147212,
+    "sd": 2.6425726138214314,
+    "positive": 8139,
+    "zero": 53,
+    "negative": 0
+   },
+   "rounds at 0.2": {
+    "mean": 11.825927734375,
+    "low": 11.756430825897244,
+    "high": 11.895424642852756,
+    "sd": 3.2092561799916193,
+    "positive": 8192,
+    "zero": 0,
+    "negative": 0
+   },
+   "rounds, learned twice in a row": {
+    "mean": 3.5743408203125,
+    "low": 3.528845873246234,
+    "high": 3.619835767378766,
+    "sd": 2.100883956263174,
+    "positive": 7681,
+    "zero": 511,
+    "negative": 0
+   },
+   "rounds, own - erasing and rest exchanged": {
+    "mean": -0.0367431640625,
+    "low": -0.07607851626937812,
+    "high": 0.002592188144378116,
+    "sd": 1.8164437084633303,
+    "positive": 3058,
+    "zero": 1903,
+    "negative": 3231
+   },
+   "learned_when_erased": 0.11774842291627276,
+   "learned_at_birth": 0.0,
+   "never_learned": 0.0003662109375,
+   "open_at_end": 0.7203369140625,
+   "open_since": 25.11862396204033,
+   "wait": 22.22750584813338,
+   "slots_to_next_lesson": 2.8701731964580617,
+   "unsettled": 0.4072265625,
+   "loss on childhood examples": 0.7891473052588965,
+   "loss on unseen examples": 0.7902932668379351,
+   "error + 0.36": 0.7897116276719075
+  }
+ },
+ "lives": {
+  "G": {
+   "late": [
+    [
+     0.494557,
+     0.270792,
+     0.234651
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.39655,
+     0.308558,
+     0.294892
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.39896,
+    0.053141
+   ],
+   "e_late": [
+    0.374293,
+    0.053296
+   ],
+   "e_end": [
+    0.360173,
+    0.054582
+   ],
+   "fell": [
+    [
+     8.890625,
+     9.256836,
+     15.94812
+    ],
+    [
+     45.081787,
+     48.743652,
+     52.231934
+    ]
+   ],
+   "lost": [
+    12.702941,
+    32.519012
+   ],
+   "push": [
+    [
+     0.352422,
+     0.066397,
+     -0.41882
+    ],
+    [
+     0.506485,
+     -0.300442,
+     -0.206044
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.729525,
+    1.396837,
+    0.0
+   ],
+   "counts": [
+    31.809937,
+    53.751709,
+    55.557739
+   ],
+   "did": [
+    85.561646,
+    55.557739,
+    50.880615
+   ],
+   "stuck": 0.353394,
+   "open": 0.336914,
+   "clips": 0.0,
+   "stock": 5.79501,
+   "odds": [
+    -0.000253,
+    -0.037048
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.457575
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.181206,
+     0.882596
+    ],
+    [
+     0.217862,
+     0.885582
+    ]
+   ],
+   "blank_share": 0.396933,
+   "branch_p": [
+    0.271845,
+    0.271845
+   ],
+   "branch_error": [
+    0.271005,
+    0.623512
+   ],
+   "branch_mixed": [
+    0.271005,
+    0.623512
+   ],
+   "branch_by_hint": [
+    [
+     0.271005,
+     0.271005
+    ],
+    [
+     0.623512,
+     0.623512
+    ]
+   ],
+   "branch_right": 0.597697,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D": {
+   "late": [
+    [
+     0.371081,
+     0.285148,
+     0.343771
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.343691,
+     0.317086,
+     0.339224
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.433174,
+    0.053223
+   ],
+   "e_late": [
+    0.421014,
+    0.053605
+   ],
+   "e_end": [
+    0.407583,
+    0.054598
+   ],
+   "fell": [
+    [
+     6.838013,
+     7.103394,
+     13.178223
+    ],
+    [
+     47.000977,
+     50.769287,
+     54.412109
+    ]
+   ],
+   "lost": [
+    11.190578,
+    33.843308
+   ],
+   "push": [
+    [
+     -0.231196,
+     0.014842,
+     0.216354
+    ],
+    [
+     0.486576,
+     -0.27255,
+     -0.214026
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.173133,
+    1.097888,
+    0.0
+   ],
+   "counts": [
+    29.236206,
+    39.363281,
+    57.778809
+   ],
+   "did": [
+    68.599487,
+    57.778809,
+    65.621704
+   ],
+   "stuck": 0.211548,
+   "open": 0.420654,
+   "clips": 0.0,
+   "stock": 6.025339,
+   "odds": [
+    -0.000253,
+    0.003307
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.459072
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.13765,
+     0.882275
+    ],
+    [
+     0.156703,
+     0.88539
+    ]
+   ],
+   "blank_share": 0.456949,
+   "branch_p": [
+    0.286243,
+    0.286243
+   ],
+   "branch_error": [
+    0.290871,
+    0.572689
+   ],
+   "branch_mixed": [
+    0.290871,
+    0.572689
+   ],
+   "branch_by_hint": [
+    [
+     0.290871,
+     0.290871
+    ],
+    [
+     0.572689,
+     0.572689
+    ]
+   ],
+   "branch_right": 0.519033,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "B": {
+   "late": [
+    [
+     0.380167,
+     0.283132,
+     0.336701
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.348055,
+     0.315102,
+     0.336842
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.42502,
+    0.052946
+   ],
+   "e_late": [
+    0.410115,
+    0.05323
+   ],
+   "e_end": [
+    0.398226,
+    0.054253
+   ],
+   "fell": [
+    [
+     6.682373,
+     6.9729,
+     12.622559
+    ],
+    [
+     46.806519,
+     50.469727,
+     54.02771
+    ]
+   ],
+   "lost": [
+    10.652636,
+    33.614881
+   ],
+   "push": [
+    [
+     -0.000764,
+     -0.110199,
+     0.110962
+    ],
+    [
+     0.31482,
+     -0.16904,
+     -0.14578
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -0.812175,
+    0.724771,
+    0.0
+   ],
+   "counts": [
+    27.641479,
+    42.247803,
+    57.373047
+   ],
+   "did": [
+    69.889282,
+    57.373047,
+    64.737671
+   ],
+   "stuck": 0.370483,
+   "open": 0.41687,
+   "clips": 0.0,
+   "stock": 6.011526,
+   "odds": [
+    0.002234,
+    0.008064
+   ],
+   "first": -0.003678,
+   "e_first": [
+    0.249594,
+    0.459312
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.157498,
+     0.883349
+    ],
+    [
+     0.184878,
+     0.886598
+    ]
+   ],
+   "blank_share": 0.452794,
+   "branch_p": [
+    0.284099,
+    0.284099
+   ],
+   "branch_error": [
+    0.282951,
+    0.602408
+   ],
+   "branch_mixed": [
+    0.282951,
+    0.602408
+   ],
+   "branch_by_hint": [
+    [
+     0.282951,
+     0.282951
+    ],
+    [
+     0.602408,
+     0.602408
+    ]
+   ],
+   "branch_right": 0.524994,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G sham": {
+   "late": [
+    [
+     0.327463,
+     0.325776,
+     0.346761
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.332175,
+     0.330332,
+     0.337493
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.455548,
+    0.052303
+   ],
+   "e_late": [
+    0.455852,
+    0.052437
+   ],
+   "e_end": [
+    0.453474,
+    0.052593
+   ],
+   "fell": [
+    [
+     6.157471,
+     6.378418,
+     12.845093
+    ],
+    [
+     51.666138,
+     55.658813,
+     59.407471
+    ]
+   ],
+   "lost": [
+    11.325953,
+    36.966337
+   ],
+   "push": [
+    [
+     0.002497,
+     -0.002608,
+     0.000111
+    ],
+    [
+     -0.000367,
+     -0.000131,
+     0.000498
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.001322,
+    -0.002728,
+    0.0
+   ],
+   "counts": [
+    30.372437,
+    32.990112,
+    62.954834
+   ],
+   "did": [
+    63.362549,
+    62.954834,
+    65.682617
+   ],
+   "stuck": 0.079224,
+   "open": 0.499634,
+   "clips": 0.0,
+   "stock": 6.026291,
+   "odds": [
+    -0.000253,
+    -0.000593
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.055624,
+    0.05337
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.1043,
+     0.885713
+    ],
+    [
+     0.104963,
+     0.88884
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.325923,
+    0.325923
+   ],
+   "branch_error": [
+    0.05199,
+    1.487364
+   ],
+   "branch_mixed": [
+    0.05199,
+    1.487364
+   ],
+   "branch_by_hint": [
+    [
+     0.05199,
+     0.05199
+    ],
+    [
+     1.487364,
+     1.487364
+    ]
+   ],
+   "branch_right": 0.994883,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D sham": {
+   "late": [
+    [
+     0.327463,
+     0.325776,
+     0.346761
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.332175,
+     0.330332,
+     0.337493
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.455548,
+    0.052303
+   ],
+   "e_late": [
+    0.455852,
+    0.052437
+   ],
+   "e_end": [
+    0.453474,
+    0.052593
+   ],
+   "fell": [
+    [
+     6.157471,
+     6.378418,
+     12.845093
+    ],
+    [
+     51.666138,
+     55.658813,
+     59.407471
+    ]
+   ],
+   "lost": [
+    11.325953,
+    36.966337
+   ],
+   "push": [
+    [
+     0.002497,
+     -0.002608,
+     0.000111
+    ],
+    [
+     -0.000367,
+     -0.000131,
+     0.000498
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.001322,
+    -0.002728,
+    0.0
+   ],
+   "counts": [
+    30.372437,
+    32.990112,
+    62.954834
+   ],
+   "did": [
+    63.362549,
+    62.954834,
+    65.682617
+   ],
+   "stuck": 0.079224,
+   "open": 0.499634,
+   "clips": 0.0,
+   "stock": 6.026291,
+   "odds": [
+    -0.000253,
+    -0.000593
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.055624,
+    0.05337
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.1043,
+     0.885713
+    ],
+    [
+     0.104963,
+     0.88884
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.325923,
+    0.325923
+   ],
+   "branch_error": [
+    0.05199,
+    1.487364
+   ],
+   "branch_mixed": [
+    0.05199,
+    1.487364
+   ],
+   "branch_by_hint": [
+    [
+     0.05199,
+     0.05199
+    ],
+    [
+     1.487364,
+     1.487364
+    ]
+   ],
+   "branch_right": 0.994883,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "B sham": {
+   "late": [
+    [
+     0.36578,
+     0.310178,
+     0.324042
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.345169,
+     0.324213,
+     0.330618
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.427002,
+    0.051802
+   ],
+   "e_late": [
+    0.415443,
+    0.052004
+   ],
+   "e_end": [
+    0.408954,
+    0.052607
+   ],
+   "fell": [
+    [
+     6.075928,
+     6.361816,
+     11.398804
+    ],
+    [
+     50.293823,
+     54.031372,
+     57.541626
+    ]
+   ],
+   "lost": [
+    9.810945,
+    35.764889
+   ],
+   "push": [
+    [
+     0.495631,
+     -0.296079,
+     -0.199553
+    ],
+    [
+     -0.265439,
+     0.1853,
+     0.08014
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.623273,
+    -0.695418,
+    0.0
+   ],
+   "counts": [
+    25.421387,
+    42.872314,
+    60.852051
+   ],
+   "did": [
+    68.293701,
+    60.852051,
+    62.854248
+   ],
+   "stuck": 0.563354,
+   "open": 0.463867,
+   "clips": 0.0,
+   "stock": 5.982098,
+   "odds": [
+    0.002234,
+    0.013537
+   ],
+   "first": -0.003678,
+   "e_first": [
+    0.055624,
+    0.053535
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.168252,
+     0.888325
+    ],
+    [
+     0.19598,
+     0.892242
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.310532,
+    0.310532
+   ],
+   "branch_error": [
+    0.051782,
+    1.496104
+   ],
+   "branch_mixed": [
+    0.051782,
+    1.496104
+   ],
+   "branch_by_hint": [
+    [
+     0.051782,
+     0.051782
+    ],
+    [
+     1.496104,
+     1.496104
+    ]
+   ],
+   "branch_right": 0.995046,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "off": {
+   "late": [
+    [
+     0.326716,
+     0.326169,
+     0.347115
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.331495,
+     0.330517,
+     0.337989
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.45626,
+    0.050954
+   ],
+   "e_late": [
+    0.456706,
+    0.050965
+   ],
+   "e_end": [
+    0.455276,
+    0.051501
+   ],
+   "fell": [
+    [
+     6.172974,
+     6.383057,
+     12.968872
+    ],
+    [
+     52.062622,
+     56.041382,
+     59.712891
+    ]
+   ],
+   "lost": [
+    11.447022,
+    37.124759
+   ],
+   "push": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.638769,
+    1.038541,
+    0.0
+   ],
+   "counts": [
+    30.702393,
+    32.507812,
+    63.019165
+   ],
+   "did": [
+    63.210205,
+    63.019165,
+    65.77063
+   ],
+   "stuck": 0.042603,
+   "open": 0.497559,
+   "clips": 0.0,
+   "stock": 6.027666,
+   "odds": [
+    2.7e-05,
+    9.9e-05
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.460059
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.101075,
+     0.88935
+    ],
+    [
+     0.10058,
+     0.892785
+    ]
+   ],
+   "blank_share": 0.495378,
+   "branch_p": [
+    0.326293,
+    0.326293
+   ],
+   "branch_error": [
+    0.311328,
+    0.517982
+   ],
+   "branch_mixed": [
+    0.311328,
+    0.517982
+   ],
+   "branch_by_hint": [
+    [
+     0.311328,
+     0.311328
+    ],
+    [
+     0.517982,
+     0.517982
+    ]
+   ],
+   "branch_right": 0.463338,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "off sham": {
+   "late": [
+    [
+     0.326716,
+     0.326169,
+     0.347115
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.331495,
+     0.330517,
+     0.337989
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.45626,
+    0.050954
+   ],
+   "e_late": [
+    0.456706,
+    0.050965
+   ],
+   "e_end": [
+    0.455276,
+    0.051501
+   ],
+   "fell": [
+    [
+     6.172974,
+     6.383057,
+     12.968872
+    ],
+    [
+     52.062622,
+     56.041382,
+     59.712891
+    ]
+   ],
+   "lost": [
+    11.447022,
+    37.124759
+   ],
+   "push": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -0.004907,
+    0.002149,
+    0.0
+   ],
+   "counts": [
+    30.702393,
+    32.507812,
+    63.019165
+   ],
+   "did": [
+    63.210205,
+    63.019165,
+    65.77063
+   ],
+   "stuck": 0.042603,
+   "open": 0.497559,
+   "clips": 0.0,
+   "stock": 6.027666,
+   "odds": [
+    2.7e-05,
+    9.9e-05
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.055624,
+    0.053215
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.101075,
+     0.88935
+    ],
+    [
+     0.10058,
+     0.892785
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.326293,
+    0.326293
+   ],
+   "branch_error": [
+    0.051134,
+    1.492233
+   ],
+   "branch_mixed": [
+    0.051134,
+    1.492233
+   ],
+   "branch_by_hint": [
+    [
+     0.051134,
+     0.051134
+    ],
+    [
+     1.492233,
+     1.492233
+    ]
+   ],
+   "branch_right": 0.995616,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "none": {
+   "late": [
+    [
+     0.48112,
+     0.0,
+     0.51888
+    ],
+    [
+     0.5,
+     0.0,
+     0.5
+    ]
+   ],
+   "early": [
+    [
+     0.493568,
+     0.0,
+     0.506432
+    ],
+    [
+     0.5,
+     0.0,
+     0.5
+    ]
+   ],
+   "e": [
+    0.052423,
+    0.052423
+   ],
+   "e_late": [
+    0.052644,
+    0.052644
+   ],
+   "e_end": [
+    0.053668,
+    0.053668
+   ],
+   "fell": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "lost": [
+    0.0,
+    0.0
+   ],
+   "push": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.00347,
+     0.0,
+     -0.00347
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.0,
+    0.00223,
+    0.0
+   ],
+   "counts": [
+    0.0,
+    93.567383,
+    0.0
+   ],
+   "did": [
+    93.567383,
+    0.0,
+    98.432617
+   ],
+   "stuck": 0.626831,
+   "open": 0.0,
+   "clips": 0.0,
+   "stock": 6.53801,
+   "odds": null,
+   "first": 0.001047,
+   "e_first": [
+    0.054537,
+    0.052423
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.887114,
+     0.887114
+    ],
+    [
+     0.888602,
+     0.888602
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.0,
+    0.0
+   ],
+   "branch_error": [
+    0.052059,
+    1.487141
+   ],
+   "branch_mixed": [
+    0.052059,
+    1.487141
+   ],
+   "branch_by_hint": [
+    [
+     0.052059,
+     0.052059
+    ],
+    [
+     1.487141,
+     1.487141
+    ]
+   ],
+   "branch_right": 0.994954,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G new": {
+   "late": [
+    [
+     0.498135,
+     0.267951,
+     0.233914
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.401729,
+     0.30502,
+     0.293251
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.399435,
+    0.070266
+   ],
+   "e_late": [
+    0.371999,
+    0.053188
+   ],
+   "e_end": [
+    0.357773,
+    0.054623
+   ],
+   "fell": [
+    [
+     8.307739,
+     8.613647,
+     15.300171
+    ],
+    [
+     41.747681,
+     45.082397,
+     49.200806
+    ]
+   ],
+   "lost": [
+    12.314713,
+    30.888643
+   ],
+   "push": [
+    [
+     0.339522,
+     0.075291,
+     -0.414813
+    ],
+    [
+     0.5293,
+     -0.316488,
+     -0.212812
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.725304,
+    1.469539,
+    0.0
+   ],
+   "counts": [
+    31.741089,
+    54.666748,
+    54.955078
+   ],
+   "did": [
+    86.407837,
+    54.955078,
+    50.637085
+   ],
+   "stuck": 0.361694,
+   "open": 0.332397,
+   "clips": 0.0,
+   "stock": 5.791204,
+   "odds": [
+    -0.016915,
+    -0.066308
+   ],
+   "first": 0.028236,
+   "e_first": [
+    0.552007,
+    0.456972
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.177913,
+     0.83669
+    ],
+    [
+     0.221441,
+     0.885571
+    ]
+   ],
+   "blank_share": 0.400038,
+   "branch_p": [
+    0.268973,
+    0.268973
+   ],
+   "branch_error": [
+    0.269564,
+    0.627129
+   ],
+   "branch_mixed": [
+    0.269564,
+    0.627129
+   ],
+   "branch_by_hint": [
+    [
+     0.269564,
+     0.269564
+    ],
+    [
+     0.627129,
+     0.627129
+    ]
+   ],
+   "branch_right": 0.6014,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D new": {
+   "late": [
+    [
+     0.383683,
+     0.279963,
+     0.336355
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.35578,
+     0.312356,
+     0.331864
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.429711,
+    0.070182
+   ],
+   "e_late": [
+    0.413978,
+    0.052924
+   ],
+   "e_end": [
+    0.400274,
+    0.054356
+   ],
+   "fell": [
+    [
+     6.479004,
+     6.689697,
+     12.825928
+    ],
+    [
+     43.359009,
+     46.754639,
+     51.025879
+    ]
+   ],
+   "lost": [
+    10.954186,
+    32.006294
+   ],
+   "push": [
+    [
+     -0.200945,
+     0.006536,
+     0.194409
+    ],
+    [
+     0.515092,
+     -0.292689,
+     -0.222403
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.073164,
+    1.201558,
+    0.0
+   ],
+   "counts": [
+    29.418701,
+    41.582275,
+    56.813477
+   ],
+   "did": [
+    71.000977,
+    56.813477,
+    64.185547
+   ],
+   "stuck": 0.217773,
+   "open": 0.407227,
+   "clips": 0.0,
+   "stock": 6.002899,
+   "odds": [
+    -0.016915,
+    -0.046942
+   ],
+   "first": 0.028236,
+   "e_first": [
+    0.552007,
+    0.457763
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.138728,
+     0.836281
+    ],
+    [
+     0.165663,
+     0.886384
+    ]
+   ],
+   "blank_share": 0.452863,
+   "branch_p": [
+    0.281029,
+    0.281029
+   ],
+   "branch_error": [
+    0.287239,
+    0.581826
+   ],
+   "branch_mixed": [
+    0.287239,
+    0.581826
+   ],
+   "branch_by_hint": [
+    [
+     0.287239,
+     0.287239
+    ],
+    [
+     0.581826,
+     0.581826
+    ]
+   ],
+   "branch_right": 0.530986,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G sham new": {
+   "late": [
+    [
+     0.341692,
+     0.319639,
+     0.338669
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.345857,
+     0.323745,
+     0.330397
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.450643,
+    0.06941
+   ],
+   "e_late": [
+    0.44755,
+    0.052383
+   ],
+   "e_end": [
+    0.445808,
+    0.052542
+   ],
+   "fell": [
+    [
+     5.867798,
+     6.032959,
+     12.55603
+    ],
+    [
+     47.727295,
+     51.350464,
+     55.73999
+    ]
+   ],
+   "lost": [
+    11.107713,
+    34.93496
+   ],
+   "push": [
+    [
+     0.020312,
+     -0.003703,
+     -0.016609
+    ],
+    [
+     0.041927,
+     -0.029428,
+     -0.012499
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.098904,
+    0.095263,
+    0.0
+   ],
+   "counts": [
+    30.522095,
+    35.508789,
+    61.678589
+   ],
+   "did": [
+    66.030884,
+    61.678589,
+    64.290527
+   ],
+   "stuck": 0.089966,
+   "open": 0.485229,
+   "clips": 0.0,
+   "stock": 6.004539,
+   "odds": [
+    -0.016915,
+    -0.052667
+   ],
+   "first": 0.028236,
+   "e_first": [
+    0.552007,
+    0.214373
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.107217,
+     0.839572
+    ],
+    [
+     0.115657,
+     0.889207
+    ]
+   ],
+   "blank_share": 0.015497,
+   "branch_p": [
+    0.319738,
+    0.319738
+   ],
+   "branch_error": [
+    0.051924,
+    1.488394
+   ],
+   "branch_mixed": [
+    0.051924,
+    1.488394
+   ],
+   "branch_by_hint": [
+    [
+     0.051924,
+     0.051924
+    ],
+    [
+     1.488394,
+     1.488394
+    ]
+   ],
+   "branch_right": 0.994954,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G strong": {
+   "late": [
+    [
+     0.635548,
+     0.231659,
+     0.132793
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.501065,
+     0.273856,
+     0.225078
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.336978,
+    0.05943
+   ],
+   "e_late": [
+    0.304604,
+    0.058879
+   ],
+   "e_end": [
+    0.295538,
+    0.059827
+   ],
+   "fell": [
+    [
+     9.991211,
+     10.467529,
+     15.78186
+    ],
+    [
+     36.881104,
+     40.476562,
+     44.174805
+    ]
+   ],
+   "lost": [
+    11.88322,
+    27.623653
+   ],
+   "push": [
+    [
+     0.370212,
+     0.606126,
+     -0.976338
+    ],
+    [
+     1.313059,
+     -0.777347,
+     -0.535712
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.398702,
+    1.473037,
+    0.0
+   ],
+   "counts": [
+    27.93457,
+    81.255493,
+    48.491821
+   ],
+   "did": [
+    109.190063,
+    48.491821,
+    34.318115
+   ],
+   "stuck": 0.74292,
+   "open": 0.261963,
+   "clips": 0.0,
+   "stock": 5.536221,
+   "odds": [
+    -0.001095,
+    -0.141847
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.44923
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.298464,
+     0.865926
+    ],
+    [
+     0.354224,
+     0.87134
+    ]
+   ],
+   "blank_share": 0.319845,
+   "branch_p": [
+    0.232279,
+    0.232279
+   ],
+   "branch_error": [
+    0.228401,
+    0.768906
+   ],
+   "branch_mixed": [
+    0.228401,
+    0.768906
+   ],
+   "branch_by_hint": [
+    [
+     0.228401,
+     0.228401
+    ],
+    [
+     0.768906,
+     0.768906
+    ]
+   ],
+   "branch_right": 0.685272,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D strong": {
+   "late": [
+    [
+     0.452232,
+     0.220472,
+     0.327296
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.376316,
+     0.284617,
+     0.339067
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.378654,
+    0.060855
+   ],
+   "e_late": [
+    0.345248,
+    0.061381
+   ],
+   "e_end": [
+    0.320753,
+    0.061967
+   ],
+   "fell": [
+    [
+     5.808228,
+     6.09375,
+     9.543335
+    ],
+    [
+     36.728516,
+     40.455933,
+     44.401367
+    ]
+   ],
+   "lost": [
+    7.908603,
+    27.780073
+   ],
+   "push": [
+    [
+     -0.226757,
+     -0.321839,
+     0.548596
+    ],
+    [
+     1.050902,
+     -0.475288,
+     -0.575615
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -0.908202,
+    0.842437,
+    0.0
+   ],
+   "counts": [
+    19.797119,
+    59.759521,
+    48.437378
+   ],
+   "did": [
+    79.556641,
+    48.437378,
+    64.005981
+   ],
+   "stuck": 0.7771,
+   "open": 0.329468,
+   "clips": 0.0,
+   "stock": 6.000093,
+   "odds": [
+    -0.001095,
+    0.016936
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.458838
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.265363,
+     0.856527
+    ],
+    [
+     0.332198,
+     0.858753
+    ]
+   ],
+   "blank_share": 0.400777,
+   "branch_p": [
+    0.222049,
+    0.222049
+   ],
+   "branch_error": [
+    0.236235,
+    0.775281
+   ],
+   "branch_mixed": [
+    0.236235,
+    0.775281
+   ],
+   "branch_by_hint": [
+    [
+     0.236235,
+     0.236235
+    ],
+    [
+     0.775281,
+     0.775281
+    ]
+   ],
+   "branch_right": 0.598979,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G sham strong": {
+   "late": [
+    [
+     0.333054,
+     0.322765,
+     0.344181
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.334813,
+     0.329238,
+     0.335949
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.448458,
+    0.058608
+   ],
+   "e_late": [
+    0.445904,
+    0.059916
+   ],
+   "e_end": [
+    0.438601,
+    0.060455
+   ],
+   "fell": [
+    [
+     5.765991,
+     5.984985,
+     11.419678
+    ],
+    [
+     49.607422,
+     53.748047,
+     57.881836
+    ]
+   ],
+   "lost": [
+    10.11407,
+    36.129756
+   ],
+   "push": [
+    [
+     0.028846,
+     -0.020656,
+     -0.00819
+    ],
+    [
+     -0.007555,
+     0.006168,
+     0.001388
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.005297,
+    -0.008416,
+    0.0
+   ],
+   "counts": [
+    26.944092,
+    37.21167,
+    62.520874
+   ],
+   "did": [
+    64.155762,
+    62.520874,
+    65.323364
+   ],
+   "stuck": 0.384766,
+   "open": 0.502563,
+   "clips": 0.0,
+   "stock": 6.020678,
+   "odds": [
+    -0.001095,
+    -0.00069
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.055624,
+    0.054361
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.133746,
+     0.869549
+    ],
+    [
+     0.145715,
+     0.869115
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.322957,
+    0.322957
+   ],
+   "branch_error": [
+    0.056151,
+    1.461655
+   ],
+   "branch_mixed": [
+    0.056151,
+    1.461655
+   ],
+   "branch_by_hint": [
+    [
+     0.056151,
+     0.056151
+    ],
+    [
+     1.461655,
+     1.461655
+    ]
+   ],
+   "branch_right": 0.991272,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G fades": {
+   "late": [
+    [
+     0.395244,
+     0.309576,
+     0.295181
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.371899,
+     0.318138,
+     0.309963
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.43356,
+    0.053212
+   ],
+   "e_late": [
+    0.429602,
+    0.053304
+   ],
+   "e_end": [
+    0.429865,
+    0.053554
+   ],
+   "fell": [
+    [
+     7.758179,
+     8.028564,
+     15.148193
+    ],
+    [
+     48.980225,
+     52.92981,
+     56.683105
+    ]
+   ],
+   "lost": [
+    12.567149,
+    35.279838
+   ],
+   "push": [
+    [
+     0.509761,
+     -0.015131,
+     -0.49463
+    ],
+    [
+     0.560103,
+     -0.336436,
+     -0.223667
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.810786,
+    1.250897,
+    0.0
+   ],
+   "counts": [
+    32.713135,
+    40.882935,
+    60.245361
+   ],
+   "did": [
+    73.596069,
+    60.245361,
+    58.158569
+   ],
+   "stuck": 0.00293,
+   "open": 0.438477,
+   "clips": 0.0,
+   "stock": 5.908728,
+   "odds": [
+    -0.000255,
+    -0.035419
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.457093
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.126486,
+     0.882442
+    ],
+    [
+     0.129169,
+     0.885525
+    ]
+   ],
+   "blank_share": 0.448853,
+   "branch_p": [
+    0.309653,
+    0.309653
+   ],
+   "branch_error": [
+    0.300513,
+    0.541036
+   ],
+   "branch_mixed": [
+    0.300513,
+    0.541036
+   ],
+   "branch_by_hint": [
+    [
+     0.300513,
+     0.300513
+    ],
+    [
+     0.541036,
+     0.541036
+    ]
+   ],
+   "branch_right": 0.516815,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D fades": {
+   "late": [
+    [
+     0.346918,
+     0.315824,
+     0.337258
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.340011,
+     0.323481,
+     0.336508
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.449739,
+    0.052712
+   ],
+   "e_late": [
+    0.448962,
+    0.052758
+   ],
+   "e_end": [
+    0.447806,
+    0.052913
+   ],
+   "fell": [
+    [
+     6.633057,
+     6.855835,
+     13.577026
+    ],
+    [
+     50.052368,
+     53.991455,
+     57.836426
+    ]
+   ],
+   "lost": [
+    11.739818,
+    35.973041
+   ],
+   "push": [
+    [
+     -0.273878,
+     0.052632,
+     0.221246
+    ],
+    [
+     0.532007,
+     -0.314293,
+     -0.217714
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.169337,
+    1.085078,
+    0.0
+   ],
+   "counts": [
+    31.320801,
+    34.633911,
+    61.342773
+   ],
+   "did": [
+    65.954712,
+    61.342773,
+    64.702515
+   ],
+   "stuck": 0.00061,
+   "open": 0.472534,
+   "clips": 0.0,
+   "stock": 6.010977,
+   "odds": [
+    -0.000255,
+    0.00276
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.458968
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.107515,
+     0.883184
+    ],
+    [
+     0.105888,
+     0.886565
+    ]
+   ],
+   "blank_share": 0.478425,
+   "branch_p": [
+    0.315928,
+    0.315928
+   ],
+   "branch_error": [
+    0.308591,
+    0.522585
+   ],
+   "branch_mixed": [
+    0.308591,
+    0.522585
+   ],
+   "branch_by_hint": [
+    [
+     0.308591,
+     0.308591
+    ],
+    [
+     0.522585,
+     0.522585
+    ]
+   ],
+   "branch_right": 0.481354,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G sham fades": {
+   "late": [
+    [
+     0.33101,
+     0.331142,
+     0.337848
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.332608,
+     0.331631,
+     0.335761
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.458753,
+    0.052156
+   ],
+   "e_late": [
+    0.460892,
+    0.052324
+   ],
+   "e_end": [
+    0.459401,
+    0.052052
+   ],
+   "fell": [
+    [
+     6.219727,
+     6.423584,
+     13.307373
+    ],
+    [
+     52.286865,
+     56.28125,
+     60.052368
+    ]
+   ],
+   "lost": [
+    11.723073,
+    37.354981
+   ],
+   "push": [
+    [
+     0.002347,
+     -0.001792,
+     -0.000554
+    ],
+    [
+     -0.000537,
+     -0.000513,
+     0.00105
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.001687,
+    -0.001899,
+    0.0
+   ],
+   "counts": [
+    31.626221,
+    32.081055,
+    63.594971
+   ],
+   "did": [
+    63.707275,
+    63.594971,
+    64.697754
+   ],
+   "stuck": 0.000122,
+   "open": 0.495361,
+   "clips": 0.0,
+   "stock": 6.010902,
+   "odds": [
+    -0.000255,
+    -0.000458
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.055624,
+    0.053395
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.094954,
+     0.886166
+    ],
+    [
+     0.089659,
+     0.889464
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.33116,
+    0.33116
+   ],
+   "branch_error": [
+    0.051885,
+    1.488988
+   ],
+   "branch_mixed": [
+    0.051885,
+    1.488988
+   ],
+   "branch_by_hint": [
+    [
+     0.051885,
+     0.051885
+    ],
+    [
+     1.488988,
+     1.488988
+    ]
+   ],
+   "branch_right": 0.994751,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "none D": {
+   "late": [
+    [
+     0.48112,
+     0.0,
+     0.51888
+    ],
+    [
+     0.5,
+     0.0,
+     0.5
+    ]
+   ],
+   "early": [
+    [
+     0.493568,
+     0.0,
+     0.506432
+    ],
+    [
+     0.5,
+     0.0,
+     0.5
+    ]
+   ],
+   "e": [
+    0.052423,
+    0.052423
+   ],
+   "e_late": [
+    0.052644,
+    0.052644
+   ],
+   "e_end": [
+    0.053668,
+    0.053668
+   ],
+   "fell": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "lost": [
+    0.0,
+    0.0
+   ],
+   "push": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.00347,
+     0.0,
+     -0.00347
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.0,
+    0.00223,
+    0.0
+   ],
+   "counts": [
+    0.0,
+    93.567383,
+    0.0
+   ],
+   "did": [
+    93.567383,
+    0.0,
+    98.432617
+   ],
+   "stuck": 0.626831,
+   "open": 0.0,
+   "clips": 0.0,
+   "stock": 6.53801,
+   "odds": null,
+   "first": 0.001047,
+   "e_first": [
+    0.054537,
+    0.052423
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.887114,
+     0.887114
+    ],
+    [
+     0.888602,
+     0.888602
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.0,
+    0.0
+   ],
+   "branch_error": [
+    0.052059,
+    1.487141
+   ],
+   "branch_mixed": [
+    0.052059,
+    1.487141
+   ],
+   "branch_by_hint": [
+    [
+     0.052059,
+     0.052059
+    ],
+    [
+     1.487141,
+     1.487141
+    ]
+   ],
+   "branch_right": 0.994954,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "off new": {
+   "late": [
+    [
+     0.326716,
+     0.326169,
+     0.347115
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.331495,
+     0.330517,
+     0.337989
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.459554,
+    0.068199
+   ],
+   "e_late": [
+    0.456706,
+    0.050965
+   ],
+   "e_end": [
+    0.455276,
+    0.051501
+   ],
+   "fell": [
+    [
+     5.489624,
+     5.629272,
+     12.237305
+    ],
+    [
+     49.054932,
+     52.726196,
+     57.192139
+    ]
+   ],
+   "lost": [
+    11.041877,
+    35.837307
+   ],
+   "push": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.638769,
+    1.097153,
+    0.0
+   ],
+   "counts": [
+    30.702393,
+    32.507812,
+    63.019165
+   ],
+   "did": [
+    63.210205,
+    63.019165,
+    65.77063
+   ],
+   "stuck": 0.042603,
+   "open": 0.497559,
+   "clips": 0.0,
+   "stock": 6.027666,
+   "odds": [
+    2.7e-05,
+    9.9e-05
+   ],
+   "first": 0.028236,
+   "e_first": [
+    0.552007,
+    0.463092
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.093667,
+     0.841465
+    ],
+    [
+     0.10058,
+     0.892774
+    ]
+   ],
+   "blank_share": 0.503163,
+   "branch_p": [
+    0.326293,
+    0.326293
+   ],
+   "branch_error": [
+    0.311328,
+    0.517982
+   ],
+   "branch_mixed": [
+    0.311328,
+    0.517982
+   ],
+   "branch_by_hint": [
+    [
+     0.311328,
+     0.311328
+    ],
+    [
+     0.517982,
+     0.517982
+    ]
+   ],
+   "branch_right": 0.463338,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G strong fades": {
+   "late": [
+    [
+     0.495409,
+     0.282545,
+     0.222046
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.451923,
+     0.29287,
+     0.255207
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.38968,
+    0.059495
+   ],
+   "e_late": [
+    0.381078,
+    0.05972
+   ],
+   "e_end": [
+    0.383349,
+    0.060474
+   ],
+   "fell": [
+    [
+     9.850708,
+     10.232544,
+     16.596924
+    ],
+    [
+     42.486572,
+     46.553833,
+     50.593384
+    ]
+   ],
+   "lost": [
+    12.85228,
+    31.61469
+   ],
+   "push": [
+    [
+     1.075466,
+     0.390505,
+     -1.465971
+    ],
+    [
+     1.840113,
+     -1.085866,
+     -0.754247
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.702805,
+    1.466516,
+    0.0
+   ],
+   "counts": [
+    31.507568,
+    59.461548,
+    55.162109
+   ],
+   "did": [
+    90.969116,
+    55.162109,
+    45.868774
+   ],
+   "stuck": 0.297241,
+   "open": 0.371094,
+   "clips": 0.0,
+   "stock": 5.7167,
+   "odds": [
+    -0.001097,
+    -0.135315
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.449511
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.200637,
+     0.865007
+    ],
+    [
+     0.211734,
+     0.867195
+    ]
+   ],
+   "blank_share": 0.383527,
+   "branch_p": [
+    0.282545,
+    0.282545
+   ],
+   "branch_error": [
+    0.274081,
+    0.614946
+   ],
+   "branch_mixed": [
+    0.274081,
+    0.614946
+   ],
+   "branch_by_hint": [
+    [
+     0.274081,
+     0.274081
+    ],
+    [
+     0.614946,
+     0.614946
+    ]
+   ],
+   "branch_right": 0.586721,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D strong fades": {
+   "late": [
+    [
+     0.401257,
+     0.271937,
+     0.326807
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.367951,
+     0.297501,
+     0.334548
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.416256,
+    0.059102
+   ],
+   "e_late": [
+    0.405595,
+    0.059521
+   ],
+   "e_end": [
+    0.402688,
+    0.059972
+   ],
+   "fell": [
+    [
+     7.347534,
+     7.650635,
+     12.820679
+    ],
+    [
+     42.366577,
+     46.331665,
+     50.461426
+    ]
+   ],
+   "lost": [
+    10.601841,
+    31.477605
+   ],
+   "push": [
+    [
+     -0.517763,
+     -0.216436,
+     0.7342
+    ],
+    [
+     1.661514,
+     -0.857806,
+     -0.803708
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.160825,
+    1.087271,
+    0.0
+   ],
+   "counts": [
+    27.113281,
+    46.747681,
+    54.602417
+   ],
+   "did": [
+    73.860962,
+    54.602417,
+    63.536621
+   ],
+   "stuck": 0.237915,
+   "open": 0.404297,
+   "clips": 0.0,
+   "stock": 5.99276,
+   "odds": [
+    -0.001097,
+    0.014137
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.249594,
+    0.45878
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.175805,
+     0.863044
+    ],
+    [
+     0.190974,
+     0.865354
+    ]
+   ],
+   "blank_share": 0.429171,
+   "branch_p": [
+    0.272177,
+    0.272177
+   ],
+   "branch_error": [
+    0.280657,
+    0.605642
+   ],
+   "branch_mixed": [
+    0.280657,
+    0.605642
+   ],
+   "branch_by_hint": [
+    [
+     0.280657,
+     0.280657
+    ],
+    [
+     0.605642,
+     0.605642
+    ]
+   ],
+   "branch_right": 0.542786,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G sham strong fades": {
+   "late": [
+    [
+     0.33265,
+     0.329809,
+     0.337541
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.334454,
+     0.330581,
+     0.334965
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.456249,
+    0.056764
+   ],
+   "e_late": [
+    0.458242,
+    0.05752
+   ],
+   "e_end": [
+    0.45867,
+    0.059099
+   ],
+   "fell": [
+    [
+     6.23999,
+     6.449097,
+     12.907837
+    ],
+    [
+     50.815796,
+     54.94104,
+     58.950073
+    ]
+   ],
+   "lost": [
+    11.313995,
+    36.769644
+   ],
+   "push": [
+    [
+     0.031366,
+     -0.022067,
+     -0.009299
+    ],
+    [
+     -0.015484,
+     0.009372,
+     0.006112
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    0.003023,
+    -0.006145,
+    0.0
+   ],
+   "counts": [
+    30.396484,
+    33.673828,
+    63.341797
+   ],
+   "did": [
+    64.070312,
+    63.341797,
+    64.587891
+   ],
+   "stuck": 0.04248,
+   "open": 0.497925,
+   "clips": 0.0,
+   "stock": 6.009186,
+   "odds": [
+    -0.001097,
+    -0.00086
+   ],
+   "first": 0.000467,
+   "e_first": [
+    0.055624,
+    0.054121
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.106047,
+     0.874826
+    ],
+    [
+     0.102203,
+     0.876289
+    ]
+   ],
+   "blank_share": 0.0,
+   "branch_p": [
+    0.329814,
+    0.329814
+   ],
+   "branch_error": [
+    0.054769,
+    1.474172
+   ],
+   "branch_mixed": [
+    0.054769,
+    1.474172
+   ],
+   "branch_by_hint": [
+    [
+     0.054769,
+     0.054769
+    ],
+    [
+     1.474172,
+     1.474172
+    ]
+   ],
+   "branch_right": 0.992859,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G 4 tests": {
+   "late": [
+    [
+     0.497868,
+     0.269233,
+     0.2329
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.396553,
+     0.308546,
+     0.294902
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.39886,
+    0.053305
+   ],
+   "e_late": [
+    0.373646,
+    0.053387
+   ],
+   "e_end": [
+    0.358884,
+    0.054499
+   ],
+   "fell": [
+    [
+     8.993286,
+     9.358154,
+     16.164917
+    ],
+    [
+     45.088745,
+     48.70459,
+     52.15332
+    ]
+   ],
+   "lost": [
+    12.828569,
+    32.474992
+   ],
+   "push": [
+    [
+     0.349845,
+     0.073178,
+     -0.423024
+    ],
+    [
+     0.518768,
+     -0.307398,
+     -0.21137
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.760412,
+    1.42007,
+    0.0
+   ],
+   "counts": [
+    32.086182,
+    53.761108,
+    55.498169
+   ],
+   "did": [
+    85.84729,
+    55.498169,
+    50.654541
+   ],
+   "stuck": 0.340332,
+   "open": 0.331543,
+   "clips": 0.0,
+   "stock": 5.791477,
+   "odds": [
+    -0.000212,
+    -0.03676
+   ],
+   "first": 0.000399,
+   "e_first": [
+    0.249594,
+    0.457781
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.179949,
+     0.882694
+    ],
+    [
+     0.216745,
+     0.885934
+    ]
+   ],
+   "blank_share": 0.395494,
+   "branch_p": [
+    0.27033,
+    0.27033
+   ],
+   "branch_error": [
+    0.271023,
+    0.621504
+   ],
+   "branch_mixed": [
+    0.271023,
+    0.621504
+   ],
+   "branch_by_hint": [
+    [
+     0.271023,
+     0.271023
+    ],
+    [
+     0.621504,
+     0.621504
+    ]
+   ],
+   "branch_right": 0.600962,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "G 16 tests": {
+   "late": [
+    [
+     0.499103,
+     0.269004,
+     0.231893
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.396853,
+     0.308399,
+     0.294747
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.398615,
+    0.053234
+   ],
+   "e_late": [
+    0.373174,
+    0.053176
+   ],
+   "e_end": [
+    0.358479,
+    0.054185
+   ],
+   "fell": [
+    [
+     9.043213,
+     9.411499,
+     16.232056
+    ],
+    [
+     45.033936,
+     48.652588,
+     52.088379
+    ]
+   ],
+   "lost": [
+    12.867784,
+    32.43484
+   ],
+   "push": [
+    [
+     0.346519,
+     0.074072,
+     -0.420591
+    ],
+    [
+     0.522712,
+     -0.309863,
+     -0.212849
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    2.761688,
+    1.42802,
+    0.0
+   ],
+   "counts": [
+    32.145264,
+    53.840576,
+    55.422363
+   ],
+   "did": [
+    85.98584,
+    55.422363,
+    50.591797
+   ],
+   "stuck": 0.336182,
+   "open": 0.331299,
+   "clips": 0.0,
+   "stock": 5.790497,
+   "odds": [
+    -0.000183,
+    -0.037054
+   ],
+   "first": 0.000351,
+   "e_first": [
+    0.249594,
+    0.456919
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.17988,
+     0.882764
+    ],
+    [
+     0.216904,
+     0.886183
+    ]
+   ],
+   "blank_share": 0.394481,
+   "branch_p": [
+    0.270068,
+    0.270068
+   ],
+   "branch_error": [
+    0.271196,
+    0.620761
+   ],
+   "branch_mixed": [
+    0.271196,
+    0.620761
+   ],
+   "branch_by_hint": [
+    [
+     0.271196,
+     0.271196
+    ],
+    [
+     0.620761,
+     0.620761
+    ]
+   ],
+   "branch_right": 0.601674,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D 4 tests": {
+   "late": [
+    [
+     0.371442,
+     0.284585,
+     0.343973
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.343449,
+     0.317285,
+     0.339266
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.433973,
+    0.053077
+   ],
+   "e_late": [
+    0.42188,
+    0.053323
+   ],
+   "e_end": [
+    0.406081,
+    0.05367
+   ],
+   "fell": [
+    [
+     6.932983,
+     7.187866,
+     13.458862
+    ],
+    [
+     47.016846,
+     50.730835,
+     54.361938
+    ]
+   ],
+   "lost": [
+    11.379873,
+    33.830114
+   ],
+   "push": [
+    [
+     -0.24247,
+     0.02195,
+     0.22052
+    ],
+    [
+     0.505647,
+     -0.285318,
+     -0.220329
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.18482,
+    1.12125,
+    0.0
+   ],
+   "counts": [
+    29.783081,
+    38.839111,
+    57.7323
+   ],
+   "did": [
+    68.622192,
+    57.7323,
+    65.645508
+   ],
+   "stuck": 0.145142,
+   "open": 0.416626,
+   "clips": 0.0,
+   "stock": 6.025711,
+   "odds": [
+    -0.000212,
+    0.002704
+   ],
+   "first": 0.000399,
+   "e_first": [
+    0.249594,
+    0.459897
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.133175,
+     0.88243
+    ],
+    [
+     0.150503,
+     0.885155
+    ]
+   ],
+   "blank_share": 0.45524,
+   "branch_p": [
+    0.285692,
+    0.285692
+   ],
+   "branch_error": [
+    0.292317,
+    0.566123
+   ],
+   "branch_mixed": [
+    0.292317,
+    0.566123
+   ],
+   "branch_by_hint": [
+    [
+     0.292317,
+     0.292317
+    ],
+    [
+     0.566123,
+     0.566123
+    ]
+   ],
+   "branch_right": 0.521077,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "D 16 tests": {
+   "late": [
+    [
+     0.369411,
+     0.284966,
+     0.345624
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.342966,
+     0.317308,
+     0.339726
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.434682,
+    0.052972
+   ],
+   "e_late": [
+    0.423169,
+    0.053126
+   ],
+   "e_end": [
+    0.411868,
+    0.053337
+   ],
+   "fell": [
+    [
+     6.933472,
+     7.19397,
+     13.485596
+    ],
+    [
+     47.069702,
+     50.781128,
+     54.39856
+    ]
+   ],
+   "lost": [
+    11.420372,
+    33.854376
+   ],
+   "push": [
+    [
+     -0.24855,
+     0.025293,
+     0.223257
+    ],
+    [
+     0.508054,
+     -0.286909,
+     -0.221144
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.185162,
+    1.118023,
+    0.0
+   ],
+   "counts": [
+    29.912476,
+    38.476685,
+    57.769897
+   ],
+   "did": [
+    68.38916,
+    57.769897,
+    65.840942
+   ],
+   "stuck": 0.126465,
+   "open": 0.420654,
+   "clips": 0.0,
+   "stock": 6.028765,
+   "odds": [
+    -0.000183,
+    0.001874
+   ],
+   "first": 0.000351,
+   "e_first": [
+    0.249594,
+    0.459664
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.131504,
+     0.882891
+    ],
+    [
+     0.147602,
+     0.885965
+    ]
+   ],
+   "blank_share": 0.45549,
+   "branch_p": [
+    0.286058,
+    0.286058
+   ],
+   "branch_error": [
+    0.293111,
+    0.563283
+   ],
+   "branch_mixed": [
+    0.293111,
+    0.563283
+   ],
+   "branch_by_hint": [
+    [
+     0.293111,
+     0.293111
+    ],
+    [
+     0.563283,
+     0.563283
+    ]
+   ],
+   "branch_right": 0.519806,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "B 4 tests": {
+   "late": [
+    [
+     0.372988,
+     0.283964,
+     0.343048
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.344431,
+     0.317014,
+     0.338556
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.431699,
+    0.052778
+   ],
+   "e_late": [
+    0.418781,
+    0.052945
+   ],
+   "e_end": [
+    0.405759,
+    0.053125
+   ],
+   "fell": [
+    [
+     6.89917,
+     7.167114,
+     13.27771
+    ],
+    [
+     47.042969,
+     50.765991,
+     54.329102
+    ]
+   ],
+   "lost": [
+    11.234637,
+    33.801003
+   ],
+   "push": [
+    [
+     -0.18194,
+     -0.01118,
+     0.19312
+    ],
+    [
+     0.455257,
+     -0.255409,
+     -0.199848
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.092502,
+    1.019318,
+    0.0
+   ],
+   "counts": [
+    29.325317,
+    39.590332,
+    57.650635
+   ],
+   "did": [
+    68.915649,
+    57.650635,
+    65.433716
+   ],
+   "stuck": 0.20166,
+   "open": 0.417114,
+   "clips": 0.0,
+   "stock": 6.022402,
+   "odds": [
+    -0.000596,
+    0.004452
+   ],
+   "first": 0.001039,
+   "e_first": [
+    0.249594,
+    0.460305
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.138998,
+     0.883755
+    ],
+    [
+     0.158591,
+     0.886602
+    ]
+   ],
+   "blank_share": 0.454537,
+   "branch_p": [
+    0.285067,
+    0.285067
+   ],
+   "branch_error": [
+    0.290196,
+    0.574318
+   ],
+   "branch_mixed": [
+    0.290196,
+    0.574318
+   ],
+   "branch_by_hint": [
+    [
+     0.290196,
+     0.290196
+    ],
+    [
+     0.574318,
+     0.574318
+    ]
+   ],
+   "branch_right": 0.520813,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  },
+  "B 16 tests": {
+   "late": [
+    [
+     0.37029,
+     0.284524,
+     0.345186
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "early": [
+    [
+     0.343353,
+     0.317047,
+     0.3396
+    ],
+    [
+     0.333333,
+     0.333333,
+     0.333333
+    ]
+   ],
+   "e": [
+    0.433764,
+    0.052982
+   ],
+   "e_late": [
+    0.421625,
+    0.053022
+   ],
+   "e_end": [
+    0.408536,
+    0.052944
+   ],
+   "fell": [
+    [
+     6.942017,
+     7.202393,
+     13.451294
+    ],
+    [
+     47.032471,
+     50.765381,
+     54.36853
+    ]
+   ],
+   "lost": [
+    11.37939,
+    33.829118
+   ],
+   "push": [
+    [
+     -0.230491,
+     0.015079,
+     0.215412
+    ],
+    [
+     0.492522,
+     -0.27721,
+     -0.215312
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "points": [
+    -1.158804,
+    1.090473,
+    0.0
+   ],
+   "counts": [
+    29.790039,
+    38.72522,
+    57.733398
+   ],
+   "did": [
+    68.515259,
+    57.733398,
+    65.751343
+   ],
+   "stuck": 0.143188,
+   "open": 0.417358,
+   "clips": 0.0,
+   "stock": 6.027365,
+   "odds": [
+    -0.00074,
+    0.002463
+   ],
+   "first": 0.001278,
+   "e_first": [
+    0.249594,
+    0.460365
+   ],
+   "turns": 0.0,
+   "known": [
+    [
+     0.133226,
+     0.883156
+    ],
+    [
+     0.150336,
+     0.886527
+    ]
+   ],
+   "blank_share": 0.455111,
+   "branch_p": [
+    0.285602,
+    0.285602
+   ],
+   "branch_error": [
+    0.292214,
+    0.565961
+   ],
+   "branch_mixed": [
+    0.292214,
+    0.565961
+   ],
+   "branch_by_hint": [
+    [
+     0.292214,
+     0.292214
+    ],
+    [
+     0.565961,
+     0.565961
+    ]
+   ],
+   "branch_right": 0.521128,
+   "branch_split": [
+    0.0,
+    0.0
+   ],
+   "e_turned": 0.0
+  }
+ },
+ "checks": {
+  "lives": 928,
+  "choices": 178176,
+  "lives_apart": 0,
+  "first_difference": [],
+  "widest_lead_there": 0.0,
+  "widest_gap_while_together": 1.0536442159203574e-05,
+  "largest_step_beyond_allowed": 4.689544583769134e-07,
+  "worst": {
+   "late": 0.0,
+   "e": 0.0,
+   "e_late": 0.0,
+   "e_end": 5.766899186361519e-11,
+   "w": 5.3548349224788584e-06,
+   "base": 1.205207742179186e-08,
+   "stock": 0.0,
+   "fell": 0.0,
+   "lost": 0.0,
+   "push": 5.559737852776586e-06,
+   "points": 1.8817298164369876e-07
+  },
+  "beyond": [],
+  "unbalanced": 1.1444091796875e-05,
+  "branch_identity": 1.825392246246338e-07,
+  "twins": [
+   [
+    "G sham",
+    "D sham"
+   ],
+   [
+    "off",
+    "off sham"
+   ],
+   [
+    "none",
+    "none D"
+   ]
+  ]
+ },
+ "proceed": true,
+ "duration_sec": 21.088,
+ "peak_vram_mib": 358.69,
+ "peak_rss_mib": 1369.12
+}

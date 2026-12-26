@@ -1,0 +1,16 @@
+1  a loss of 1, per unit of the learning rate, the usual value included
+   chances (0.33, 0.33, 0.33), in the slot of the erasing:  lesson +0.190 erase -0.381 rest +0.190
+   chances (0.33, 0.33, 0.33), with a lesson 1 slot(s) later:  lesson -0.259 erase -0.053 rest +0.312
+   chances (0.33, 0.33, 0.33), with a lesson 2 slot(s) later:  lesson -0.181 erase +0.156 rest +0.025
+   chances (0.33, 0.33, 0.33), with a lesson 3 slot(s) later:  lesson -0.131 erase +0.291 rest -0.159
+   chances (0.5, 0.25, 0.25), in the slot of the erasing:  lesson +0.286 erase -0.429 rest +0.143
+   chances (0.5, 0.25, 0.25), with a lesson 1 slot(s) later:  lesson -0.103 erase -0.131 rest +0.234
+   chances (0.5, 0.25, 0.25), with a lesson 2 slot(s) later:  lesson +0.014 erase +0.059 rest -0.073
+   chances (0.5, 0.25, 0.25), with a lesson 3 slot(s) later:  lesson +0.089 erase +0.180 rest -0.270
+2  G settles at a share of erasing of 0.111 (trace 0.5), 0.275 (trace 0.8), 0.368 (trace 0.95), 0.398 (trace 0.999999)
+3  shaking of the weights by equal noise, trace .5 = 1: 1.8 (trace 0.8), 11.4 (trace 0.95) (400,000 slots, about 6 % sampling error)
+4  a point after one lesson
+   blank: mean +0.0858 and +0.0858, variance with 1 test example 0.01640, with 16 0.00702, ratio 0.43
+   forecast .6: mean -0.0017 and -0.0017, variance with 1 test example 0.00522, with 16 0.00147, ratio 0.28
+   forecast .8: mean -0.0075 and -0.0075, variance with 1 test example 0.00400, with 16 0.00062, ratio 0.16
+   forecast .9: mean -0.0060 and -0.0060, variance with 1 test example 0.00386, with 16 0.00039, ratio 0.10
