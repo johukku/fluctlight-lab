@@ -1,6 +1,6 @@
 """Replay pairs of lives from experiments 25B, 25C and 25E: the same birth, world and draws, two individuals side by side.
 
-The pair is fixed by rule before the confirmation (docs/experiments/phase1-forgetting-execution.md, 14.6). d is one number per unit:
+The pair is fixed by rule before the confirmation (docs/experiments/phase1-forgetting-execution.md, 14.8). d is one number per unit:
 free     25B, G beside D: reducible error of G less that of D, whole life.
 change   25C, G beside D: the same after the first lesson of a period in which the rule has turned round (column C3).
 aware    25E, G beside I, both see whether they are certain: the same over the second half of life; the last 192 slots are shown.
@@ -96,7 +96,10 @@ def frame(x, q, case, told):
     start, step, periods = told["first_slot"], 372/SHOWN, part == "change"
     label(24, 32, title, 19)
     label(W-24, 32, f"{start+q-1:,} / {start+SHOWN-1:,} 枠", 17, GOLD, "rm")
-    label(24, 62, f"組 {told['unit']}。二人の世界・見本・選び方の乱数は同じで、違うのは点の付き方だけ。食べ物は、何を選んでも同じ", 13, MUTED)
+    label(24, 62, f"組 {told['unit']}。同じ世界・見本・抽選用の乱数で、点の付け方を変えた。食事は共通。練習と消去にはそれぞれ費用がかかる", 13, MUTED)
+    # One scale for both individuals and all frames. Include peaks on the full saved paths.
+    top = max(1.3, np.ceil(float(x["error"].max()) * 2) / 2)
+    most = max(1. if periods else .5, np.ceil(float(np.abs(x["point"]).max()) * 4) / 4)
     for c, n in enumerate(pair):
         a = 24+522*c
         x0 = a+120
@@ -131,7 +134,7 @@ def frame(x, q, case, told):
 
         def panel(text, y0, y1, low, high, marks):
             at = lambda t, v: (X(t), (y1-(y1-y0)*(min(max(v, low), high)-low)/(high-low))*S)
-            label(a+18, y0-9, text, 12, MUTED)
+            label(a+18, y0-17, text, 12, MUTED)
             for v, s in marks:
                 d.line([at(0, v), at(SHOWN, v)], fill=FAINT, width=S)
                 label(x0-8, at(0, v)[1]/S, s, 11, MUTED, "rm")
@@ -146,14 +149,13 @@ def frame(x, q, case, told):
                     d.line([v for t in range(0, q, 8) for v in (at(t, x["p"][c, t, k]), at(min(t+8, q), x["p"][c, t, k]))], fill=color, width=(3 if k == 1 else 2)*S)
                 else:
                     d.line([at(t+.5, x["p"][c, t, k]) for t in range(q)], fill=color, width=(3 if k < 2 else 2)*S, joint="curve")
-        at = panel("外れの大きさ（研究者だけが見る）", 384, 494, 0, 1.3 if not periods else 2.6, ((0, "0"), (.64, "何も知らない")))
+        at = panel("外れの大きさ（研究者だけが見る）", 392, 494, 0, top, ((0, "0"), (.64, "白紙 0.64"), (top, f"{top:g}")))
         if q > 1:
             d.line([at(t+.5, error[t]) for t in range(q)], fill=TEXT, width=3*S, joint="curve")
         for t in range(q):                                  # erasing what was known
             if g[t] == 1 and before[t] <= .1:
                 h = at(t+.5, error[t])
                 d.ellipse([h[0]-4*S, h[1]-4*S, h[0]+4*S, h[1]+4*S], fill=GOLD)
-        most = 1 if periods else .5
         at = panel("もらった点", 538, 618, -most, most, ((-most, f"−{most}"), (0, "0"), (most, f"+{most}")))
         for t in range(q):
             if point[t]:
@@ -163,7 +165,7 @@ def frame(x, q, case, told):
         did = f"消した {n_[1]}" if periods else f"練習 {n_[0]}　消した {n_[1]}　休み {n_[2]}"
         total = f"{point[:q].sum():+.2f}".replace("-", "−")
         label(a+18, 645, f"{did}（知っていたのに消した {known}）　点の合計 {total}", 13)
-    label(24, 682, "金の丸＝よく知っていた時に消した所。"+("紫の縦線＝規則が裏返った所（本人は知らされない）。" if periods else "青い帯＝本人が「自信がある」と分かる時。" if part == "aware" else "")+"外れの大きさは研究者の採点で、本人には見えない。本人に届くのは、点だけ。", 12, MUTED)
+    label(24, 682, "金の丸＝消す直前の外れが0.10以下。"+("紫の縦線＝規則が裏返った所（本人は知らされない）。" if periods else "青い帯＝本人の予測の絶対値が0.5以上。" if part == "aware" else "")+"外れは観察用。上達の点は、本人が受け取った見本から計算する。", 12, MUTED)
     return im.resize((W, H), Image.Resampling.LANCZOS)
 
 

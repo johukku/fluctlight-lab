@@ -47,7 +47,7 @@ def smooth(y):
 
 
 def more(ax, s, c):
-    ax.set_title("① 消した後の上達にも点が付くと、消す手が増える", loc="left", pad=12)
+    ax.set_title("① 必ず練習が続くと、Gでは消す確率が上がる", loc="left", pad=12)
     x = np.arange(1, 25)
     for life, color, line, name in (("G", GOLD, "-", "消した後の上達にも点（G）"), ("G sham", INK, DOTS, "同じ点、消去は見せかけ"), ("B", GRAY, "-", "損も引く・別の見本で（B）"), ("D", VIOLET, "-", "消した分を次の練習で引く（D）")):
         ax.plot(x, c["plain"].erasing(life), color=color, ls=line, lw=2.4 if line == "-" else 1.8, label=name)
@@ -59,7 +59,7 @@ def more(ax, s, c):
 
 
 def knows(ax, s, _):
-    ax.set_title("② 短い一生では、いつでも消せることが知識を大きく減らす", loc="left", pad=12)
+    ax.set_title("② 192枠の自由選択で、平均の外れが最小なのは消去なし", loc="left", pad=12)
     free, timing = s["free"], s["timing"]
     got = (("消す手が無い", free, "none", 1, INK), ("消した瞬間に引く（I）", timing, "I", 0, TEAL), ("消した後の上達にも点（G）", timing, "G", 0, GOLD), ("損も引く・別の見本で（B）", timing, "B", 0, GRAY), ("次の練習で引く（D）", timing, "D", 0, VIOLET),
            ("Iの減点を次の練習で（L）", timing, "L", 0, VIOLET), ("点がない", timing, "off", 0, GRAY))
@@ -75,7 +75,7 @@ def knows(ax, s, _):
 
 
 def pushed(ax, s, _):
-    ax.set_title("③ 遅れて届く減点は、消す手ではなく、練習する気を削る", loc="left", pad=12)
+    ax.set_title("③ 消去後の初練習で届くDの点は、練習の重みを下げる", loc="left", pad=12)
     late, once = s["timing"]["lives"]["D"]["push"][0], s["timing"]["lives"]["I"]["push"][2]
     x = np.arange(3)
     for k, (v, color, name) in enumerate(((late, VIOLET, "次の練習で引く（D）：消した後、最初の練習で届く点"), (once, TEAL, "消した瞬間に引く（I）：消した枠で届く点"))):
@@ -122,7 +122,7 @@ def seldom(ax, s, _):
 
 
 def loop(ax, s, c):
-    ax.set_title("⑤ 長く生きても、Gの個体は物知りにならない", loc="left", pad=12)
+    ax.set_title("⑤ 予測の強さが分かるとき、後半はGよりIの外れが小さい", loc="left", pad=12)
     x, ends = np.arange(1, 1537), []
     for life, color, line, name in (("G sees", GOLD, "-", "G・自信の有無が分かる"), ("G", GOLD, DOTS, "G・分からない"), ("D sees", VIOLET, "-", "D・自信の有無が分かる"), ("off sees", GRAY, "-", "点がない"), ("I sees", TEAL, "-", "I・自信の有無が分かる")):
         y = smooth(c["aware"].error(life))
@@ -142,7 +142,7 @@ def loop(ax, s, c):
 
 
 def patient(ax, s, _):
-    ax.set_title("⑦ 点が遠くの行動まで届くと、GもIも物知らずになる", loc="left", pad=12)
+    ax.set_title("⑦ 行動の痕跡を長く残すと、GもIも外れが大きくなる", loc="left", pad=12)
     lives, x = s["patient"]["lives"], np.arange(3)
     for life, name in (("off", "点がない"), ("G", "G"), ("D", "D"), ("I", "I")):
         y = [lives[f"{life} {t}"]["e_late"][0] for t in (".5", ".8", ".95")]
@@ -158,7 +158,7 @@ def patient(ax, s, _):
 
 
 def habit(ax, s, c):
-    ax.set_title("⑧ めったに消さない個体も、Gで払うと消し始める", loc="left", pad=12)
+    ax.set_title("⑧ 初めは消去がまれでも、Gでは消す確率が上がる", loc="left", pad=12)
     x, ends = np.arange(1, 1537), []
     for life, which, color, line, name in (("G sees", 1, GOLD, "-", "G・自信が分かる個体の、自信があるとき"), ("G", 0, GOLD, DOTS, "G・分からない"), ("off", 0, GRAY, "-", "点がない"), ("D", 0, VIOLET, "-", "D"), ("I", 0, TEAL, "-", "I")):
         y = smooth(c["habit"].every(life, which))
