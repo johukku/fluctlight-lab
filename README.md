@@ -10,9 +10,35 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月25日**　[実験24Eまでの記録](docs/RESULTS.md#phase1-index)を main に統合しました。[実験13](docs/RESULTS.md#season)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を、[21・21B・21C](docs/RESULTS.md#anomaly)で異変の受け止め方を、[22・22B](docs/RESULTS.md#when-to-check)で確かめる習慣の学び方を、[23・23B・23C](docs/RESULTS.md#checking-habit)で生まれつきの確かめ癖を、[24・24B〜24E](docs/RESULTS.md#knowing)で上達への好奇心がどこへ向かい、いつ偏りが弱まるかを検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月26日**　[実験25Hまでの記録](docs/RESULTS.md#phase1-index)を main に統合しました。[実験13](docs/RESULTS.md#season)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を、[21・21B・21C](docs/RESULTS.md#anomaly)で異変の受け止め方を、[22・22B](docs/RESULTS.md#when-to-check)で確かめる習慣の学び方を、[23・23B・23C](docs/RESULTS.md#checking-habit)で生まれつきの確かめ癖を、[24・24B〜24E](docs/RESULTS.md#knowing)で上達への好奇心がどこへ向かい、いつ偏りが弱まるかを検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　実験24　学び終えたら離れるか、変わったら戻るか
+## 現在地　実験25　覚えたことを自分で消すと、また上達の点を稼げるか
+
+**消して覚え直す回数を減らしたら、予測はかえって下手になりました。** 消した分を次の練習で差し引くと、練習そのものが減りました。消した後に一度も練習せず一生を終えた個体も、33.7%から42.1%に増えました。
+
+個体は、次に出る見本が左右どちらかを予測します。同じ側が9割出る世界です。個体が消せるのは予測の数値一つだけ。消すと白紙に戻ります。練習では一つの見本から学び、別の見本で上達を測ります。食事の量は共通で、消去と練習にはそれぞれ費用がかかります。
+
+**練習、消去、休みを192回自由に選ぶとどうなるか。** 規則が変わらない実験25Bの8,192組の平均です。外れは白紙で0.64、正確な予測で0です。
+
+| 上達の点をどう渡すか | 練習した回数 | 消した回数 | 消して覚え直し、また消す回数 | 一生の外れ |
+|---|---:|---:|---:|---:|
+| 覚え直しにも点を付ける（G） | 85.6 | 55.6 | 8.26 | 0.399 |
+| 消した分を次の練習で引く（D） | 68.6 | 57.8 | 6.10 | 0.433 |
+| 上達の点を行動に使わない | 63.2 | 63.0 | 5.38 | 0.456 |
+
+**繰り返しだけでは、点を稼ぐために消したとは言えません。** Gは点を使わない個体より消す回数が少なく、練習が多いので、消せるほどよく覚える機会も増えました。そこで初めはめったに消さず、よく練習する個体にも試しました。実験25Hでは、後半に消す確率がGで7.2%、消すふりだけの対照で1.7%。Gの予測は点を使わない個体より悪くなりました。こちらは1,536回、毎回身体と貯蔵を戻す条件です。
+
+![実験25B。左はG、右はD。平均に近い差の一組で、選択、予測の外れ、受け取った点を追う](docs/results/forgetting/confirm/free-usual.gif)
+
+[逆の結果になった一組](docs/results/forgetting/confirm/free-other.gif)もあります。金の丸は、消す直前の外れが0.10以下だった時点です。白い線は観察用で、本人は見られません。[選例の決まりと5本の再生方法](docs/REPRODUCE.md#forgetting)
+
+**忘れたほうがよいときもあります。** 規則が反転した直後にはDのほうがGより正確でした。ただし、見本が予測と食い違ったら消すだけの固定ルールには、反転が半々の世界で負けました。消した瞬間に損益を伝える別案（I）は短い自由課題で有望です。どの採点も研究者が与え、本人の動機は書き換えられません。好奇心を保つと決めたかは、まだ先の問いです。
+
+![実験25から25Hまで。消去の確率、点が行動に及ぼす影響、規則の変化、時間と初期習慣の比較](docs/results/forgetting/confirm/comparison.png)
+
+[確認済み] [原案](docs/experiments/phase1-forgetting.md)の13項目中11項目、[拡張](docs/experiments/phase1-forgetting-execution.md)の30項目中29項目が支持されました。互いに重なる指標があります。[否定された3項目と限界](docs/RESULTS.md#forgetting) · [採点の仕組み](docs/THEORY.md#forgetting) · [今後の判断](docs/ROADMAP.md#phase1-status)
+
+## 実験24　学び終えたら離れるか、変わったら戻るか
 
 **まだ知らない場所へ、先に通うようになりました。けれど、ほとんど学び終えても、その場所を選びやすい癖は消えませんでした。行動の癖が少しずつ薄れるようにすると（覚えた予測は消しません）、好奇心の強い個体では偏りが弱まり、新しいものが現れた側を、もう一方より多く選びました。**
 

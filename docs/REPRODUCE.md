@@ -6,7 +6,7 @@
 
 新 [Phase 0](PHASE_0.md)・[Phase 1](RESULTS.md#phase1) と旧 Stage 0 の T字迷路・Flow-Lenia は JAX と GPU を使います。
 
-[実験09〜24Eの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
+[実験09〜25Hの確認実行と実行版の一覧](RESULTS.md#phase1-index)から対象を選べます。統合後の main では保存履歴の検算とリプレイができます。実験12の確認を再現する場合は、[中断時の対照を再利用する手順](#nutrient)を参照してください。
 
 ## 1　環境を用意する
 
@@ -20,6 +20,77 @@ git log -1 --oneline
 nvidia-smi
 "$HOME/.local/bin/uv" --project envs/jax sync --frozen
 ```
+
+<a id="forgetting"></a>
+## 実験25・25B〜25H　記憶を消して学び直す
+
+[結果と実行ID](RESULTS.md#forgetting) · [原案](experiments/phase1-forgetting.md) · [採用仕様と受領時刻](experiments/phase1-forgetting-execution.md) · [保存記録](results/forgetting/)
+
+WSLのホーム配下のリポジトリで行う。25〜25Hの順に `plain free change timing aware rare patient habit`。確認実行は全て使用済み。以下は保存値の再集計・同じ履歴の復元・検査に限る。初めの二つはNumPyだけで動く。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export JAX_DEFAULT_MATMUL_PRECISION=highest
+./scripts/run_jax.sh python scripts/check_forgetting.py
+./scripts/run_jax.sh python scripts/check_forgetting.py --choices
+./scripts/run_jax.sh python scripts/check_forgetting.py --second 4
+./scripts/run_jax.sh python scripts/check_forgetting.py --replay 2
+./scripts/run_jax.sh python scripts/review_knowing.py
+./scripts/run_jax.sh --with pytest python -m pytest -q tests
+```
+
+1. `units.npz` の組内差から、正規近似の区間と判定を照合。再抽出は元の方法と別のPoisson重み4,000回で判定を比較する。`summary.json` の `table` に元の再抽出区間もある。確率は65,535、外れは16,384で割る。`e_turned` と `lost` は既に小数。`fell` は回数。
+2. `--choices` は保存した行動と種から再計算する。25・25B・25C・25D・25Fで各組28・8・12・8・3条件。残りの三部分について全組の行動列は保存していない。
+3. `--second 4` は先頭4組を別実装と照合。`--replay 2` は各部分の最初と最後の区画を復元し、選択・終端の重み・基準値のSHA-256を照合する。どちらも実行版と同じGPU・環境を推奨。`--part free` 等で限定可能。開発用の小さな点検は `./scripts/run_jax.sh python scripts/exp25.py --part free --dry-run`。固定集合外の8組で保存しない。
+4. `review_knowing.py` は24の事後点検。最後はリポジトリ全体のテスト。追加のpytestはこの呼び出しだけで使う。
+
+**25Bと25Cの記述値の再集計**　確認後に行った点検。25Bで、最後に消したまま練習しなかった組を数える。休んでも未練習のまま。25Cでは維持・反転ごとに、手掛かりだけが例外だったときの外れを比較する。採否には使わない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python - <<'PY'
+import numpy as np
+for part in ['free', 'change']:
+    with np.load(f'docs/results/forgetting/{part}/confirm/units.npz') as z:
+        for name in ['G', 'D']:
+            if part == 'free':
+                i = list(z['names_choices']).index(name)
+                bits = np.unpackbits(z['choices'][:, i], axis=-1)
+                g = 2*bits[:, ::2] + bits[:, 1::2]
+                pending = np.zeros(len(g), bool)
+                for a in g.T:
+                    pending = (a == 1) | ((a == 2) & pending)
+                print(name, (g == 0).sum(1).mean(), (g == 1).sum(1).mean(), pending.sum())
+            else:
+                i = list(z['names_branch_by_hint']).index(name)
+                print(name, z['branch_by_hint'][:, i, :, 1].mean(0)/16384)
+PY
+```
+
+**比較図と5本のリプレイ**　描き直すだけなら配布した `confirm-replays.npz` を使う。`--collect` は作成時に行った処理で、必要な区画を復元して保存済みのハッシュと外れを照合し、同ファイルを書き直す。表示する点は採点値で、身体の信号や基準値を含む重みの変化とは別。1コマで4枠進み、縦軸の範囲は左右で共通。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
+r=docs/results/forgetting
+out=$(mktemp -d)
+./scripts/run_jax.sh python scripts/replay_forgetting.py "$r" --dry-run
+./scripts/run_jax.sh python scripts/plot_forgetting.py "$r" "$out/comparison.png"
+for x in free-usual free-other change-usual change-other aware-usual; do
+  ./scripts/run_jax.sh python scripts/replay_forgetting.py "$r" "$out/$x.gif" --example "$x"
+done
+echo "$out"
+```
+
+[事前の規則14.8節](experiments/phase1-forgetting-execution.md)に従い、組内の外れの差が全組の平均に最も近い組、または符号が逆の組の中でその平均に最も近い組を選んだ。同距離では番号の小さい組。25Cは反転した枝の期待値で選び、GIFは実現した一経路を示す。25Eは後半全体で選び、最後の192枠だけ表示する。
+
+| 比較 | 正／同／負 | 平均に近い種 | 逆の種 |
+|---|---:|---|---|
+| 25B　G−D、一生 | 1,768／1／6,423 | [275000922](results/forgetting/confirm/free-usual.gif) | [275002644](results/forgetting/confirm/free-other.gif) |
+| 25C　G−D、反転直後の初練習 | 7,750／2／440 | [278000068](results/forgetting/confirm/change-usual.gif) | [278004734](results/forgetting/confirm/change-other.gif) |
+| 25E　強さを使えるG−I、後半 | 8,183／0／9 | [284000179](results/forgetting/confirm/aware-usual.gif) | 選例の対象外 |
+
+**開発時の丸めの点検**　[記録](results/forgetting/explored/rounding.txt)は `export XLA_PYTHON_CLIENT_PREALLOCATE=false` の後、`./scripts/run_jax.sh python docs/results/forgetting/explored/rounding.py free` 等で再現する。全8部分の開発各1,024組。続いて `--try free`、`--try timing`、`--try patient` と、先の出力の `which` にある2件を `--explain patient 289000394 "I .95"`、`--explain habit 292000646 "I .95"` で確認する。確認用の種は使わない。
 
 <a id="knowing"></a>
 ## 実験24・24B〜24E　学び終えたら離れるか、変わったら戻るか
