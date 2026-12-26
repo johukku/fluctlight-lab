@@ -9,6 +9,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from fluctlight.models import checking, forager as f
+from fluctlight.models.foresight import CLIP
 from fluctlight.models.knowing import learn
 from fluctlight.models.paid_cue import drive
 
@@ -57,7 +58,26 @@ def decide(w_, off, coin, sure):
     return which, jnp.select([w_["mind"] == ALWAYS, w_["mind"] == RULE], [1, off.astype(jnp.int32)], 0)
 
 
-def life(z, w_):
+def settlement_update(actual, before, active, corrected):
+    """Experiment 26, row order P, X, R. 'before' excludes only the amount carried.
+
+    Preserve the mass of P and R together and their odds before the payment.
+    Log both possible updates on this history. A clipped input is separately
+    flagged by learn(). No substituted logits are used when the payment is zero.
+    """
+    mass = lambda w: jnp.logaddexp(w[LESSON], w[REST])
+    candidate = (before + (mass(actual) - mass(before))).at[ERASE].set(actual[ERASE])
+    other = jnp.where(active, candidate, actual)
+    raw = jnp.where(corrected, other, actual)
+    p, q = jax.nn.softmax(actual), jax.nn.softmax(other)
+    return jnp.clip(raw, -CLIP, CLIP), dict(
+        px_gap=jnp.abs(p[ERASE] - q[ERASE]),
+        odds_gap=jnp.where(active, jnp.abs((other[0]-other[2]) - (before[0]-before[2])), 0.),
+        proposal_clip=(jnp.abs(other) > CLIP).any(), ordinary=p, adjusted=q,
+        direct=jnp.where(active, actual-before, 0.))
+
+
+def life(z, w_, settlement=None):
     """z: draws made before birth. Returns the end and every slot, [T, ...].
 
     Two forecasts run side by side through the same choices and examples: in the first erasing works, in the second it does not.
@@ -105,6 +125,16 @@ def life(z, w_):
         ok2, b2, s2, _, _, fine2 = checking.eat(ok1, b1, s1, jnp.float32(MEAL), PRICE*(lesson.astype(jnp.float32)+erased))
         trace2 = w_["left"]*trace
         w2, base2, c2, sound2 = learn(w, w_["pace"]*trace2, base, drive(b1)-drive(b2)+w_["beta"]*point, w_["alpha"])
+        extra = {}
+        if settlement is not None:  # 26 uses the single, always selected row 0.
+            q = jnp.where(lesson, owed/3, 0.)
+            active = (q != 0) & (w_["beta"] != 0)
+            signal = drive(b1)-drive(b2) + w_["beta"]*gain/3
+            without = (1-w_["alpha"])*w[0] + f.WEIGHT_LR*(signal-base)*w_["pace"]*trace2[0]
+            row, extra = settlement_update(w2[0], without, active, settlement)
+            w2 = w2.at[0].set(row)
+            extra.update(q=q, theta=new[own], body=b2, reserve=s2, w=w2[0], base=base2,
+                         trace=trace2[0], balance=jnp.where(lesson, 0., owed/3), clipped=c1+c2)
         w2, base2, trace2 = (jnp.where(ok1, a_, b_) for a_, b_ in ((w2, w), (base2, base), (trace2, trace)))
         # for the researcher only
         e = lambda x: (x-mean)**2
@@ -122,7 +152,7 @@ def life(z, w_):
                    push=m["push"]+here[:, None]*f.WEIGHT_LR*w_["pace"]*w_["beta"]*point*trace2.sum(0), points=m["points"]+here*point,
                    counts=m["counts"]+here*(lesson | erased), clips=m["clips"]+c1+c2)
         return now, dict(g=g.astype(jnp.uint8), chance=chance, which=which.astype(jnp.uint8), e=e(new), point=point, mine=mine, rule=m["rule"], turned=turned,
-                         ok=fine1 & fine2 & sound1 & sound2)
+                         ok=fine1 & fine2 & sound1 & sound2, **extra)
     theta = jnp.where(w_["taught"] > 0, (z["early"]*z["rule"]) @ SHARE, 0.)
     exam = (z["rule"]*z["exam"]).astype(jnp.float32)
     zero, first = jnp.zeros((2, 3)), (theta-TRUE*z["rule"])**2
