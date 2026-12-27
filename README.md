@@ -35,6 +35,8 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 ![練習が1回増えても、消去も増え、予測が悪化した一組](docs/results/settlement/figures/reverse.gif)
 
+**[確認済み・査読後の補足]** よく覚えていた時間が平均28枠から39枠に増えました。その間に消した回数は増えましたが、その時間に占める消去の割合は25.27%から24.21%に下がりました。そこで、回数と割合を分けて報告します。査読で見つかった重みの上限処理も修正しました。今回の実行で上限を超えた例はなく、判定は変わりません。[計画との違いと再集計](docs/experiments/phase1-settlement-review.md)
+
 補正を入れたのは研究者です。本人が自分の好奇心を変えることはまだできません。消去課題はここで区切り、同じ地図と経験を持つ一体が、空腹と余裕で食べることと知ることをどう選ぶかに戻ります。
 
 [計画](docs/experiments/phase1-settlement.md) · [結果・限界](docs/RESULTS.md#settlement) · [検算とリプレイの作り方](docs/REPRODUCE.md#settlement) · [Phase 1の残る検査](docs/ROADMAP.md#phase1-exit)

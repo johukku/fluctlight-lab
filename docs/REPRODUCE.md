@@ -33,12 +33,15 @@ WSLのネイティブ領域で、リポジトリのルートから実行する�
 ```bash
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 ./scripts/run_jax.sh python scripts/report_settlement.py --dry-run
+./scripts/run_jax.sh python scripts/review_settlement.py --dry-run
+./scripts/run_jax.sh python scripts/review_settlement.py
 out="$(mktemp -d)"
 ./scripts/run_jax.sh python scripts/report_settlement.py --audit "$out/audit.json" --draw "$out/figures"
 ./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_settlement.py'
 ```
 
 - 再集計はCPU。`--audit` と `--draw` は省略できる。指定がなくても保存値から四列、選例と区間を再計算する。`--audit` は種から見本だけを復元し、[全組の行動](results/settlement/confirm/units.npz)を固定したまま点と誤差を再構成する。新しい行動は選ばない。[照合結果](results/settlement/audit.json)の `posthoc` は初回精算などの事後分析。確認実行内の先頭32組だけは、選択からの倍精度照合も行った。
+- [査読後の再集計](experiments/phase1-settlement-review.md)には `review_settlement.py` を使う。CPUのNumPyだけで保存行動を固定し、重み上限、基準値の寄与、精算ごとの確率差、既知の機会数、部分集合を点検する。既定の入力は `docs/results/settlement/confirm/`。表示の `way` または `history` の0はL、1はL′の履歴。確率は0〜1の値で表示する。履歴中の精算は独立標本として検定しない。確認実行のコードは `b8194ac` に固定され、現行版には査読後の境界処理の修正がある。
 - `units.npz` の順序は `names`（L、Lp、I、L0、Lp0、plain）。`g` は組×条件×192枠、練習0・消去1・休み2。`points` は全点、`q` はそのうち次の練習に持ち越した精算分。`theta`、`chance`、`error` は主比較二条件だけで、行動後の予測、行動前の練習確率、行動後の外れ。`x` は判定に使った差で、練習だけはL′からLを引く。
 - [非ゼロ精算の記録](results/settlement/confirm/payments.npz)は二条件の各履歴で、同じ精算直前の状態から通常の更新と補正を計算した。`unit`、`way`、`slot` は0始まり。`ordinary` と `adjusted` はそれぞれの更新直後の三択確率、`direct` は通常の重みから持ち越し分を除いた重みを引いたベクトル。`px_gap` と `odds_gap` は消去確率と練習対休みの対数確率比の検査。`summary.json` の最大差の枠番号は1始まり。
 - `--draw` は[比較図](results/settlement/figures/comparison.png)、[48枠別の値](results/settlement/figures/by48.csv)、[選例と補助集計](results/settlement/figures/examples.json)とGIF二本を作る。26aの差が平均に最も近い種302006859が[通常例](results/settlement/figures/usual.gif)、負の組の中央値に最も近い種302002915が[逆の例](results/settlement/figures/reverse.gif)。同距離なら小さい種。全192枠の軌跡を使い、第1枠と以後の偶数枠までを順に描く。GIFは各97フレームで、最後の枠を長く表示する。

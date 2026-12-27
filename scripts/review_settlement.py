@@ -105,8 +105,7 @@ def replay(u, g, dry_run):
         mod = drive(half) - drive(body) - base + beta * points
         b = w[:, :2] + 1.5 * (mod[:, :2] - 0.5 * q[:, :2])[..., None] * tr[:, :2]
         w += 1.5 * mod[..., None] * tr
-        # Both candidates, at the SAME history. Record unbounded maximum as well.
-
+        # Both candidates at the same history, before any clipping.
         alt = b.copy()
         alt[:, :, ::2] += np.log(mass(w[:, :2]) / mass(b))[:, :, None]
         alt[:, :, 1] = w[:, :2, 1]
@@ -121,6 +120,7 @@ def replay(u, g, dry_run):
         e[:, :, t] = (x - 0.8) ** 2
 
     if dry_run:
+        assert point_gap < 4e-5 and max(mx.max(), mx_alt) < 16
         print("Two archived slots; shape", g.shape, "CPU NumPy, peak VRAM 0 MiB", "max delta", point_gap)
         return None
     print("max both moves per way", mx, "L/Lp second move candidates", mx_alt, "clips", u["clips"].sum())
@@ -130,7 +130,7 @@ def replay(u, g, dry_run):
         abs(pp - u["chance"]).max(),
         abs(e.mean(2) - u["E"]).max(),
     )
-    assert not u["clips"].any() and mx_alt < 16 and point_gap < 4e-5
+    assert not u["clips"].any() and max(mx.max(), mx_alt) < 16 and point_gap < 4e-5
     assert abs(pp - u["chance"]).max() < 4e-5 and abs(e.mean(2) - u["E"]).max() < 4e-5
     assert np.array_equal(8.0 - (g != 2).sum(-1) / 64, u["stock"])
     print("base signed component after slot, mean/min", np.mean(base_part), np.min(base_part))
@@ -161,6 +161,11 @@ def payments(u, ev, old_x):
     n, _, steps = g.shape
     P = g[:, 1] == 0
     q = u["q"][:, 1].astype(float)
+    # Require a unique, chronological row for each nonzero settlement on each path.
+    for j in (0, 1):
+        on = ev["way"] == j
+        np.testing.assert_array_equal(np.stack([ev["unit"][on], ev["slot"][on]], axis=1),
+                                      np.argwhere(u["q"][:, j] != 0))
     np.testing.assert_array_equal(ev["q"], u["q"][ev["unit"], ev["way"], ev["slot"]])
     o, adj, d = [ev[key].astype(float) for key in ("ordinary", "adjusted", "direct")]
     pb = o * np.exp(-d)
@@ -218,6 +223,7 @@ def payments(u, ev, old_x):
                 wrong += np.count_nonzero((q[:, t] > 0) & (prior_theta < 0))
                 right += np.count_nonzero((q[:, t] > 0) & (prior_theta > 0))
             print(wrong, right)
+            assert wrong + right == int((q > 0).sum())
             when = np.arange(steps)[None, :]
             last_x = np.maximum.accumulate(np.where(g[:, 1] == 1, when, -1), axis=1)
             count = (g[:, 1] == 1).cumsum(1)
