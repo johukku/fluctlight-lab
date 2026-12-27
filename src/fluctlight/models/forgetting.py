@@ -10,7 +10,7 @@ import numpy as np
 
 from fluctlight.models import checking, forager as f
 from fluctlight.models.foresight import CLIP
-from fluctlight.models.knowing import learn
+from fluctlight.models.knowing import learn, learn_with_raw
 from fluctlight.models.paid_cue import drive
 
 T, PERIOD, DRILL = 192, 8, 8
@@ -61,18 +61,18 @@ def decide(w_, off, coin, sure):
 def settlement_update(actual, before, active, corrected):
     """Experiment 26, row order P, X, R. 'before' excludes only the amount carried.
 
-    Preserve the mass of P and R together and their odds before the payment.
-    Log both possible updates on this history. A clipped input is separately
-    flagged by learn(). No substituted logits are used when the payment is zero.
+    Project from raw logits. Compare the two policies after enforcing bounds.
+    The caller counts ordinary clips. A clip on either side invalidates the audit.
     """
     mass = lambda w: jnp.logaddexp(w[LESSON], w[REST])
     candidate = (before + (mass(actual) - mass(before))).at[ERASE].set(actual[ERASE])
     other = jnp.where(active, candidate, actual)
-    raw = jnp.where(corrected, other, actual)
-    p, q = jax.nn.softmax(actual), jax.nn.softmax(other)
-    return jnp.clip(raw, -CLIP, CLIP), dict(
+    ordinary = jnp.clip(actual, -CLIP, CLIP)
+    adjusted = jnp.clip(other, -CLIP, CLIP)
+    p, q = jax.nn.softmax(ordinary), jax.nn.softmax(adjusted)
+    return jnp.where(corrected, adjusted, ordinary), dict(
         px_gap=jnp.abs(p[ERASE] - q[ERASE]),
-        odds_gap=jnp.where(active, jnp.abs((other[0]-other[2]) - (before[0]-before[2])), 0.),
+        odds_gap=jnp.where(active, jnp.abs((adjusted[0]-adjusted[2]) - (before[0]-before[2])), 0.),
         proposal_clip=(jnp.abs(other) > CLIP).any(), ordinary=p, adjusted=q,
         direct=jnp.where(active, actual-before, 0.))
 
@@ -124,14 +124,15 @@ def life(z, w_, settlement=None):
         # the second move: the same meal for everyone
         ok2, b2, s2, _, _, fine2 = checking.eat(ok1, b1, s1, jnp.float32(MEAL), PRICE*(lesson.astype(jnp.float32)+erased))
         trace2 = w_["left"]*trace
-        w2, base2, c2, sound2 = learn(w, w_["pace"]*trace2, base, drive(b1)-drive(b2)+w_["beta"]*point, w_["alpha"])
+        w2, base2, c2, sound2, raw2 = learn_with_raw(
+            w, w_["pace"]*trace2, base, drive(b1)-drive(b2)+w_["beta"]*point, w_["alpha"])
         extra = {}
         if settlement is not None:  # 26 uses the single, always selected row 0.
             q = jnp.where(lesson, owed/3, 0.)
             active = (q != 0) & (w_["beta"] != 0)
             signal = drive(b1)-drive(b2) + w_["beta"]*gain/3
             without = (1-w_["alpha"])*w[0] + f.WEIGHT_LR*(signal-base)*w_["pace"]*trace2[0]
-            row, extra = settlement_update(w2[0], without, active, settlement)
+            row, extra = settlement_update(raw2[0], without, active, settlement)
             w2 = w2.at[0].set(row)
             extra.update(q=q, theta=new[own], body=b2, reserve=s2, w=w2[0], base=base2,
                          trace=trace2[0], balance=jnp.where(lesson, 0., owed/3), clipped=c1+c2)

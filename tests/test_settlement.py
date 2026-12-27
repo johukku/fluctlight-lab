@@ -38,6 +38,25 @@ class TestSettlement(unittest.TestCase):
         r, d = m.settlement_update(a, b, True, True)
         self.assertTrue(bool(d["proposal_clip"]))
         self.assertEqual(float(r[0]), 16.)
+        self.assertGreater(float(d["odds_gap"]), .69)
+        np.testing.assert_array_equal(d["adjusted"], jax.nn.softmax(r))
+
+    def test_project_before_clipping_and_measure_after(self):
+        b = jnp.array([0., 15., 0.])
+        a, _, clips, ok, raw = m.learn_with_raw(b, jnp.array([10.8, 0., 0.]), 0., 1., 0.)
+        self.assertTrue(bool(ok))
+        self.assertEqual(int(clips), 1)
+        self.assertEqual(float(a[0]), 16.)
+        r, d = m.settlement_update(raw, b, True, True)
+        expected = np.logaddexp(16.2, 0.)-np.log(2.)
+        np.testing.assert_allclose(r, [expected, 15., expected], atol=2e-6)
+        self.assertFalse(bool(d["proposal_clip"]))
+        self.assertGreater(float(d["direct"][0]), 16.)
+        self.assertGreater(float(d["px_gap"]), .03)
+        np.testing.assert_array_equal(d["ordinary"], jax.nn.softmax(a))
+        np.testing.assert_array_equal(d["adjusted"], jax.nn.softmax(r))
+        unchanged, _ = m.settlement_update(raw, b, False, True)
+        np.testing.assert_array_equal(unchanged, a)
 
     def test_mid_and_terminal(self):
         g = np.array([[1, 1, 2, 0, 1], [0, 2, 0, 2, 2], [1, 2, 1, 2, 1]])

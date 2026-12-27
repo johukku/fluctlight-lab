@@ -158,6 +158,7 @@ def reference(z, g, n_free=0):
         half = body-.5625
         mod = drive(body)-drive(half)-base
         w += 1.5*mod[..., None]*tr
+        require((np.abs(w) <= 16).all(), "reference: first move out of bounds")
         base += .1*mod
         v = z["v"][:n, t, 0, None].astype(float)
         y = z["z"][:n, t, None].astype(float)
@@ -171,13 +172,17 @@ def reference(z, g, n_free=0):
         tr *= .8
         body -= (P | X)/64
         mod = drive(half)-drive(body)+beta*point-base
-        b = w[:, 1]+1.5*(mod[:, 1]-.5*q[:, 1])[:, None]*tr[:, 1]
+        b = w[:, :2]+1.5*(mod[:, :2]-.5*q[:, :2])[..., None]*tr[:, :2]
         w += 1.5*mod[..., None]*tr
-        take = q[:, 1] != 0
+        require((np.abs(w) <= 16).all(), "reference: ordinary update out of bounds")
+        take = q[:, :2] != 0
         # Ratio of sums, not the logaddexp implementation used on the GPU.
-        pair = w[:, 1, ::2]
-        ratio = np.exp(pair[take]).sum(1)/np.exp(b[take, ::2]).sum(1)
-        pair[take] = b[take, ::2]+np.log(ratio)[:, None]
+        pair = w[:, :2, ::2].copy()
+        prior = b[:, :, ::2][take]
+        ratio = np.exp(pair[take]).sum(1)/np.exp(prior).sum(1)
+        pair[take] = prior+np.log(ratio)[:, None]
+        require((np.abs(pair) <= 16).all(), "reference: projected update out of bounds")
+        w[:, 1, ::2] = pair[:, 1]
         base += .1*mod
         a = new
         for k, val in zip(("point", "q", "e", "theta"), (point, q, (a-.8)**2, a*z["rule"][:n, None])):
