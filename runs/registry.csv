@@ -178,3 +178,4 @@ exp26_dev_20261226_230848,2026-12-26T23:08:48+09:00,bb0357d,exp26_jax,ok,unit=30
 exp26_confirm_20261226_231203,2026-12-26T23:12:03+09:00,b8194ac,exp26_jax,ok,unit=302000000+i (N=8192),float32,True,352.006,22.33,god_experiment;host_peak_rss_mib=1530.08;summary=runs/exp26_confirm_20261226_231203/summary.json
 exp27_smoke_20261227_222446,2026-12-27T22:24:46+09:00,8ece479,exp27_jax,ok,unit=310000000+i (N=8),float32,True,256.002,3.7885,free_walk;host_peak_rss_mib=1101.64;summary=runs/exp27_smoke_20261227_222446/summary.json
 exp27_dev_20261227_222458,2026-12-27T22:24:58+09:00,ade32a3,exp27_jax,ok,unit=311000000+i (N=512),float32,True,330.307,10.2006,free_walk;host_peak_rss_mib=1332.38;summary=runs/exp27_dev_20261227_222458/summary.json
+exp27_confirm_20261227_222656,2026-12-27T22:26:56+09:00,8f4b90d,exp27_jax,ok,unit=312000000+i (N=4096),float32,True,330.307,48.1789,free_walk;host_peak_rss_mib=1320.81;summary=runs/exp27_confirm_20261227_222656/summary.json
