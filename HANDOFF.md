@@ -1,6 +1,6 @@
 # Fluctlight Lab　次のセッションへ
 
-**2026年12月27日（日本時間）｜Phase 1｜25〜25Hと26は外部査読受領済み。消去課題は区切った。5.1に戻り、実験27の確認・自己検算まで実施。27の外部査読は未受領。**
+**2026年12月27日（日本時間）｜Phase 1｜25〜25Hと26は外部査読受領済み。消去課題は区切った。5.1に戻り、実験27の確認・自己検算まで実施。27の外部査読を受領し、事後点検でも主判定を維持。**
 
 ### 現在の担当と境界
 
@@ -19,7 +19,8 @@
 - **5.1へ復帰**　基準は[PR #34](https://github.com/johukku/fluctlight-lab/pull/34)の統合版 `5003847c6b12d11a9de6cf6004b6e6b2217d3798`。研究責任者の指示でGemini Neonも活用。Astraが `codex/phase1-return-audit` で[08の再集計](docs/RESULTS.md#returns)と[理論32](docs/THEORY.md#return-score)を記録した。保存行動・更新行列を固定し、GeminiのNumPy計算でも冒頭14手を自己検算した。[再現手順](docs/REPRODUCE.md#return-audit)。確認集合の再実行はしていない。統合後は本記録を含む最新mainを使う。
 - **実験27の承認と実行**　[PR #35](https://github.com/johukku/fluctlight-lab/pull/35)の統合版 `5f1fa84a1bb27e7833da6ecccd3f3a22f2191813` を基準に準備（`db6a963`）。12月27日に研究責任者が実施を承認。Astraが `codex/phase1-return`（[PR #36](https://github.com/johukku/fluctlight-lab/pull/36)）で[計画](docs/experiments/phase1-return.md) `55f4a00c9b253f77a2c8dba572cc3530a445559d` と確認版 `8f4b90de857edde5ad043def8a32c1bbefcd57a4` の[受領](docs/results/return/confirm/receipt.json)を照合した。`exp27_confirm_20261227_222656` で312,000,000〜312,004,095を一度だけ使用。以降は[再集計と再生](docs/REPRODUCE.md#exp27)に限る。統合後はPR #36を含む最新mainを使う。
 - **27の判定**　[開発前に4条件の演算順を修正](docs/experiments/phase1-return-execution.md)。遮断時に旧08と全経路が一致。4,096世界で14手の往復数の全体−遮断は−0.001221回。事前の小差の予想を支持。行動は75組、往復数は9組で変化した。[結果と限界](docs/RESULTS.md#exp27)と[保存値](docs/results/return/)を参照。Gemini Neonの別集計を含めて自己検算。外部査読用の資料名は `Fluctlight-Exp27-Carbon.md` と同名ZIP。査読原文や私信は公開しない。
-- **次の判断**　Carbonの査読を受けたら、Astraが保存記録と照合して採否の案を返す。5.1の次の候補は[同じ地図・記憶で身体の残量だけを変える比較](docs/ROADMAP.md#phase1-exit)。まず[方策が方向を区別できるか](docs/THEORY.md#return-choice)が問題。後続実験、自己変更、直接結合、Phase移行は未承認。消去課題を再開せず、27の係数・期間の追加探索もしない。4.10とP8は研究責任者に残る。
+- **27の査読後**　[PR #36](https://github.com/johukku/fluctlight-lab/pull/36) の統合版 `9cfda74e947fe7c5a006c614a078bcfe689e7929` を基準に、Astraが `codex/exp27-review-notes` で[事後点検](docs/experiments/phase1-return-review.md)。最大差の例の第10手を「上」に訂正。14手後の身体・貯蔵の予測は過去の評価例で直前値をそのまま答える方法に4,092/4,096世界で負けた。主判定と事後の[保存値](docs/results/return/review.json)を分けた。研究責任者向けの返答と資料は `Fluctlight-Exp27-Astra-on-Carbon.zip`。再開時は本記録を含む最新mainを使う。
+- **次の判断**　5.1の次の候補は[同じ地図・記憶で身体の残量だけを変える比較](docs/ROADMAP.md#phase1-exit)。まず[方策が方向を区別できるか](docs/THEORY.md#return-choice)が問題。[餌を離れることと未知を選ぶことの区別](docs/THEORY.md#return-contrast)を確認する。後続実験、自己変更、直接結合、Phase移行は未承認。消去課題を再開せず、27の係数・期間の追加探索もしない。4.10とP8は研究責任者に残る。
 
 ---
 

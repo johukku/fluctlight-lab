@@ -1369,7 +1369,7 @@ diff -qr docs/results/return/figures "$d/figures"
 
 2026年12月27日、WSLのJAX環境、RTX 3060 Ti、float32、TF32無効。計画版 `55f4a00c9b253f77a2c8dba572cc3530a445559d` は13:21:52 UTC（56955671859）、確認版 `8f4b90de857edde5ad043def8a32c1bbefcd57a4` は13:26:37 UTC（56956272013）に[GitHubが受領](results/return/confirm/receipt.json)。対象ref、完全SHA、祖先関係、計画と910ファイルを照合し、13:26:56 UTCに確認を開始。リポジトリに追加した図・集計用コードは確認後のもの。
 
-**[確認済み・自己検算]** [NumPyでの再生](../src/fluctlight/return_audit.py)では、位置・身体・貯蔵・摂取・生死の差はゼロ。点の最大絶対差は3.33×10⁻⁸未満、方策重みは4.54×10⁻⁷未満。各手の方策の更新は直前の保存重みを使う。初期値から別精度の方策で自由行動を生成し直す検査は含まない。[Gemini Neonの別計算](../src/fluctlight/return_check.py)をAstraが点検・実行し、全4,096世界×4条件の位置と往復数が一致。基準値の最大差は9.57×10⁻⁹未満。Carbonによる外部査読は未受領。
+**[確認済み・自己検算]** [NumPyでの再生](../src/fluctlight/return_audit.py)では、位置・身体・貯蔵・摂取・生死の差はゼロ。点の最大絶対差は3.33×10⁻⁸未満、方策重みは4.54×10⁻⁷未満。各手の方策の更新は直前の保存重みを使う。初期値から別精度の方策で自由行動を生成し直す検査は含まない。[Gemini Neonの別計算](../src/fluctlight/return_check.py)をAstraが点検・実行し、全4,096世界×4条件の位置と往復数が一致。基準値の最大差は9.57×10⁻⁹未満。外部査読の受領後の点検は[別記](#return-review)。
 
 [実験27の単体テスト](../tests/test_return_score.py)7件、採餌10件、観測7件、好奇心の循環2件を通した。指定行動での検査は介入ありの実装検査。台帳の3実行はすべて自由行動。
 
@@ -1380,6 +1380,21 @@ do
   ./scripts/run_jax.sh python -m unittest discover -s tests -p "$pattern" -v || exit 1
 done
 ```
+
+<a id="return-review"></a>
+### 実験27の査読後の再集計
+
+2026年12月27日、Carbonの査読を受領した。[事後の点検](experiments/phase1-return-review.md)に使った[スクリプト](../scripts/review_return.py)はCPUで確認の保存値を読む。初めの14手を対象とし、新たな選択は生成しない。身体と貯蔵の2出力の更新を、行列と入力の内積による二通りで照合し、保存した点の内訳とも比べる。位置の移動、摂取、世界別の機会数と往復数も照合する。台帳の追加や主判定の書き換えはない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python scripts/review_return.py --dry-run
+d=$(mktemp -d)
+./scripts/run_jax.sh python scripts/review_return.py > "$d/review.json"
+cmp docs/results/return/review.json "$d/review.json"
+```
+
+[保存値](results/return/review.json)の `first_by_step` は第1〜14手の初分岐数、末尾は14手まで行動が一致した組数。別の計算環境では浮動小数点の末尾が異なる可能性がある。
 
 <a id="return-audit"></a>
 ## 実験08の事後点検　往復と初見の餌
