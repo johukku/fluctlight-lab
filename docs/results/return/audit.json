@@ -1,0 +1,5328 @@
+{
+ "exp_id": "exp27_confirm_20261227_222656",
+ "git_commit": "8f4b90de857edde5ad043def8a32c1bbefcd57a4",
+ "primary": {
+  "n": 4096,
+  "mean": -0.001220703125,
+  "sd": 0.06441982359024313,
+  "positive": 3,
+  "ties": 4087,
+  "negative": 6,
+  "changed": 75,
+  "exposed": 3934,
+  "normal": [
+   -0.0031935239707390666,
+   0.0007521177207390666
+  ],
+  "bootstrap": [
+   -0.00341796875,
+   0.00048828125
+  ],
+  "verdict": "within"
+ },
+ "independent": {
+  "ok": true,
+  "checks": {
+   "split": true,
+   "alive": true,
+   "alive14": true,
+   "action": true,
+   "finite": true,
+   "pos": true,
+   "zero_prog_deliv": true,
+   "off_deliv": true,
+   "all_diff": true,
+   "baseline": true
+  },
+  "max_err": {
+   "pos": 0.0,
+   "zero_prog_deliv": 0.0,
+   "off_deliv": 0.0,
+   "all_diff": 0.0,
+   "baseline": 9.560967351163185e-09
+  },
+  "all_minus_off": {
+   "mean": -0.001220703125,
+   "sd": 0.06441982359024313,
+   "pos": 3,
+   "tie": 4087,
+   "neg": 6
+  }
+ },
+ "windows": {
+  "1-7": {
+   "food": {
+    "off": {
+     "mean": 0.0022549716589824395,
+     "sd": 0.013010466402602219,
+     "positive": 1292,
+     "zero": 1561,
+     "negative": 1243
+    },
+    "all": {
+     "mean": 0.0022628315219879614,
+     "sd": 0.013023440122576677,
+     "positive": 1292,
+     "zero": 1561,
+     "negative": 1243
+    },
+    "visual": {
+     "mean": 0.0022719124383831077,
+     "sd": 0.013026085871354504,
+     "positive": 1293,
+     "zero": 1561,
+     "negative": 1242
+    },
+    "body": {
+     "mean": 0.0022550581774724654,
+     "sd": 0.013012970760264584,
+     "positive": 1293,
+     "zero": 1561,
+     "negative": 1242
+    },
+    "all-off": {
+     "mean": 7.859863005521528e-06,
+     "sd": 0.0005186242135509335,
+     "positive": 4,
+     "zero": 4088,
+     "negative": 4
+    },
+    "all-visual": {
+     "mean": -9.08091639514629e-06,
+     "sd": 0.00044594967495056973,
+     "positive": 1,
+     "zero": 4092,
+     "negative": 3
+    },
+    "body-off": {
+     "mean": 8.651849002619247e-08,
+     "sd": 0.00037152273128723915,
+     "positive": 2,
+     "zero": 4090,
+     "negative": 4
+    },
+    "visual-off": {
+     "mean": 1.694077940066782e-05,
+     "sd": 0.0006820993713231204,
+     "positive": 5,
+     "zero": 4088,
+     "negative": 3
+    },
+    "interaction": {
+     "mean": -9.167434885172482e-06,
+     "sd": 0.0005783241565076288,
+     "positive": 3,
+     "zero": 4090,
+     "negative": 3
+    }
+   },
+   "wall": {
+    "off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "body": {
+    "off": {
+     "mean": 0.004307057767402308,
+     "sd": 0.00532658298380755,
+     "positive": 2525,
+     "zero": 1561,
+     "negative": 10
+    },
+    "all": {
+     "mean": 0.004308445605148543,
+     "sd": 0.005331256336776165,
+     "positive": 2525,
+     "zero": 1561,
+     "negative": 10
+    },
+    "visual": {
+     "mean": 0.004308701428218049,
+     "sd": 0.005330918587443069,
+     "positive": 2525,
+     "zero": 1561,
+     "negative": 10
+    },
+    "body": {
+     "mean": 0.004311711029753001,
+     "sd": 0.005335285133646602,
+     "positive": 2525,
+     "zero": 1561,
+     "negative": 10
+    },
+    "all-off": {
+     "mean": 1.3878377462349782e-06,
+     "sd": 0.00015950442236707823,
+     "positive": 4,
+     "zero": 4088,
+     "negative": 4
+    },
+    "all-visual": {
+     "mean": -2.558230695064466e-07,
+     "sd": 6.243215296243012e-05,
+     "positive": 2,
+     "zero": 4092,
+     "negative": 2
+    },
+    "body-off": {
+     "mean": 4.653262350691909e-06,
+     "sd": 0.0001953026475438699,
+     "positive": 5,
+     "zero": 4090,
+     "negative": 1
+    },
+    "visual-off": {
+     "mean": 1.6436608157414245e-06,
+     "sd": 0.00015996262533469376,
+     "positive": 4,
+     "zero": 4088,
+     "negative": 4
+    },
+    "interaction": {
+     "mean": -4.909085420198356e-06,
+     "sd": 0.00019567277208919676,
+     "positive": 1,
+     "zero": 4090,
+     "negative": 5
+    }
+   },
+   "reserve": {
+    "off": {
+     "mean": 0.0005496785471884578,
+     "sd": 0.000551986794244989,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.0005498841551513679,
+     "sd": 0.000552313574266613,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.0005498672759601138,
+     "sd": 0.0005522262079006803,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.0005505510582591454,
+     "sd": 0.0005537700302656122,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 2.0560796291008488e-07,
+     "sd": 1.1854231510600945e-05,
+     "positive": 4,
+     "zero": 4088,
+     "negative": 4
+    },
+    "all-visual": {
+     "mean": 1.687919125409491e-08,
+     "sd": 1.0395898608216452e-05,
+     "positive": 2,
+     "zero": 4092,
+     "negative": 2
+    },
+    "body-off": {
+     "mean": 8.725110706874907e-07,
+     "sd": 3.86137901793588e-05,
+     "positive": 5,
+     "zero": 4090,
+     "negative": 1
+    },
+    "visual-off": {
+     "mean": 1.8872877165598997e-07,
+     "sd": 1.4950691274779593e-05,
+     "positive": 4,
+     "zero": 4088,
+     "negative": 4
+    },
+    "interaction": {
+     "mean": -8.556318794333959e-07,
+     "sd": 3.967426969674955e-05,
+     "positive": 1,
+     "zero": 4090,
+     "negative": 5
+    }
+   },
+   "first": {
+    "off": {
+     "mean": -0.0001689389814291803,
+     "sd": 0.005479585295780502,
+     "positive": 718,
+     "zero": 2535,
+     "negative": 843
+    },
+    "all": {
+     "mean": -0.00016811798125760308,
+     "sd": 0.005474169147258285,
+     "positive": 717,
+     "zero": 2535,
+     "negative": 844
+    },
+    "visual": {
+     "mean": -0.00016497774390654684,
+     "sd": 0.005474219541900967,
+     "positive": 718,
+     "zero": 2535,
+     "negative": 843
+    },
+    "body": {
+     "mean": -0.00016981444891441097,
+     "sd": 0.005480877599540758,
+     "positive": 718,
+     "zero": 2535,
+     "negative": 843
+    },
+    "all-off": {
+     "mean": 8.21000171577219e-07,
+     "sd": 0.00010095498521438354,
+     "positive": 3,
+     "zero": 4092,
+     "negative": 1
+    },
+    "all-visual": {
+     "mean": -3.14023735105623e-06,
+     "sd": 0.00020097519046759872,
+     "positive": 0,
+     "zero": 4095,
+     "negative": 1
+    },
+    "body-off": {
+     "mean": -8.754674852306518e-07,
+     "sd": 6.409418553351352e-05,
+     "positive": 1,
+     "zero": 4094,
+     "negative": 1
+    },
+    "visual-off": {
+     "mean": 3.961237522633449e-06,
+     "sd": 0.0002248950392808907,
+     "positive": 4,
+     "zero": 4091,
+     "negative": 1
+    },
+    "interaction": {
+     "mean": -2.264769865825578e-06,
+     "sd": 0.00021096111370767903,
+     "positive": 1,
+     "zero": 4093,
+     "negative": 2
+    }
+   },
+   "independent": {
+    "off": {
+     "mean": -0.0006129805829098687,
+     "sd": 0.0016101085270541799,
+     "positive": 147,
+     "zero": 2535,
+     "negative": 1414
+    },
+    "all": {
+     "mean": -0.0006121747220361742,
+     "sd": 0.0016075631570078009,
+     "positive": 147,
+     "zero": 2535,
+     "negative": 1414
+    },
+    "visual": {
+     "mean": -0.0006126009765777688,
+     "sd": 0.0016077106475445215,
+     "positive": 147,
+     "zero": 2535,
+     "negative": 1414
+    },
+    "body": {
+     "mean": -0.0006129061112710864,
+     "sd": 0.0016099017000430365,
+     "positive": 147,
+     "zero": 2535,
+     "negative": 1414
+    },
+    "all-off": {
+     "mean": 8.058608736944327e-07,
+     "sd": 4.82754510457052e-05,
+     "positive": 2,
+     "zero": 4092,
+     "negative": 2
+    },
+    "all-visual": {
+     "mean": 4.262545415945693e-07,
+     "sd": 2.728029066205243e-05,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 7.447163878225417e-08,
+     "sd": 1.3594302556558877e-05,
+     "positive": 1,
+     "zero": 4094,
+     "negative": 1
+    },
+    "visual-off": {
+     "mean": 3.796063320998634e-07,
+     "sd": 5.5456474858698226e-05,
+     "positive": 2,
+     "zero": 4091,
+     "negative": 3
+    },
+    "interaction": {
+     "mean": 3.5178290281231506e-07,
+     "sd": 3.0480859959285168e-05,
+     "positive": 2,
+     "zero": 4093,
+     "negative": 1
+    }
+   },
+   "overlap": {
+    "off": {
+     "mean": 0.002333176201415483,
+     "sd": 0.0109889219718841,
+     "positive": 1342,
+     "zero": 1561,
+     "negative": 1193
+    },
+    "all": {
+     "mean": 0.0023395557323635813,
+     "sd": 0.011010588233309767,
+     "positive": 1341,
+     "zero": 1561,
+     "negative": 1194
+    },
+    "visual": {
+     "mean": 0.0023459539335149793,
+     "sd": 0.011012342703201613,
+     "positive": 1343,
+     "zero": 1561,
+     "negative": 1192
+    },
+    "body": {
+     "mean": 0.002333453788116212,
+     "sd": 0.010988019322449026,
+     "positive": 1341,
+     "zero": 1561,
+     "negative": 1194
+    },
+    "all-off": {
+     "mean": 6.379530948098941e-06,
+     "sd": 0.00048518388357813934,
+     "positive": 4,
+     "zero": 4088,
+     "negative": 4
+    },
+    "all-visual": {
+     "mean": -6.398201151397587e-06,
+     "sd": 0.00028518951164722885,
+     "positive": 1,
+     "zero": 4092,
+     "negative": 3
+    },
+    "body-off": {
+     "mean": 2.7758670072940583e-07,
+     "sd": 0.0003505378418810826,
+     "positive": 2,
+     "zero": 4090,
+     "negative": 4
+    },
+    "visual-off": {
+     "mean": 1.2777732099496527e-05,
+     "sd": 0.0005583560237843082,
+     "positive": 5,
+     "zero": 4088,
+     "negative": 3
+    },
+    "interaction": {
+     "mean": -6.675787852126992e-06,
+     "sd": 0.0004464447659052507,
+     "positive": 4,
+     "zero": 4089,
+     "negative": 3
+    }
+   },
+   "revisit": {
+    "off": {
+     "mean": -7.633347592278793e-05,
+     "sd": 0.0021093874673502734,
+     "positive": 170,
+     "zero": 3725,
+     "negative": 201
+    },
+    "all": {
+     "mean": -7.592469023035597e-05,
+     "sd": 0.002106614470274279,
+     "positive": 170,
+     "zero": 3725,
+     "negative": 201
+    },
+    "visual": {
+     "mean": -7.633347592278793e-05,
+     "sd": 0.0021093874673502734,
+     "positive": 170,
+     "zero": 3725,
+     "negative": 201
+    },
+    "body": {
+     "mean": -7.592469023035597e-05,
+     "sd": 0.002106614470274279,
+     "positive": 170,
+     "zero": 3725,
+     "negative": 201
+    },
+    "all-off": {
+     "mean": 4.0878569243195757e-07,
+     "sd": 2.6162284315645277e-05,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 4.0878569243195757e-07,
+     "sd": 2.6162284315645277e-05,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 4.0878569243195757e-07,
+     "sd": 2.6162284315645277e-05,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "same_cell": {
+    "off": {
+     "mean": 0.001958484956462929,
+     "sd": 0.012290827188552119,
+     "positive": 1313,
+     "zero": 1578,
+     "negative": 1205
+    },
+    "all": {
+     "mean": 0.001966102506545179,
+     "sd": 0.012319576682247577,
+     "positive": 1313,
+     "zero": 1578,
+     "negative": 1205
+    },
+    "visual": {
+     "mean": 0.0019635655440212044,
+     "sd": 0.012320753289320736,
+     "positive": 1312,
+     "zero": 1578,
+     "negative": 1206
+    },
+    "body": {
+     "mean": 0.0019607435620511947,
+     "sd": 0.012299504955546837,
+     "positive": 1313,
+     "zero": 1578,
+     "negative": 1205
+    },
+    "all-off": {
+     "mean": 7.6175500822496194e-06,
+     "sd": 0.00042404646327453584,
+     "positive": 4,
+     "zero": 4091,
+     "negative": 1
+    },
+    "all-visual": {
+     "mean": 2.536962523974315e-06,
+     "sd": 0.00010763104090387892,
+     "positive": 3,
+     "zero": 4093,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 2.2586055882653435e-06,
+     "sd": 0.00034563551564659374,
+     "positive": 3,
+     "zero": 4091,
+     "negative": 2
+    },
+    "visual-off": {
+     "mean": 5.0805875582753044e-06,
+     "sd": 0.00043521767814545044,
+     "positive": 3,
+     "zero": 4090,
+     "negative": 3
+    },
+    "interaction": {
+     "mean": 2.7835693570897156e-07,
+     "sd": 0.00035921544580967365,
+     "positive": 4,
+     "zero": 4090,
+     "negative": 2
+    }
+   },
+   "exchange": {
+    "off": {
+     "mean": 0.0023356740032024186,
+     "sd": 0.01798791167445043,
+     "positive": 1816,
+     "zero": 1031,
+     "negative": 1249
+    },
+    "all": {
+     "mean": 0.0023687092079845663,
+     "sd": 0.017976317136257514,
+     "positive": 1817,
+     "zero": 1031,
+     "negative": 1248
+    },
+    "visual": {
+     "mean": 0.002369266291903038,
+     "sd": 0.01797596605772724,
+     "positive": 1817,
+     "zero": 1031,
+     "negative": 1248
+    },
+    "body": {
+     "mean": 0.0023490306463804004,
+     "sd": 0.017986459123212714,
+     "positive": 1817,
+     "zero": 1031,
+     "negative": 1248
+    },
+    "all-off": {
+     "mean": 3.303520478214745e-05,
+     "sd": 0.0010073404346997363,
+     "positive": 7,
+     "zero": 4087,
+     "negative": 2
+    },
+    "all-visual": {
+     "mean": -5.570839184715937e-07,
+     "sd": 3.5653370782182e-05,
+     "positive": 0,
+     "zero": 4095,
+     "negative": 1
+    },
+    "body-off": {
+     "mean": 1.3356643177981518e-05,
+     "sd": 0.0005241863166530925,
+     "positive": 3,
+     "zero": 4092,
+     "negative": 1
+    },
+    "visual-off": {
+     "mean": 3.359228870061904e-05,
+     "sd": 0.0010066906932844322,
+     "positive": 7,
+     "zero": 4088,
+     "negative": 1
+    },
+    "interaction": {
+     "mean": -1.3913727096453111e-05,
+     "sd": 0.000522957575435459,
+     "positive": 0,
+     "zero": 4093,
+     "negative": 3
+    }
+   },
+   "held": {
+    "off": {
+     "mean": 1.748291015625,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all": {
+     "mean": 1.748291015625,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 1.748291015625,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "body": {
+     "mean": 1.748291015625,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "updates": {
+    "off": {
+     "mean": 5.251708984375,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all": {
+     "mean": 5.251708984375,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 5.251708984375,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "body": {
+     "mean": 5.251708984375,
+     "sd": 0.4340478856758508,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "matches": {
+    "off": {
+     "mean": 0.885986328125,
+     "sd": 0.8649681320199628,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.886474609375,
+     "sd": 0.8653146249126727,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.886474609375,
+     "sd": 0.8653146249126727,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.887451171875,
+     "sd": 0.866288307130291,
+     "positive": 2535,
+     "zero": 1561,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.00048828125,
+     "sd": 0.03827483492322976,
+     "positive": 4,
+     "zero": 4090,
+     "negative": 2
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.022099784804393195,
+     "positive": 1,
+     "zero": 4094,
+     "negative": 1
+    },
+    "body-off": {
+     "mean": 0.00146484375,
+     "sd": 0.04417528338780819,
+     "positive": 5,
+     "zero": 4091,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.00048828125,
+     "sd": 0.03827483492322976,
+     "positive": 4,
+     "zero": 4090,
+     "negative": 2
+    },
+    "interaction": {
+     "mean": -0.00146484375,
+     "sd": 0.04417528338780819,
+     "positive": 0,
+     "zero": 4091,
+     "negative": 5
+    }
+   },
+   "blank": {
+    "off": {
+     "mean": 1.46337890625,
+     "sd": 1.1223674215891009,
+     "positive": 3006,
+     "zero": 1090,
+     "negative": 0
+    },
+    "all": {
+     "mean": 1.46337890625,
+     "sd": 1.1223674215891009,
+     "positive": 3006,
+     "zero": 1090,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 1.46337890625,
+     "sd": 1.1223674215891009,
+     "positive": 3006,
+     "zero": 1090,
+     "negative": 0
+    },
+    "body": {
+     "mean": 1.46337890625,
+     "sd": 1.1223674215891009,
+     "positive": 3006,
+     "zero": 1090,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "eval_size": {
+    "off": {
+     "mean": 4.5224609375,
+     "sd": 1.3230310404540342,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all": {
+     "mean": 4.5224609375,
+     "sd": 1.3230310404540342,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 4.5224609375,
+     "sd": 1.3230310404540342,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "body": {
+     "mean": 4.5224609375,
+     "sd": 1.3230310404540342,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "clips": {
+    "off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "same_cells": {
+    "off": {
+     "mean": 4.407958984375,
+     "sd": 4.636408986214482,
+     "positive": 2518,
+     "zero": 1578,
+     "negative": 0
+    },
+    "all": {
+     "mean": 4.41357421875,
+     "sd": 4.6493505335943235,
+     "positive": 2518,
+     "zero": 1578,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 4.41357421875,
+     "sd": 4.646198053777926,
+     "positive": 2518,
+     "zero": 1578,
+     "negative": 0
+    },
+    "body": {
+     "mean": 4.414794921875,
+     "sd": 4.644696147462721,
+     "positive": 2518,
+     "zero": 1578,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.005615234375,
+     "sd": 0.2147610476713991,
+     "positive": 4,
+     "zero": 4091,
+     "negative": 1
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.17260483710611876,
+     "positive": 1,
+     "zero": 4093,
+     "negative": 2
+    },
+    "body-off": {
+     "mean": 0.0068359375,
+     "sd": 0.23586206609937135,
+     "positive": 5,
+     "zero": 4091,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.005615234375,
+     "sd": 0.1906680304322337,
+     "positive": 5,
+     "zero": 4090,
+     "negative": 1
+    },
+    "interaction": {
+     "mean": -0.0068359375,
+     "sd": 0.21415626177316052,
+     "positive": 0,
+     "zero": 4090,
+     "negative": 6
+    }
+   }
+  },
+  "8-14": {
+   "food": {
+    "off": {
+     "mean": 0.0015040984005264412,
+     "sd": 0.007806119355342069,
+     "positive": 2065,
+     "zero": 268,
+     "negative": 1763
+    },
+    "all": {
+     "mean": 0.0014717351193957561,
+     "sd": 0.007825550658447594,
+     "positive": 2055,
+     "zero": 264,
+     "negative": 1777
+    },
+    "visual": {
+     "mean": 0.0014783454029409003,
+     "sd": 0.00782860032534575,
+     "positive": 2054,
+     "zero": 269,
+     "negative": 1773
+    },
+    "body": {
+     "mean": 0.0015006278889681637,
+     "sd": 0.007817218349763247,
+     "positive": 2062,
+     "zero": 267,
+     "negative": 1767
+    },
+    "all-off": {
+     "mean": -3.236328113068514e-05,
+     "sd": 0.0010223419832857445,
+     "positive": 32,
+     "zero": 4027,
+     "negative": 37
+    },
+    "all-visual": {
+     "mean": -6.610283545144175e-06,
+     "sd": 0.0005063041572021276,
+     "positive": 13,
+     "zero": 4068,
+     "negative": 15
+    },
+    "body-off": {
+     "mean": -3.4705115582777157e-06,
+     "sd": 0.000473963887897985,
+     "positive": 14,
+     "zero": 4061,
+     "negative": 21
+    },
+    "visual-off": {
+     "mean": -2.575299758554097e-05,
+     "sd": 0.0009565590992826016,
+     "positive": 27,
+     "zero": 4038,
+     "negative": 31
+    },
+    "interaction": {
+     "mean": -3.1397719868664595e-06,
+     "sd": 0.0006689419215087899,
+     "positive": 27,
+     "zero": 4046,
+     "negative": 23
+    }
+   },
+   "wall": {
+    "off": {
+     "mean": -3.707358661956644e-05,
+     "sd": 0.0005908425970220013,
+     "positive": 0,
+     "zero": 4071,
+     "negative": 25
+    },
+    "all": {
+     "mean": -3.1769265100559994e-05,
+     "sd": 0.0005039612183405049,
+     "positive": 0,
+     "zero": 4073,
+     "negative": 23
+    },
+    "visual": {
+     "mean": -3.657058295719941e-05,
+     "sd": 0.000589996130291636,
+     "positive": 0,
+     "zero": 4072,
+     "negative": 24
+    },
+    "body": {
+     "mean": -3.2272268762927026e-05,
+     "sd": 0.0005049567126282238,
+     "positive": 0,
+     "zero": 4072,
+     "negative": 24
+    },
+    "all-off": {
+     "mean": 5.304321519006453e-06,
+     "sd": 0.00030895821070171055,
+     "positive": 2,
+     "zero": 4094,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 4.801317856639415e-06,
+     "sd": 0.00030728434282492254,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 4.801317856639415e-06,
+     "sd": 0.00030728434282492254,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 5.03003662367038e-07,
+     "sd": 3.219223439149043e-05,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "body": {
+    "off": {
+     "mean": 0.0033155435865006655,
+     "sd": 0.0037160267657415677,
+     "positive": 3600,
+     "zero": 268,
+     "negative": 228
+    },
+    "all": {
+     "mean": 0.003317037461609325,
+     "sd": 0.0037132601987810102,
+     "positive": 3605,
+     "zero": 264,
+     "negative": 227
+    },
+    "visual": {
+     "mean": 0.003313051093975186,
+     "sd": 0.003712373725285534,
+     "positive": 3598,
+     "zero": 269,
+     "negative": 229
+    },
+    "body": {
+     "mean": 0.0033162512481253684,
+     "sd": 0.0037152633282658072,
+     "positive": 3602,
+     "zero": 267,
+     "negative": 227
+    },
+    "all-off": {
+     "mean": 1.493875108659253e-06,
+     "sd": 0.0002954037567083218,
+     "positive": 38,
+     "zero": 4027,
+     "negative": 31
+    },
+    "all-visual": {
+     "mean": 3.986367634138645e-06,
+     "sd": 0.0001782090195607784,
+     "positive": 17,
+     "zero": 4068,
+     "negative": 11
+    },
+    "body-off": {
+     "mean": 7.076616247026779e-07,
+     "sd": 0.00023053774387199068,
+     "positive": 18,
+     "zero": 4061,
+     "negative": 17
+    },
+    "visual-off": {
+     "mean": -2.492492525479392e-06,
+     "sd": 0.0002870812395544975,
+     "positive": 30,
+     "zero": 4038,
+     "negative": 28
+    },
+    "interaction": {
+     "mean": 3.2787060094359663e-06,
+     "sd": 0.0002855861001298733,
+     "positive": 28,
+     "zero": 4046,
+     "negative": 22
+    }
+   },
+   "reserve": {
+    "off": {
+     "mean": 0.00048688059098413465,
+     "sd": 0.0004177717876286394,
+     "positive": 3715,
+     "zero": 277,
+     "negative": 104
+    },
+    "all": {
+     "mean": 0.00048742964397285665,
+     "sd": 0.00041926678787913987,
+     "positive": 3717,
+     "zero": 273,
+     "negative": 106
+    },
+    "visual": {
+     "mean": 0.00048683645713896447,
+     "sd": 0.0004193732722893547,
+     "positive": 3713,
+     "zero": 278,
+     "negative": 105
+    },
+    "body": {
+     "mean": 0.00048698462283566915,
+     "sd": 0.0004191586222083212,
+     "positive": 3715,
+     "zero": 276,
+     "negative": 105
+    },
+    "all-off": {
+     "mean": 5.490529887220744e-07,
+     "sd": 2.760416671484002e-05,
+     "positive": 41,
+     "zero": 4027,
+     "negative": 28
+    },
+    "all-visual": {
+     "mean": 5.931868338922527e-07,
+     "sd": 2.18396973550013e-05,
+     "positive": 17,
+     "zero": 4068,
+     "negative": 11
+    },
+    "body-off": {
+     "mean": 1.0403185153449195e-07,
+     "sd": 2.3085177119965762e-05,
+     "positive": 21,
+     "zero": 4061,
+     "negative": 14
+    },
+    "visual-off": {
+     "mean": -4.413384517017822e-08,
+     "sd": 3.260352953933205e-05,
+     "positive": 33,
+     "zero": 4038,
+     "negative": 25
+    },
+    "interaction": {
+     "mean": 4.891549823577608e-07,
+     "sd": 3.044498362918759e-05,
+     "positive": 24,
+     "zero": 4047,
+     "negative": 25
+    }
+   },
+   "first": {
+    "off": {
+     "mean": -3.081627392092112e-05,
+     "sd": 0.003525388658374935,
+     "positive": 1360,
+     "zero": 1336,
+     "negative": 1400
+    },
+    "all": {
+     "mean": -3.114218881193099e-05,
+     "sd": 0.003530255915009143,
+     "positive": 1364,
+     "zero": 1333,
+     "negative": 1399
+    },
+    "visual": {
+     "mean": -3.57060885230938e-05,
+     "sd": 0.0035271788543964435,
+     "positive": 1360,
+     "zero": 1333,
+     "negative": 1403
+    },
+    "body": {
+     "mean": -3.38419327593947e-05,
+     "sd": 0.0035269509062182754,
+     "positive": 1358,
+     "zero": 1338,
+     "negative": 1400
+    },
+    "all-off": {
+     "mean": -3.2591489100986925e-07,
+     "sd": 0.0003937906452366498,
+     "positive": 21,
+     "zero": 4051,
+     "negative": 24
+    },
+    "all-visual": {
+     "mean": 4.563899711162824e-06,
+     "sd": 0.0002864316494136176,
+     "positive": 8,
+     "zero": 4080,
+     "negative": 8
+    },
+    "body-off": {
+     "mean": -3.025658838473597e-06,
+     "sd": 0.00018137547074731732,
+     "positive": 6,
+     "zero": 4078,
+     "negative": 12
+    },
+    "visual-off": {
+     "mean": -4.889814602172695e-06,
+     "sd": 0.00042031137558780254,
+     "positive": 18,
+     "zero": 4057,
+     "negative": 21
+    },
+    "interaction": {
+     "mean": 7.589558549636421e-06,
+     "sd": 0.0003319056644215789,
+     "positive": 18,
+     "zero": 4066,
+     "negative": 12
+    }
+   },
+   "independent": {
+    "off": {
+     "mean": -0.00039761828600389654,
+     "sd": 0.0012481663833953402,
+     "positive": 729,
+     "zero": 1336,
+     "negative": 2031
+    },
+    "all": {
+     "mean": -0.00039849267735682717,
+     "sd": 0.001252616406008261,
+     "positive": 733,
+     "zero": 1333,
+     "negative": 2030
+    },
+    "visual": {
+     "mean": -0.0003977489308736661,
+     "sd": 0.0012516386321849652,
+     "positive": 734,
+     "zero": 1333,
+     "negative": 2029
+    },
+    "body": {
+     "mean": -0.0003974737755074254,
+     "sd": 0.0012481639870143522,
+     "positive": 728,
+     "zero": 1338,
+     "negative": 2030
+    },
+    "all-off": {
+     "mean": -8.743913529306538e-07,
+     "sd": 0.00014406063192359605,
+     "positive": 20,
+     "zero": 4051,
+     "negative": 25
+    },
+    "all-visual": {
+     "mean": -7.437464831611263e-07,
+     "sd": 4.229939094178917e-05,
+     "positive": 7,
+     "zero": 4080,
+     "negative": 9
+    },
+    "body-off": {
+     "mean": 1.4451049647116802e-07,
+     "sd": 4.9373074914172274e-05,
+     "positive": 7,
+     "zero": 4078,
+     "negative": 11
+    },
+    "visual-off": {
+     "mean": -1.3064486976952784e-07,
+     "sd": 0.00013908137376694973,
+     "positive": 18,
+     "zero": 4057,
+     "negative": 21
+    },
+    "interaction": {
+     "mean": -8.882569796322945e-07,
+     "sd": 6.23040543434688e-05,
+     "positive": 16,
+     "zero": 4066,
+     "negative": 14
+    }
+   },
+   "overlap": {
+    "off": {
+     "mean": 0.0015635895145892438,
+     "sd": 0.0064147328716946525,
+     "positive": 2141,
+     "zero": 268,
+     "negative": 1687
+    },
+    "all": {
+     "mean": 0.001533225998368794,
+     "sd": 0.006436132170288911,
+     "positive": 2133,
+     "zero": 264,
+     "negative": 1699
+    },
+    "visual": {
+     "mean": 0.0015420195577369156,
+     "sd": 0.006442744983392728,
+     "positive": 2132,
+     "zero": 269,
+     "negative": 1695
+    },
+    "body": {
+     "mean": 0.0015634786249324258,
+     "sd": 0.006430813142003078,
+     "positive": 2139,
+     "zero": 267,
+     "negative": 1690
+    },
+    "all-off": {
+     "mean": -3.0363516220449827e-05,
+     "sd": 0.000919740630108581,
+     "positive": 30,
+     "zero": 4027,
+     "negative": 39
+    },
+    "all-visual": {
+     "mean": -8.793559368121845e-06,
+     "sd": 0.0004559956217154044,
+     "positive": 12,
+     "zero": 4068,
+     "negative": 16
+    },
+    "body-off": {
+     "mean": -1.1088965681798822e-07,
+     "sd": 0.0004141379324714019,
+     "positive": 15,
+     "zero": 4061,
+     "negative": 20
+    },
+    "visual-off": {
+     "mean": -2.1569956852327982e-05,
+     "sd": 0.0008382667452057925,
+     "positive": 27,
+     "zero": 4038,
+     "negative": 31
+    },
+    "interaction": {
+     "mean": -8.682669711303855e-06,
+     "sd": 0.0005809702179425236,
+     "positive": 27,
+     "zero": 4045,
+     "negative": 24
+    }
+   },
+   "revisit": {
+    "off": {
+     "mean": -0.00017929106693468473,
+     "sd": 0.002133394933717829,
+     "positive": 846,
+     "zero": 2417,
+     "negative": 833
+    },
+    "all": {
+     "mean": -0.00018139136438335567,
+     "sd": 0.002124976002834492,
+     "positive": 852,
+     "zero": 2413,
+     "negative": 831
+    },
+    "visual": {
+     "mean": -0.00017879334140783186,
+     "sd": 0.002126572098287508,
+     "positive": 852,
+     "zero": 2415,
+     "negative": 829
+    },
+    "body": {
+     "mean": -0.00017977661506613605,
+     "sd": 0.002135039011537519,
+     "positive": 849,
+     "zero": 2411,
+     "negative": 836
+    },
+    "all-off": {
+     "mean": -2.1002974486709366e-06,
+     "sd": 0.0002694729552946415,
+     "positive": 12,
+     "zero": 4072,
+     "negative": 12
+    },
+    "all-visual": {
+     "mean": -2.5980229755238043e-06,
+     "sd": 0.00011694830601413671,
+     "positive": 2,
+     "zero": 4090,
+     "negative": 4
+    },
+    "body-off": {
+     "mean": -4.855481314513098e-07,
+     "sd": 0.00024725918442296957,
+     "positive": 9,
+     "zero": 4076,
+     "negative": 11
+    },
+    "visual-off": {
+     "mean": 4.977255268528677e-07,
+     "sd": 0.00025558851978347034,
+     "positive": 12,
+     "zero": 4074,
+     "negative": 10
+    },
+    "interaction": {
+     "mean": -2.1124748440724945e-06,
+     "sd": 0.00023670478806435484,
+     "positive": 10,
+     "zero": 4075,
+     "negative": 11
+    }
+   },
+   "same_cell": {
+    "off": {
+     "mean": 0.0014852031746644516,
+     "sd": 0.006317437656720018,
+     "positive": 2192,
+     "zero": 396,
+     "negative": 1508
+    },
+    "all": {
+     "mean": 0.0014665122268244912,
+     "sd": 0.006307845330124482,
+     "positive": 2188,
+     "zero": 392,
+     "negative": 1516
+    },
+    "visual": {
+     "mean": 0.0014775155216125602,
+     "sd": 0.006324359138249828,
+     "positive": 2192,
+     "zero": 394,
+     "negative": 1510
+    },
+    "body": {
+     "mean": 0.001487653767482811,
+     "sd": 0.006324739974556279,
+     "positive": 2191,
+     "zero": 393,
+     "negative": 1512
+    },
+    "all-off": {
+     "mean": -1.869094783996048e-05,
+     "sd": 0.000860164994843264,
+     "positive": 34,
+     "zero": 4031,
+     "negative": 31
+    },
+    "all-visual": {
+     "mean": -1.1003294788069099e-05,
+     "sd": 0.0004570892926437892,
+     "positive": 9,
+     "zero": 4070,
+     "negative": 17
+    },
+    "body-off": {
+     "mean": 2.4505928183593595e-06,
+     "sd": 0.00043205244309105017,
+     "positive": 18,
+     "zero": 4062,
+     "negative": 16
+    },
+    "visual-off": {
+     "mean": -7.68765305189138e-06,
+     "sd": 0.0008183537429815435,
+     "positive": 33,
+     "zero": 4042,
+     "negative": 21
+    },
+    "interaction": {
+     "mean": -1.3453887606428457e-05,
+     "sd": 0.0006160601345525417,
+     "positive": 20,
+     "zero": 4048,
+     "negative": 28
+    }
+   },
+   "exchange": {
+    "off": {
+     "mean": 0.004024939720144187,
+     "sd": 0.020819165807978733,
+     "positive": 2485,
+     "zero": 0,
+     "negative": 1611
+    },
+    "all": {
+     "mean": 0.0039809747564378455,
+     "sd": 0.020815978380075515,
+     "positive": 2478,
+     "zero": 0,
+     "negative": 1618
+    },
+    "visual": {
+     "mean": 0.00399985093071141,
+     "sd": 0.020778677430235055,
+     "positive": 2481,
+     "zero": 0,
+     "negative": 1615
+    },
+    "body": {
+     "mean": 0.003992121187562548,
+     "sd": 0.02082033848152059,
+     "positive": 2483,
+     "zero": 0,
+     "negative": 1613
+    },
+    "all-off": {
+     "mean": -4.3964963706341644e-05,
+     "sd": 0.0017065499974301432,
+     "positive": 21,
+     "zero": 4040,
+     "negative": 35
+    },
+    "all-visual": {
+     "mean": -1.8876174273565312e-05,
+     "sd": 0.0009660591190521132,
+     "positive": 10,
+     "zero": 4073,
+     "negative": 13
+    },
+    "body-off": {
+     "mean": -3.281853258163875e-05,
+     "sd": 0.0013234335533432247,
+     "positive": 9,
+     "zero": 4069,
+     "negative": 18
+    },
+    "visual-off": {
+     "mean": -2.5088789432776332e-05,
+     "sd": 0.0016111948469491634,
+     "positive": 19,
+     "zero": 4047,
+     "negative": 30
+    },
+    "interaction": {
+     "mean": 1.394235830807344e-05,
+     "sd": 0.0014342789111156666,
+     "positive": 23,
+     "zero": 4056,
+     "negative": 17
+    }
+   },
+   "held": {
+    "off": {
+     "mean": 1.7587890625,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all": {
+     "mean": 1.7587890625,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 1.7587890625,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "body": {
+     "mean": 1.7587890625,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "updates": {
+    "off": {
+     "mean": 5.2412109375,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all": {
+     "mean": 5.2412109375,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 5.2412109375,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "body": {
+     "mean": 5.2412109375,
+     "sd": 0.6529137461335225,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "matches": {
+    "off": {
+     "mean": 2.827392578125,
+     "sd": 1.5539910061083948,
+     "positive": 3828,
+     "zero": 268,
+     "negative": 0
+    },
+    "all": {
+     "mean": 2.831787109375,
+     "sd": 1.5518000354513173,
+     "positive": 3832,
+     "zero": 264,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 2.8291015625,
+     "sd": 1.5539442190234454,
+     "positive": 3827,
+     "zero": 269,
+     "negative": 0
+    },
+    "body": {
+     "mean": 2.82861328125,
+     "sd": 1.5531044591903336,
+     "positive": 3829,
+     "zero": 267,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.00439453125,
+     "sd": 0.20250018371537815,
+     "positive": 30,
+     "zero": 4046,
+     "negative": 20
+    },
+    "all-visual": {
+     "mean": 0.002685546875,
+     "sd": 0.1316472689233916,
+     "positive": 13,
+     "zero": 4077,
+     "negative": 6
+    },
+    "body-off": {
+     "mean": 0.001220703125,
+     "sd": 0.13532748366467254,
+     "positive": 15,
+     "zero": 4071,
+     "negative": 10
+    },
+    "visual-off": {
+     "mean": 0.001708984375,
+     "sd": 0.18555137588124337,
+     "positive": 25,
+     "zero": 4050,
+     "negative": 21
+    },
+    "interaction": {
+     "mean": 0.00146484375,
+     "sd": 0.13622434535724431,
+     "positive": 18,
+     "zero": 4062,
+     "negative": 16
+    }
+   },
+   "blank": {
+    "off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "eval_size": {
+    "off": {
+     "mean": 13.771240234375,
+     "sd": 1.9093403280466,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all": {
+     "mean": 13.771240234375,
+     "sd": 1.9093403280466,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 13.771240234375,
+     "sd": 1.9093403280466,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "body": {
+     "mean": 13.771240234375,
+     "sd": 1.9093403280466,
+     "positive": 4096,
+     "zero": 0,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "clips": {
+    "off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "same_cells": {
+    "off": {
+     "mean": 9.593017578125,
+     "sd": 6.876204484169725,
+     "positive": 3700,
+     "zero": 396,
+     "negative": 0
+    },
+    "all": {
+     "mean": 9.61865234375,
+     "sd": 6.908124341646063,
+     "positive": 3704,
+     "zero": 392,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 9.61376953125,
+     "sd": 6.896141856333216,
+     "positive": 3702,
+     "zero": 394,
+     "negative": 0
+    },
+    "body": {
+     "mean": 9.610107421875,
+     "sd": 6.90108627914255,
+     "positive": 3703,
+     "zero": 393,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.025634765625,
+     "sd": 0.9940369646467361,
+     "positive": 38,
+     "zero": 4034,
+     "negative": 24
+    },
+    "all-visual": {
+     "mean": 0.0048828125,
+     "sd": 0.5690216833561144,
+     "positive": 16,
+     "zero": 4071,
+     "negative": 9
+    },
+    "body-off": {
+     "mean": 0.01708984375,
+     "sd": 0.5939877263314087,
+     "positive": 23,
+     "zero": 4063,
+     "negative": 10
+    },
+    "visual-off": {
+     "mean": 0.020751953125,
+     "sd": 0.8874702470012298,
+     "positive": 29,
+     "zero": 4045,
+     "negative": 22
+    },
+    "interaction": {
+     "mean": -0.01220703125,
+     "sd": 0.5684822559416546,
+     "positive": 19,
+     "zero": 4052,
+     "negative": 25
+    }
+   }
+  },
+  "15-end": {
+   "food": {
+    "off": {
+     "mean": 0.0048554392546412105,
+     "sd": 0.007214057124491504,
+     "positive": 3004,
+     "zero": 157,
+     "negative": 935
+    },
+    "all": {
+     "mean": 0.0048598660153318825,
+     "sd": 0.007149195738407391,
+     "positive": 3013,
+     "zero": 159,
+     "negative": 924
+    },
+    "visual": {
+     "mean": 0.0048586481067397465,
+     "sd": 0.007174686553869639,
+     "positive": 3009,
+     "zero": 159,
+     "negative": 928
+    },
+    "body": {
+     "mean": 0.004851661266528003,
+     "sd": 0.007172826491748861,
+     "positive": 3010,
+     "zero": 157,
+     "negative": 929
+    },
+    "all-off": {
+     "mean": 4.42676069067167e-06,
+     "sd": 0.0018611589791870163,
+     "positive": 178,
+     "zero": 3731,
+     "negative": 187
+    },
+    "all-visual": {
+     "mean": 1.2179085921352606e-06,
+     "sd": 0.0009873027154331257,
+     "positive": 76,
+     "zero": 3939,
+     "negative": 81
+    },
+    "body-off": {
+     "mean": -3.7779881132074676e-06,
+     "sd": 0.0012600534589103918,
+     "positive": 80,
+     "zero": 3928,
+     "negative": 88
+    },
+    "visual-off": {
+     "mean": 3.2088520985363993e-06,
+     "sd": 0.0017102794055383738,
+     "positive": 149,
+     "zero": 3788,
+     "negative": 159
+    },
+    "interaction": {
+     "mean": 4.995896705342724e-06,
+     "sd": 0.0014264728236951262,
+     "positive": 126,
+     "zero": 3849,
+     "negative": 121
+    }
+   },
+   "wall": {
+    "off": {
+     "mean": -0.000325673534033174,
+     "sd": 0.005549233474071699,
+     "positive": 499,
+     "zero": 2685,
+     "negative": 912
+    },
+    "all": {
+     "mean": -0.00028582638689745937,
+     "sd": 0.005509612078412121,
+     "positive": 508,
+     "zero": 2691,
+     "negative": 897
+    },
+    "visual": {
+     "mean": -0.00029989648257561946,
+     "sd": 0.005440968649134268,
+     "positive": 506,
+     "zero": 2688,
+     "negative": 902
+    },
+    "body": {
+     "mean": -0.0002943073058773038,
+     "sd": 0.005555408185787465,
+     "positive": 510,
+     "zero": 2686,
+     "negative": 900
+    },
+    "all-off": {
+     "mean": 3.9847147135714555e-05,
+     "sd": 0.002100154338616975,
+     "positive": 135,
+     "zero": 3869,
+     "negative": 92
+    },
+    "all-visual": {
+     "mean": 1.4070095678160021e-05,
+     "sd": 0.0014259962630174317,
+     "positive": 48,
+     "zero": 3999,
+     "negative": 49
+    },
+    "body-off": {
+     "mean": 3.136622815587016e-05,
+     "sd": 0.001567467294075212,
+     "positive": 61,
+     "zero": 3993,
+     "negative": 42
+    },
+    "visual-off": {
+     "mean": 2.577705145755452e-05,
+     "sd": 0.001869503457447379,
+     "positive": 111,
+     "zero": 3911,
+     "negative": 74
+    },
+    "interaction": {
+     "mean": -1.7296132477710132e-05,
+     "sd": 0.0019276448646307295,
+     "positive": 69,
+     "zero": 3938,
+     "negative": 89
+    }
+   },
+   "body": {
+    "off": {
+     "mean": 0.0017376156870230002,
+     "sd": 0.0025881291904509673,
+     "positive": 2903,
+     "zero": 168,
+     "negative": 1025
+    },
+    "all": {
+     "mean": 0.0017355933242580875,
+     "sd": 0.0025797240646562095,
+     "positive": 2896,
+     "zero": 170,
+     "negative": 1030
+    },
+    "visual": {
+     "mean": 0.0017346523871251184,
+     "sd": 0.0025776194380965154,
+     "positive": 2899,
+     "zero": 170,
+     "negative": 1027
+    },
+    "body": {
+     "mean": 0.001732020849874946,
+     "sd": 0.0025722637804797676,
+     "positive": 2902,
+     "zero": 168,
+     "negative": 1026
+    },
+    "all-off": {
+     "mean": -2.0223627649126496e-06,
+     "sd": 0.0004965665753136713,
+     "positive": 177,
+     "zero": 3731,
+     "negative": 188
+    },
+    "all-visual": {
+     "mean": 9.409371329692519e-07,
+     "sd": 0.00027734712832198276,
+     "positive": 82,
+     "zero": 3939,
+     "negative": 75
+    },
+    "body-off": {
+     "mean": -5.594837148054126e-06,
+     "sd": 0.00032906053032771544,
+     "positive": 81,
+     "zero": 3928,
+     "negative": 87
+    },
+    "visual-off": {
+     "mean": -2.9632998978819e-06,
+     "sd": 0.000438001540487167,
+     "positive": 145,
+     "zero": 3788,
+     "negative": 163
+    },
+    "interaction": {
+     "mean": 6.5357742810233785e-06,
+     "sd": 0.0003724713117397632,
+     "positive": 131,
+     "zero": 3847,
+     "negative": 118
+    }
+   },
+   "reserve": {
+    "off": {
+     "mean": 0.0004036819761876944,
+     "sd": 0.00099076375414026,
+     "positive": 2936,
+     "zero": 182,
+     "negative": 978
+    },
+    "all": {
+     "mean": 0.0004012148481994899,
+     "sd": 0.000980241293765307,
+     "positive": 2946,
+     "zero": 183,
+     "negative": 967
+    },
+    "visual": {
+     "mean": 0.0004031677144874785,
+     "sd": 0.0009709347372867642,
+     "positive": 2944,
+     "zero": 183,
+     "negative": 969
+    },
+    "body": {
+     "mean": 0.00040430554671926755,
+     "sd": 0.0010052324080076537,
+     "positive": 2938,
+     "zero": 182,
+     "negative": 976
+    },
+    "all-off": {
+     "mean": -2.4671279882044623e-06,
+     "sd": 0.00025559584446455396,
+     "positive": 174,
+     "zero": 3732,
+     "negative": 190
+    },
+    "all-visual": {
+     "mean": -1.9528662879886007e-06,
+     "sd": 0.0001732845177153829,
+     "positive": 77,
+     "zero": 3939,
+     "negative": 80
+    },
+    "body-off": {
+     "mean": 6.235705315731829e-07,
+     "sd": 0.0001406615712211652,
+     "positive": 80,
+     "zero": 3928,
+     "negative": 88
+    },
+    "visual-off": {
+     "mean": -5.142617002158611e-07,
+     "sd": 0.0002456609395429471,
+     "positive": 152,
+     "zero": 3789,
+     "negative": 155
+    },
+    "interaction": {
+     "mean": -2.576436819561783e-06,
+     "sd": 0.00021590544756975322,
+     "positive": 129,
+     "zero": 3847,
+     "negative": 120
+    }
+   },
+   "first": {
+    "off": {
+     "mean": -9.2917814063066e-05,
+     "sd": 0.0031344208040286438,
+     "positive": 1916,
+     "zero": 381,
+     "negative": 1799
+    },
+    "all": {
+     "mean": -9.507018860469608e-05,
+     "sd": 0.003104319713699951,
+     "positive": 1901,
+     "zero": 385,
+     "negative": 1810
+    },
+    "visual": {
+     "mean": -9.930561896199037e-05,
+     "sd": 0.0031215579530931635,
+     "positive": 1906,
+     "zero": 383,
+     "negative": 1807
+    },
+    "body": {
+     "mean": -9.413081453100935e-05,
+     "sd": 0.003114640523759078,
+     "positive": 1908,
+     "zero": 382,
+     "negative": 1806
+    },
+    "all-off": {
+     "mean": -2.1523745416300754e-06,
+     "sd": 0.0008528437089449402,
+     "positive": 157,
+     "zero": 3755,
+     "negative": 184
+    },
+    "all-visual": {
+     "mean": 4.2354303572942915e-06,
+     "sd": 0.0005713217754936341,
+     "positive": 67,
+     "zero": 3949,
+     "negative": 80
+    },
+    "body-off": {
+     "mean": -1.2130004679433467e-06,
+     "sd": 0.0006245889607409286,
+     "positive": 76,
+     "zero": 3938,
+     "negative": 82
+    },
+    "visual-off": {
+     "mean": -6.38780489892437e-06,
+     "sd": 0.0007232618992458928,
+     "positive": 137,
+     "zero": 3809,
+     "negative": 150
+    },
+    "interaction": {
+     "mean": 5.448430825237638e-06,
+     "sd": 0.0006878076224621252,
+     "positive": 119,
+     "zero": 3856,
+     "negative": 121
+    }
+   },
+   "independent": {
+    "off": {
+     "mean": -0.00013288376317962617,
+     "sd": 0.0011089193389846467,
+     "positive": 1361,
+     "zero": 381,
+     "negative": 2354
+    },
+    "all": {
+     "mean": -0.00012917533201086662,
+     "sd": 0.001104152700080614,
+     "positive": 1365,
+     "zero": 385,
+     "negative": 2346
+    },
+    "visual": {
+     "mean": -0.00013085921128687443,
+     "sd": 0.0011021979620631347,
+     "positive": 1365,
+     "zero": 383,
+     "negative": 2348
+    },
+    "body": {
+     "mean": -0.00013632421538055655,
+     "sd": 0.00110501189722803,
+     "positive": 1356,
+     "zero": 382,
+     "negative": 2358
+    },
+    "all-off": {
+     "mean": 3.7084311687595462e-06,
+     "sd": 0.0003142565232540521,
+     "positive": 176,
+     "zero": 3755,
+     "negative": 165
+    },
+    "all-visual": {
+     "mean": 1.6838792760077898e-06,
+     "sd": 0.00014279780221873974,
+     "positive": 83,
+     "zero": 3949,
+     "negative": 64
+    },
+    "body-off": {
+     "mean": -3.4404522009303807e-06,
+     "sd": 0.00019384844920160911,
+     "positive": 71,
+     "zero": 3938,
+     "negative": 87
+    },
+    "visual-off": {
+     "mean": 2.0245518927517575e-06,
+     "sd": 0.000300729596866494,
+     "positive": 141,
+     "zero": 3809,
+     "negative": 146
+    },
+    "interaction": {
+     "mean": 5.12433147693817e-06,
+     "sd": 0.00021008058474240757,
+     "positive": 137,
+     "zero": 3857,
+     "negative": 102
+    }
+   },
+   "overlap": {
+    "off": {
+     "mean": 0.004769953106648479,
+     "sd": 0.006058819017043296,
+     "positive": 3191,
+     "zero": 157,
+     "negative": 748
+    },
+    "all": {
+     "mean": 0.004781008807985216,
+     "sd": 0.006046183959607104,
+     "positive": 3200,
+     "zero": 159,
+     "negative": 737
+    },
+    "visual": {
+     "mean": 0.004783119746566663,
+     "sd": 0.006063732491378163,
+     "positive": 3194,
+     "zero": 159,
+     "negative": 743
+    },
+    "body": {
+     "mean": 0.004776930814288339,
+     "sd": 0.006053453090506449,
+     "positive": 3194,
+     "zero": 157,
+     "negative": 745
+    },
+    "all-off": {
+     "mean": 1.1055701336736658e-05,
+     "sd": 0.0015317714352228097,
+     "positive": 187,
+     "zero": 3731,
+     "negative": 178
+    },
+    "all-visual": {
+     "mean": -2.1109385814477938e-06,
+     "sd": 0.0008192216171546818,
+     "positive": 80,
+     "zero": 3939,
+     "negative": 77
+    },
+    "body-off": {
+     "mean": 6.977707639860772e-06,
+     "sd": 0.0008791477390250585,
+     "positive": 94,
+     "zero": 3928,
+     "negative": 74
+    },
+    "visual-off": {
+     "mean": 1.3166639918184454e-05,
+     "sd": 0.0014043427289909586,
+     "positive": 156,
+     "zero": 3788,
+     "negative": 152
+    },
+    "interaction": {
+     "mean": -9.088646221308568e-06,
+     "sd": 0.0011143853253686878,
+     "positive": 120,
+     "zero": 3848,
+     "negative": 128
+    }
+   },
+   "revisit": {
+    "off": {
+     "mean": -0.00012610635493257025,
+     "sd": 0.0024528745781287266,
+     "positive": 2012,
+     "zero": 392,
+     "negative": 1692
+    },
+    "all": {
+     "mean": -0.00013164717507336548,
+     "sd": 0.0024305934951573773,
+     "positive": 2002,
+     "zero": 389,
+     "negative": 1705
+    },
+    "visual": {
+     "mean": -0.00012830794287325368,
+     "sd": 0.0024317509964405233,
+     "positive": 2005,
+     "zero": 389,
+     "negative": 1702
+    },
+    "body": {
+     "mean": -0.00013499708690149363,
+     "sd": 0.0024425698845676456,
+     "positive": 1995,
+     "zero": 393,
+     "negative": 1708
+    },
+    "all-off": {
+     "mean": -5.54082014079523e-06,
+     "sd": 0.0006809468584729275,
+     "positive": 161,
+     "zero": 3745,
+     "negative": 190
+    },
+    "all-visual": {
+     "mean": -3.3392322001118194e-06,
+     "sd": 0.00041248505824433316,
+     "positive": 75,
+     "zero": 3946,
+     "negative": 75
+    },
+    "body-off": {
+     "mean": -8.890731968923356e-06,
+     "sd": 0.0005166704504545116,
+     "positive": 75,
+     "zero": 3934,
+     "negative": 87
+    },
+    "visual-off": {
+     "mean": -2.2015879406834117e-06,
+     "sd": 0.000606313656991555,
+     "positive": 137,
+     "zero": 3800,
+     "negative": 159
+    },
+    "interaction": {
+     "mean": 5.551499768811536e-06,
+     "sd": 0.00057547471509302,
+     "positive": 124,
+     "zero": 3854,
+     "negative": 118
+    }
+   },
+   "same_cell": {
+    "off": {
+     "mean": 0.003216986835008131,
+     "sd": 0.004985600005788497,
+     "positive": 3017,
+     "zero": 198,
+     "negative": 881
+    },
+    "all": {
+     "mean": 0.0032238169096009527,
+     "sd": 0.004992192428089168,
+     "positive": 3022,
+     "zero": 199,
+     "negative": 875
+    },
+    "visual": {
+     "mean": 0.0032269636794127797,
+     "sd": 0.005003096234637625,
+     "positive": 3023,
+     "zero": 200,
+     "negative": 873
+    },
+    "body": {
+     "mean": 0.003223521728018167,
+     "sd": 0.0050086956808674254,
+     "positive": 3018,
+     "zero": 198,
+     "negative": 880
+    },
+    "all-off": {
+     "mean": 6.830074592821207e-06,
+     "sd": 0.0012825433709953988,
+     "positive": 187,
+     "zero": 3733,
+     "negative": 176
+    },
+    "all-visual": {
+     "mean": -3.146769811827014e-06,
+     "sd": 0.0008098884400188252,
+     "positive": 84,
+     "zero": 3939,
+     "negative": 73
+    },
+    "body-off": {
+     "mean": 6.534893010035616e-06,
+     "sd": 0.0008849745990278328,
+     "positive": 84,
+     "zero": 3928,
+     "negative": 84
+    },
+    "visual-off": {
+     "mean": 9.976844404648223e-06,
+     "sd": 0.0011343850515822074,
+     "positive": 155,
+     "zero": 3790,
+     "negative": 151
+    },
+    "interaction": {
+     "mean": -9.681662821862633e-06,
+     "sd": 0.001070843048928116,
+     "positive": 133,
+     "zero": 3841,
+     "negative": 122
+    }
+   },
+   "exchange": {
+    "off": {
+     "mean": 0.006922530282443717,
+     "sd": 0.019496049101425116,
+     "positive": 2642,
+     "zero": 195,
+     "negative": 1259
+    },
+    "all": {
+     "mean": 0.006940403008715444,
+     "sd": 0.019492966500863646,
+     "positive": 2650,
+     "zero": 197,
+     "negative": 1249
+    },
+    "visual": {
+     "mean": 0.00693352323722141,
+     "sd": 0.019450878196529194,
+     "positive": 2645,
+     "zero": 197,
+     "negative": 1254
+    },
+    "body": {
+     "mean": 0.006936914393441135,
+     "sd": 0.019460176096430217,
+     "positive": 2648,
+     "zero": 196,
+     "negative": 1252
+    },
+    "all-off": {
+     "mean": 1.7872726271726266e-05,
+     "sd": 0.0040353345834204975,
+     "positive": 180,
+     "zero": 3740,
+     "negative": 176
+    },
+    "all-visual": {
+     "mean": 6.879771494034357e-06,
+     "sd": 0.002294501587782342,
+     "positive": 83,
+     "zero": 3946,
+     "negative": 67
+    },
+    "body-off": {
+     "mean": 1.438411099741806e-05,
+     "sd": 0.002775704831260005,
+     "positive": 85,
+     "zero": 3930,
+     "negative": 81
+    },
+    "visual-off": {
+     "mean": 1.0992954777691919e-05,
+     "sd": 0.0036025917723914946,
+     "positive": 145,
+     "zero": 3796,
+     "negative": 155
+    },
+    "interaction": {
+     "mean": -7.504339503383727e-06,
+     "sd": 0.003236670633461063,
+     "positive": 127,
+     "zero": 3857,
+     "negative": 112
+    }
+   },
+   "held": {
+    "off": {
+     "mean": 7.78076171875,
+     "sd": 5.656792172761973,
+     "positive": 3901,
+     "zero": 195,
+     "negative": 0
+    },
+    "all": {
+     "mean": 7.785400390625,
+     "sd": 5.65798444857852,
+     "positive": 3899,
+     "zero": 197,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 7.782470703125,
+     "sd": 5.655929957713866,
+     "positive": 3899,
+     "zero": 197,
+     "negative": 0
+    },
+    "body": {
+     "mean": 7.789306640625,
+     "sd": 5.660590830871316,
+     "positive": 3900,
+     "zero": 196,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.004638671875,
+     "sd": 1.1934816722047876,
+     "positive": 106,
+     "zero": 3892,
+     "negative": 98
+    },
+    "all-visual": {
+     "mean": 0.0029296875,
+     "sd": 0.6857995954831376,
+     "positive": 42,
+     "zero": 4015,
+     "negative": 39
+    },
+    "body-off": {
+     "mean": 0.008544921875,
+     "sd": 0.8264109446926413,
+     "positive": 56,
+     "zero": 3992,
+     "negative": 48
+    },
+    "visual-off": {
+     "mean": 0.001708984375,
+     "sd": 1.1134638379686284,
+     "positive": 85,
+     "zero": 3930,
+     "negative": 81
+    },
+    "interaction": {
+     "mean": -0.005615234375,
+     "sd": 0.982741281953209,
+     "positive": 68,
+     "zero": 3954,
+     "negative": 74
+    }
+   },
+   "updates": {
+    "off": {
+     "mean": 23.380126953125,
+     "sd": 16.84277030173096,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "all": {
+     "mean": 23.39208984375,
+     "sd": 16.8418362720239,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 23.380615234375,
+     "sd": 16.832041228831592,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "body": {
+     "mean": 23.399169921875,
+     "sd": 16.848795040141507,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.011962890625,
+     "sd": 3.526921191863585,
+     "positive": 110,
+     "zero": 3887,
+     "negative": 99
+    },
+    "all-visual": {
+     "mean": 0.011474609375,
+     "sd": 2.036927747955977,
+     "positive": 44,
+     "zero": 4012,
+     "negative": 40
+    },
+    "body-off": {
+     "mean": 0.01904296875,
+     "sd": 2.532933969313636,
+     "positive": 58,
+     "zero": 3990,
+     "negative": 48
+    },
+    "visual-off": {
+     "mean": 0.00048828125,
+     "sd": 3.285889431887932,
+     "positive": 89,
+     "zero": 3924,
+     "negative": 83
+    },
+    "interaction": {
+     "mean": -0.007568359375,
+     "sd": 2.958597718397403,
+     "positive": 69,
+     "zero": 3950,
+     "negative": 77
+    }
+   },
+   "matches": {
+    "off": {
+     "mean": 46.19921875,
+     "sd": 49.63529367194152,
+     "positive": 3939,
+     "zero": 157,
+     "negative": 0
+    },
+    "all": {
+     "mean": 46.27783203125,
+     "sd": 49.74206933836901,
+     "positive": 3937,
+     "zero": 159,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 46.2080078125,
+     "sd": 49.66010177952772,
+     "positive": 3937,
+     "zero": 159,
+     "negative": 0
+    },
+    "body": {
+     "mean": 46.322265625,
+     "sd": 49.714355278194,
+     "positive": 3939,
+     "zero": 157,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.07861328125,
+     "sd": 12.592075405165998,
+     "positive": 184,
+     "zero": 3758,
+     "negative": 154
+    },
+    "all-visual": {
+     "mean": 0.06982421875,
+     "sd": 7.3259708341367356,
+     "positive": 80,
+     "zero": 3949,
+     "negative": 67
+    },
+    "body-off": {
+     "mean": 0.123046875,
+     "sd": 9.447961507560859,
+     "positive": 91,
+     "zero": 3939,
+     "negative": 66
+    },
+    "visual-off": {
+     "mean": 0.0087890625,
+     "sd": 11.793478088321493,
+     "positive": 153,
+     "zero": 3812,
+     "negative": 131
+    },
+    "interaction": {
+     "mean": -0.05322265625,
+     "sd": 10.81786607821466,
+     "positive": 110,
+     "zero": 3868,
+     "negative": 118
+    }
+   },
+   "blank": {
+    "off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "eval_size": {
+    "off": {
+     "mean": 220.226806640625,
+     "sd": 229.3057592123854,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "all": {
+     "mean": 220.3544921875,
+     "sd": 229.19028531094904,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 220.171630859375,
+     "sd": 228.99779010696153,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "body": {
+     "mean": 220.47900390625,
+     "sd": 229.0816769178005,
+     "positive": 4045,
+     "zero": 51,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.127685546875,
+     "sd": 57.71207262020149,
+     "positive": 110,
+     "zero": 3887,
+     "negative": 99
+    },
+    "all-visual": {
+     "mean": 0.182861328125,
+     "sd": 33.64191973685886,
+     "positive": 44,
+     "zero": 4012,
+     "negative": 40
+    },
+    "body-off": {
+     "mean": 0.252197265625,
+     "sd": 42.44116945282863,
+     "positive": 58,
+     "zero": 3990,
+     "negative": 48
+    },
+    "visual-off": {
+     "mean": -0.05517578125,
+     "sd": 53.62457460239451,
+     "positive": 89,
+     "zero": 3924,
+     "negative": 83
+    },
+    "interaction": {
+     "mean": -0.0693359375,
+     "sd": 49.33058676790075,
+     "positive": 69,
+     "zero": 3950,
+     "negative": 77
+    }
+   },
+   "clips": {
+    "off": {
+     "mean": 0.00048828125,
+     "sd": 0.03125,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "all": {
+     "mean": 0.00048828125,
+     "sd": 0.03125,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 0.00048828125,
+     "sd": 0.03125,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "body": {
+     "mean": 0.00048828125,
+     "sd": 0.03125,
+     "positive": 1,
+     "zero": 4095,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "all-visual": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "body-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "visual-off": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    },
+    "interaction": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "positive": 0,
+     "zero": 4096,
+     "negative": 0
+    }
+   },
+   "same_cells": {
+    "off": {
+     "mean": 69.23779296875,
+     "sd": 55.383335873401855,
+     "positive": 3898,
+     "zero": 198,
+     "negative": 0
+    },
+    "all": {
+     "mean": 69.496337890625,
+     "sd": 55.849492375056485,
+     "positive": 3897,
+     "zero": 199,
+     "negative": 0
+    },
+    "visual": {
+     "mean": 69.555419921875,
+     "sd": 55.932537027512005,
+     "positive": 3896,
+     "zero": 200,
+     "negative": 0
+    },
+    "body": {
+     "mean": 69.454833984375,
+     "sd": 55.6972052055898,
+     "positive": 3898,
+     "zero": 198,
+     "negative": 0
+    },
+    "all-off": {
+     "mean": 0.258544921875,
+     "sd": 12.057343664592503,
+     "positive": 195,
+     "zero": 3740,
+     "negative": 161
+    },
+    "all-visual": {
+     "mean": -0.05908203125,
+     "sd": 7.707816024988941,
+     "positive": 80,
+     "zero": 3943,
+     "negative": 73
+    },
+    "body-off": {
+     "mean": 0.217041015625,
+     "sd": 8.938236729536644,
+     "positive": 95,
+     "zero": 3933,
+     "negative": 68
+    },
+    "visual-off": {
+     "mean": 0.317626953125,
+     "sd": 11.301828299628424,
+     "positive": 165,
+     "zero": 3795,
+     "negative": 136
+    },
+    "interaction": {
+     "mean": -0.276123046875,
+     "sd": 10.794163674617336,
+     "positive": 109,
+     "zero": 3857,
+     "negative": 130
+    }
+   }
+  }
+ },
+ "metrics": {
+  "R": {
+   "off": {
+    "mean": 0.237548828125,
+    "sd": 0.5408501854803763,
+    "positive": 786,
+    "zero": 3310,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.236328125,
+    "sd": 0.5384449129650352,
+    "positive": 783,
+    "zero": 3313,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.236572265625,
+    "sd": 0.5394705210927215,
+    "positive": 783,
+    "zero": 3313,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.237548828125,
+    "sd": 0.5413015089786449,
+    "positive": 785,
+    "zero": 3311,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": -0.001220703125,
+    "sd": 0.06441982359024313,
+    "positive": 3,
+    "zero": 4087,
+    "negative": 6
+   },
+   "all-visual": {
+    "mean": -0.000244140625,
+    "sd": 0.027065496732934506,
+    "positive": 1,
+    "zero": 4093,
+    "negative": 2
+   },
+   "body-off": {
+    "mean": 0.0,
+    "sd": 0.03125381539589969,
+    "positive": 2,
+    "zero": 4092,
+    "negative": 2
+   },
+   "visual-off": {
+    "mean": -0.0009765625,
+    "sd": 0.05846237688975288,
+    "positive": 2,
+    "zero": 4090,
+    "negative": 4
+   },
+   "interaction": {
+    "mean": -0.000244140625,
+    "sd": 0.03494197478393253,
+    "positive": 2,
+    "zero": 4091,
+    "negative": 3
+   }
+  },
+  "opportunities": {
+   "off": {
+    "mean": 1.274169921875,
+    "sd": 1.144835745184268,
+    "positive": 2931,
+    "zero": 1165,
+    "negative": 0
+   },
+   "all": {
+    "mean": 1.274169921875,
+    "sd": 1.1437687183209793,
+    "positive": 2933,
+    "zero": 1163,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 1.2744140625,
+    "sd": 1.1448838890266861,
+    "positive": 2931,
+    "zero": 1165,
+    "negative": 0
+   },
+   "body": {
+    "mean": 1.274658203125,
+    "sd": 1.1447186709088482,
+    "positive": 2933,
+    "zero": 1163,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.0,
+    "sd": 0.1036571789352322,
+    "positive": 12,
+    "zero": 4072,
+    "negative": 12
+   },
+   "all-visual": {
+    "mean": -0.000244140625,
+    "sd": 0.06443092838229096,
+    "positive": 5,
+    "zero": 4085,
+    "negative": 6
+   },
+   "body-off": {
+    "mean": 0.00048828125,
+    "sd": 0.07655434268547333,
+    "positive": 8,
+    "zero": 4081,
+    "negative": 7
+   },
+   "visual-off": {
+    "mean": 0.000244140625,
+    "sd": 0.09758970183687048,
+    "positive": 10,
+    "zero": 4077,
+    "negative": 9
+   },
+   "interaction": {
+    "mean": -0.000732421875,
+    "sd": 0.09244713069753084,
+    "positive": 9,
+    "zero": 4076,
+    "negative": 11
+   }
+  },
+  "R_life": {
+   "off": {
+    "mean": 0.876953125,
+    "sd": 1.0911996036892495,
+    "positive": 2140,
+    "zero": 1956,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.87109375,
+    "sd": 1.0790419370124138,
+    "positive": 2141,
+    "zero": 1955,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.869384765625,
+    "sd": 1.075322122804268,
+    "positive": 2142,
+    "zero": 1954,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.8740234375,
+    "sd": 1.0825506999719543,
+    "positive": 2146,
+    "zero": 1950,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": -0.005859375,
+    "sd": 0.2956168918792476,
+    "positive": 66,
+    "zero": 3954,
+    "negative": 76
+   },
+   "all-visual": {
+    "mean": 0.001708984375,
+    "sd": 0.19328661625116572,
+    "positive": 26,
+    "zero": 4044,
+    "negative": 26
+   },
+   "body-off": {
+    "mean": -0.0029296875,
+    "sd": 0.1739892097688679,
+    "positive": 29,
+    "zero": 4037,
+    "negative": 30
+   },
+   "visual-off": {
+    "mean": -0.007568359375,
+    "sd": 0.29845568361425867,
+    "positive": 58,
+    "zero": 3969,
+    "negative": 69
+   },
+   "interaction": {
+    "mean": 0.004638671875,
+    "sd": 0.2415415819948404,
+    "positive": 44,
+    "zero": 4010,
+    "negative": 42
+   }
+  },
+  "14_eat": {
+   "off": {
+    "mean": 6.197021484375,
+    "sd": 3.2994617410624554,
+    "positive": 3796,
+    "zero": 300,
+    "negative": 0
+   },
+   "all": {
+    "mean": 6.19775390625,
+    "sd": 3.2990848376173507,
+    "positive": 3796,
+    "zero": 300,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 6.194091796875,
+    "sd": 3.294302515719458,
+    "positive": 3795,
+    "zero": 301,
+    "negative": 0
+   },
+   "body": {
+    "mean": 6.194091796875,
+    "sd": 3.2983030017645705,
+    "positive": 3796,
+    "zero": 300,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.000732421875,
+    "sd": 0.285163365013599,
+    "positive": 14,
+    "zero": 4068,
+    "negative": 14
+   },
+   "all-visual": {
+    "mean": 0.003662109375,
+    "sd": 0.18153131588510568,
+    "positive": 10,
+    "zero": 4081,
+    "negative": 5
+   },
+   "body-off": {
+    "mean": -0.0029296875,
+    "sd": 0.17538713066925862,
+    "positive": 5,
+    "zero": 4082,
+    "negative": 9
+   },
+   "visual-off": {
+    "mean": -0.0029296875,
+    "sd": 0.26518123079289596,
+    "positive": 11,
+    "zero": 4070,
+    "negative": 15
+   },
+   "interaction": {
+    "mean": 0.006591796875,
+    "sd": 0.22473537361188275,
+    "positive": 16,
+    "zero": 4073,
+    "negative": 7
+   }
+  },
+  "14_eat_choices": {
+   "off": {
+    "mean": 3.86767578125,
+    "sd": 1.2735958797122038,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "all": {
+    "mean": 3.869873046875,
+    "sd": 1.2771727718399235,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 3.86865234375,
+    "sd": 1.2742720358032498,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "body": {
+    "mean": 3.867431640625,
+    "sd": 1.2763477524050584,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.002197265625,
+    "sd": 0.12978824174245165,
+    "positive": 32,
+    "zero": 4042,
+    "negative": 22
+   },
+   "all-visual": {
+    "mean": 0.001220703125,
+    "sd": 0.08119061591957834,
+    "positive": 12,
+    "zero": 4078,
+    "negative": 6
+   },
+   "body-off": {
+    "mean": -0.000244140625,
+    "sd": 0.07813415697251658,
+    "positive": 11,
+    "zero": 4074,
+    "negative": 11
+   },
+   "visual-off": {
+    "mean": 0.0009765625,
+    "sd": 0.12304251798956015,
+    "positive": 26,
+    "zero": 4049,
+    "negative": 21
+   },
+   "interaction": {
+    "mean": 0.00146484375,
+    "sd": 0.1036468255838159,
+    "positive": 19,
+    "zero": 4064,
+    "negative": 13
+   }
+  },
+  "14_steps": {
+   "off": {
+    "mean": 14.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all": {
+    "mean": 14.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 14.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "body": {
+    "mean": 14.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all-visual": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "body-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "visual-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "interaction": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   }
+  },
+  "14_stationary": {
+   "off": {
+    "mean": 3.86767578125,
+    "sd": 1.2735958797122038,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "all": {
+    "mean": 3.869873046875,
+    "sd": 1.2771727718399235,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 3.86865234375,
+    "sd": 1.2742720358032498,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "body": {
+    "mean": 3.867431640625,
+    "sd": 1.2763477524050584,
+    "positive": 4091,
+    "zero": 5,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.002197265625,
+    "sd": 0.12978824174245165,
+    "positive": 32,
+    "zero": 4042,
+    "negative": 22
+   },
+   "all-visual": {
+    "mean": 0.001220703125,
+    "sd": 0.08119061591957834,
+    "positive": 12,
+    "zero": 4078,
+    "negative": 6
+   },
+   "body-off": {
+    "mean": -0.000244140625,
+    "sd": 0.07813415697251658,
+    "positive": 11,
+    "zero": 4074,
+    "negative": 11
+   },
+   "visual-off": {
+    "mean": 0.0009765625,
+    "sd": 0.12304251798956015,
+    "positive": 26,
+    "zero": 4049,
+    "negative": 21
+   },
+   "interaction": {
+    "mean": 0.00146484375,
+    "sd": 0.1036468255838159,
+    "positive": 19,
+    "zero": 4064,
+    "negative": 13
+   }
+  },
+  "14_paid": {
+   "off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.012365597912059045,
+    "sd": 0.0174248689755899,
+    "positive": 3177,
+    "zero": 100,
+    "negative": 819
+   },
+   "visual": {
+    "mean": 0.0037136901809144973,
+    "sd": 0.014447260119561841,
+    "positive": 2232,
+    "zero": 100,
+    "negative": 1764
+   },
+   "body": {
+    "mean": 0.008665498711033129,
+    "sd": 0.0072249110681938105,
+    "positive": 3961,
+    "zero": 100,
+    "negative": 35
+   },
+   "all-off": {
+    "mean": 0.012365597912059045,
+    "sd": 0.0174248689755899,
+    "positive": 3177,
+    "zero": 100,
+    "negative": 819
+   },
+   "all-visual": {
+    "mean": 0.008651907731144548,
+    "sd": 0.007226789141793309,
+    "positive": 3958,
+    "zero": 100,
+    "negative": 38
+   },
+   "body-off": {
+    "mean": 0.008665498711033129,
+    "sd": 0.0072249110681938105,
+    "positive": 3961,
+    "zero": 100,
+    "negative": 35
+   },
+   "visual-off": {
+    "mean": 0.0037136901809144973,
+    "sd": 0.014447260119561841,
+    "positive": 2232,
+    "zero": 100,
+    "negative": 1764
+   },
+   "interaction": {
+    "mean": -1.3590979888580823e-05,
+    "sd": 0.0008193055562099112,
+    "positive": 1699,
+    "zero": 791,
+    "negative": 1606
+   }
+  },
+  "14_progress": {
+   "off": {
+    "mean": 0.0123811606301244,
+    "sd": 0.01748304320076311,
+    "positive": 3178,
+    "zero": 100,
+    "negative": 818
+   },
+   "all": {
+    "mean": 0.012365597912059045,
+    "sd": 0.0174248689755899,
+    "positive": 3177,
+    "zero": 100,
+    "negative": 819
+   },
+   "visual": {
+    "mean": 0.012372147180408022,
+    "sd": 0.017466758346256064,
+    "positive": 3175,
+    "zero": 100,
+    "negative": 821
+   },
+   "body": {
+    "mean": 0.012388915431430392,
+    "sd": 0.01748292595458279,
+    "positive": 3179,
+    "zero": 100,
+    "negative": 817
+   },
+   "all-off": {
+    "mean": -1.556271806535392e-05,
+    "sd": 0.0011597952935006829,
+    "positive": 36,
+    "zero": 4027,
+    "negative": 33
+   },
+   "all-visual": {
+    "mean": -6.549268348976511e-06,
+    "sd": 0.000644916557604756,
+    "positive": 15,
+    "zero": 4068,
+    "negative": 13
+   },
+   "body-off": {
+    "mean": 7.754801305992487e-06,
+    "sd": 0.0006953226232002473,
+    "positive": 18,
+    "zero": 4061,
+    "negative": 17
+   },
+   "visual-off": {
+    "mean": -9.013449716377409e-06,
+    "sd": 0.0011262211573545991,
+    "positive": 30,
+    "zero": 4038,
+    "negative": 28
+   },
+   "interaction": {
+    "mean": -1.4304069654968998e-05,
+    "sd": 0.0008956079416234461,
+    "positive": 25,
+    "zero": 4047,
+    "negative": 24
+   }
+  },
+  "14_clips": {
+   "off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all-visual": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "body-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "visual-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "interaction": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   }
+  },
+  "14_alive": {
+   "off": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "body": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all-visual": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "body-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "visual-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "interaction": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   }
+  },
+  "14_baseline": {
+   "off": {
+    "mean": -0.012502513013430416,
+    "sd": 0.020524465422278055,
+    "positive": 1470,
+    "zero": 0,
+    "negative": 2626
+   },
+   "all": {
+    "mean": -0.011841327181826955,
+    "sd": 0.0206853797368435,
+    "positive": 1514,
+    "zero": 0,
+    "negative": 2582
+   },
+   "visual": {
+    "mean": -0.012313958748791265,
+    "sd": 0.020538705941848336,
+    "positive": 1476,
+    "zero": 0,
+    "negative": 2620
+   },
+   "body": {
+    "mean": -0.012043021959868838,
+    "sd": 0.020667911445771583,
+    "positive": 1489,
+    "zero": 0,
+    "negative": 2607
+   },
+   "all-off": {
+    "mean": 0.0006611858316034613,
+    "sd": 0.0021847027672147507,
+    "positive": 3135,
+    "zero": 100,
+    "negative": 861
+   },
+   "all-visual": {
+    "mean": 0.00047263156696430997,
+    "sd": 0.001653023850840248,
+    "positive": 3947,
+    "zero": 100,
+    "negative": 49
+   },
+   "body-off": {
+    "mean": 0.00045949105356157816,
+    "sd": 0.0013411328273765463,
+    "positive": 3945,
+    "zero": 100,
+    "negative": 51
+   },
+   "visual-off": {
+    "mean": 0.00018855426463915137,
+    "sd": 0.0020987228404765095,
+    "positive": 2272,
+    "zero": 100,
+    "negative": 1724
+   },
+   "interaction": {
+    "mean": 1.3140513402731813e-05,
+    "sd": 0.0017628162006121737,
+    "positive": 1490,
+    "zero": 1200,
+    "negative": 1406
+   }
+  },
+  "14_energy": {
+   "off": {
+    "mean": 6.322021484375,
+    "sd": 3.2994617410624554,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all": {
+    "mean": 6.32275390625,
+    "sd": 3.2990848376173507,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 6.319091796875,
+    "sd": 3.294302515719458,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "body": {
+    "mean": 6.319091796875,
+    "sd": 3.2983030017645705,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.000732421875,
+    "sd": 0.285163365013599,
+    "positive": 14,
+    "zero": 4068,
+    "negative": 14
+   },
+   "all-visual": {
+    "mean": 0.003662109375,
+    "sd": 0.18153131588510568,
+    "positive": 10,
+    "zero": 4081,
+    "negative": 5
+   },
+   "body-off": {
+    "mean": -0.0029296875,
+    "sd": 0.17538713066925862,
+    "positive": 5,
+    "zero": 4082,
+    "negative": 9
+   },
+   "visual-off": {
+    "mean": -0.0029296875,
+    "sd": 0.26518123079289596,
+    "positive": 11,
+    "zero": 4070,
+    "negative": 15
+   },
+   "interaction": {
+    "mean": 0.006591796875,
+    "sd": 0.22473537361188275,
+    "positive": 16,
+    "zero": 4073,
+    "negative": 7
+   }
+  },
+  "life_eat": {
+   "off": {
+    "mean": 17.445556640625,
+    "sd": 13.38468006152617,
+    "positive": 3850,
+    "zero": 246,
+    "negative": 0
+   },
+   "all": {
+    "mean": 17.46533203125,
+    "sd": 13.41459738460575,
+    "positive": 3848,
+    "zero": 248,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 17.45361328125,
+    "sd": 13.399207114145774,
+    "positive": 3848,
+    "zero": 248,
+    "negative": 0
+   },
+   "body": {
+    "mean": 17.466064453125,
+    "sd": 13.405858458734562,
+    "positive": 3849,
+    "zero": 247,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.019775390625,
+    "sd": 2.960109153572645,
+    "positive": 119,
+    "zero": 3875,
+    "negative": 102
+   },
+   "all-visual": {
+    "mean": 0.01171875,
+    "sd": 1.6441287482004991,
+    "positive": 46,
+    "zero": 4008,
+    "negative": 42
+   },
+   "body-off": {
+    "mean": 0.0205078125,
+    "sd": 2.1183699900714146,
+    "positive": 63,
+    "zero": 3983,
+    "negative": 50
+   },
+   "visual-off": {
+    "mean": 0.008056640625,
+    "sd": 2.7951962163464925,
+    "positive": 98,
+    "zero": 3912,
+    "negative": 86
+   },
+   "interaction": {
+    "mean": -0.0087890625,
+    "sd": 2.453060364340613,
+    "positive": 73,
+    "zero": 3940,
+    "negative": 83
+   }
+  },
+  "life_eat_choices": {
+   "off": {
+    "mean": 12.968994140625,
+    "sd": 7.80474578169831,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "all": {
+    "mean": 13.002197265625,
+    "sd": 7.833820111515655,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 12.990478515625,
+    "sd": 7.822053739511881,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "body": {
+    "mean": 12.98583984375,
+    "sd": 7.823560714234484,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.033203125,
+    "sd": 1.7204852351718816,
+    "positive": 189,
+    "zero": 3770,
+    "negative": 137
+   },
+   "all-visual": {
+    "mean": 0.01171875,
+    "sd": 0.9956483459613785,
+    "positive": 78,
+    "zero": 3958,
+    "negative": 60
+   },
+   "body-off": {
+    "mean": 0.016845703125,
+    "sd": 1.2391495021840477,
+    "positive": 89,
+    "zero": 3943,
+    "negative": 64
+   },
+   "visual-off": {
+    "mean": 0.021484375,
+    "sd": 1.6079859747503693,
+    "positive": 156,
+    "zero": 3823,
+    "negative": 117
+   },
+   "interaction": {
+    "mean": -0.005126953125,
+    "sd": 1.4329876347730799,
+    "positive": 109,
+    "zero": 3872,
+    "negative": 115
+   }
+  },
+  "life_steps": {
+   "off": {
+    "mean": 45.160888671875,
+    "sd": 22.457399499380656,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all": {
+    "mean": 45.177490234375,
+    "sd": 22.457970320482115,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 45.1630859375,
+    "sd": 22.44615349538536,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "body": {
+    "mean": 45.1884765625,
+    "sd": 22.467213915432303,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.0166015625,
+    "sd": 4.713187046492626,
+    "positive": 111,
+    "zero": 3886,
+    "negative": 99
+   },
+   "all-visual": {
+    "mean": 0.014404296875,
+    "sd": 2.719537692633942,
+    "positive": 44,
+    "zero": 4012,
+    "negative": 40
+   },
+   "body-off": {
+    "mean": 0.027587890625,
+    "sd": 3.354943960611315,
+    "positive": 58,
+    "zero": 3990,
+    "negative": 48
+   },
+   "visual-off": {
+    "mean": 0.002197265625,
+    "sd": 4.392383801978724,
+    "positive": 90,
+    "zero": 3923,
+    "negative": 83
+   },
+   "interaction": {
+    "mean": -0.01318359375,
+    "sd": 3.9360358284654855,
+    "positive": 69,
+    "zero": 3950,
+    "negative": 77
+   }
+  },
+  "life_stationary": {
+   "off": {
+    "mean": 13.007080078125,
+    "sd": 7.846836536665356,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "all": {
+    "mean": 13.04052734375,
+    "sd": 7.875950200804504,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 13.02783203125,
+    "sd": 7.862661598409018,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "body": {
+    "mean": 13.023193359375,
+    "sd": 7.86508329242552,
+    "positive": 4092,
+    "zero": 4,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.033447265625,
+    "sd": 1.7256534374634427,
+    "positive": 189,
+    "zero": 3769,
+    "negative": 138
+   },
+   "all-visual": {
+    "mean": 0.0126953125,
+    "sd": 0.999308655251989,
+    "positive": 78,
+    "zero": 3958,
+    "negative": 60
+   },
+   "body-off": {
+    "mean": 0.01611328125,
+    "sd": 1.2475065752516468,
+    "positive": 89,
+    "zero": 3943,
+    "negative": 64
+   },
+   "visual-off": {
+    "mean": 0.020751953125,
+    "sd": 1.6135291925420623,
+    "positive": 156,
+    "zero": 3822,
+    "negative": 118
+   },
+   "interaction": {
+    "mean": -0.00341796875,
+    "sd": 1.4369918509142692,
+    "positive": 109,
+    "zero": 3872,
+    "negative": 115
+   }
+  },
+  "life_paid": {
+   "off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.019076445901494765,
+    "sd": 0.019309669646700327,
+    "positive": 3623,
+    "zero": 5,
+    "negative": 468
+   },
+   "visual": {
+    "mean": 0.008272442184460833,
+    "sd": 0.01574433662597903,
+    "positive": 2927,
+    "zero": 5,
+    "negative": 1164
+   },
+   "body": {
+    "mean": 0.01080182491543728,
+    "sd": 0.008160143875693386,
+    "positive": 4038,
+    "zero": 5,
+    "negative": 53
+   },
+   "all-off": {
+    "mean": 0.019076445901494765,
+    "sd": 0.019309669646700327,
+    "positive": 3623,
+    "zero": 5,
+    "negative": 468
+   },
+   "all-visual": {
+    "mean": 0.010804003717033932,
+    "sd": 0.00830586843589278,
+    "positive": 4031,
+    "zero": 5,
+    "negative": 60
+   },
+   "body-off": {
+    "mean": 0.01080182491543728,
+    "sd": 0.008160143875693386,
+    "positive": 4038,
+    "zero": 5,
+    "negative": 53
+   },
+   "visual-off": {
+    "mean": 0.008272442184460833,
+    "sd": 0.01574433662597903,
+    "positive": 2927,
+    "zero": 5,
+    "negative": 1164
+   },
+   "interaction": {
+    "mean": 2.1788015966521523e-06,
+    "sd": 0.0017650044970477343,
+    "positive": 2039,
+    "zero": 40,
+    "negative": 2017
+   }
+  },
+  "life_progress": {
+   "off": {
+    "mean": 0.019052224205473423,
+    "sd": 0.01940955213495449,
+    "positive": 3621,
+    "zero": 5,
+    "negative": 470
+   },
+   "all": {
+    "mean": 0.019076445901494765,
+    "sd": 0.019309669646700327,
+    "positive": 3623,
+    "zero": 5,
+    "negative": 468
+   },
+   "visual": {
+    "mean": 0.019068719092073028,
+    "sd": 0.019322401878217228,
+    "positive": 3621,
+    "zero": 5,
+    "negative": 470
+   },
+   "body": {
+    "mean": 0.01908259597813805,
+    "sd": 0.019400157716917037,
+    "positive": 3624,
+    "zero": 5,
+    "negative": 467
+   },
+   "all-off": {
+    "mean": 2.422169602134261e-05,
+    "sd": 0.0028820185578750535,
+    "positive": 186,
+    "zero": 3730,
+    "negative": 180
+   },
+   "all-visual": {
+    "mean": 7.726809421737535e-06,
+    "sd": 0.0017049056428207851,
+    "positive": 76,
+    "zero": 3939,
+    "negative": 81
+   },
+   "body-off": {
+    "mean": 3.0371772664627983e-05,
+    "sd": 0.0021060651197570886,
+    "positive": 84,
+    "zero": 3928,
+    "negative": 84
+   },
+   "visual-off": {
+    "mean": 1.6494886599605074e-05,
+    "sd": 0.002688073217181083,
+    "positive": 161,
+    "zero": 3787,
+    "negative": 148
+   },
+   "interaction": {
+    "mean": -2.2644963242890448e-05,
+    "sd": 0.0024830994362265396,
+    "positive": 118,
+    "zero": 3850,
+    "negative": 128
+   }
+  },
+  "life_clips": {
+   "off": {
+    "mean": 0.00048828125,
+    "sd": 0.03125,
+    "positive": 1,
+    "zero": 4095,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.00048828125,
+    "sd": 0.03125,
+    "positive": 1,
+    "zero": 4095,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.00048828125,
+    "sd": 0.03125,
+    "positive": 1,
+    "zero": 4095,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.00048828125,
+    "sd": 0.03125,
+    "positive": 1,
+    "zero": 4095,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all-visual": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "body-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "visual-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "interaction": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   }
+  },
+  "life_alive": {
+   "off": {
+    "mean": 0.044677734375,
+    "sd": 0.20662056357407088,
+    "positive": 183,
+    "zero": 3913,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.045166015625,
+    "sd": 0.20769347136751176,
+    "positive": 185,
+    "zero": 3911,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.04443359375,
+    "sd": 0.20608158106816715,
+    "positive": 182,
+    "zero": 3914,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.044189453125,
+    "sd": 0.2055408951548182,
+    "positive": 181,
+    "zero": 3915,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.00048828125,
+    "sd": 0.0911184384524193,
+    "positive": 18,
+    "zero": 4062,
+    "negative": 16
+   },
+   "all-visual": {
+    "mean": 0.000732421875,
+    "sd": 0.05182341279190795,
+    "positive": 7,
+    "zero": 4085,
+    "negative": 4
+   },
+   "body-off": {
+    "mean": -0.00048828125,
+    "sd": 0.0662975559036939,
+    "positive": 8,
+    "zero": 4078,
+    "negative": 10
+   },
+   "visual-off": {
+    "mean": -0.000244140625,
+    "sd": 0.0870065971694522,
+    "positive": 15,
+    "zero": 4065,
+    "negative": 16
+   },
+   "interaction": {
+    "mean": 0.001220703125,
+    "sd": 0.078125,
+    "positive": 13,
+    "zero": 4074,
+    "negative": 9
+   }
+  },
+  "life_baseline": {
+   "off": {
+    "mean": -0.03721186865871573,
+    "sd": 0.00874721076135498,
+    "positive": 61,
+    "zero": 0,
+    "negative": 4035
+   },
+   "all": {
+    "mean": -0.036956913643848566,
+    "sd": 0.008775801508935829,
+    "positive": 63,
+    "zero": 0,
+    "negative": 4033
+   },
+   "visual": {
+    "mean": -0.03705019914582408,
+    "sd": 0.008718019923621954,
+    "positive": 62,
+    "zero": 0,
+    "negative": 4034
+   },
+   "body": {
+    "mean": -0.03719311653861723,
+    "sd": 0.008737759349141335,
+    "positive": 62,
+    "zero": 0,
+    "negative": 4034
+   },
+   "all-off": {
+    "mean": 0.0002549550148671642,
+    "sd": 0.0029955643564420356,
+    "positive": 2907,
+    "zero": 5,
+    "negative": 1184
+   },
+   "all-visual": {
+    "mean": 9.328550197551522e-05,
+    "sd": 0.0016722243794154105,
+    "positive": 2266,
+    "zero": 5,
+    "negative": 1825
+   },
+   "body-off": {
+    "mean": 1.875212009849747e-05,
+    "sd": 0.002491329790536204,
+    "positive": 2245,
+    "zero": 5,
+    "negative": 1846
+   },
+   "visual-off": {
+    "mean": 0.000161669512891649,
+    "sd": 0.0030180444057173327,
+    "positive": 2908,
+    "zero": 5,
+    "negative": 1183
+   },
+   "interaction": {
+    "mean": 7.453338187701775e-05,
+    "sd": 0.0030218780234749134,
+    "positive": 1486,
+    "zero": 1247,
+    "negative": 1363
+   }
+  },
+  "life_energy": {
+   "off": {
+    "mean": 0.281982421875,
+    "sd": 1.5889814664714739,
+    "positive": 183,
+    "zero": 3913,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.29248046875,
+    "sd": 1.643695796865804,
+    "positive": 185,
+    "zero": 3911,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.288818359375,
+    "sd": 1.6360803602710976,
+    "positive": 182,
+    "zero": 3914,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.286865234375,
+    "sd": 1.6302942010059998,
+    "positive": 181,
+    "zero": 3915,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.010498046875,
+    "sd": 0.6519527507813535,
+    "positive": 26,
+    "zero": 4051,
+    "negative": 19
+   },
+   "all-visual": {
+    "mean": 0.003662109375,
+    "sd": 0.27820507380603693,
+    "positive": 9,
+    "zero": 4081,
+    "negative": 6
+   },
+   "body-off": {
+    "mean": 0.0048828125,
+    "sd": 0.47034197512589027,
+    "positive": 13,
+    "zero": 4071,
+    "negative": 12
+   },
+   "visual-off": {
+    "mean": 0.0068359375,
+    "sd": 0.6457919755161298,
+    "positive": 23,
+    "zero": 4054,
+    "negative": 19
+   },
+   "interaction": {
+    "mean": -0.001220703125,
+    "sd": 0.5415560938670039,
+    "positive": 17,
+    "zero": 4064,
+    "negative": 15
+   }
+  },
+  "R_by7": {
+   "off": {
+    "mean": 0.094970703125,
+    "sd": 0.3359081494333968,
+    "positive": 341,
+    "zero": 3755,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.094970703125,
+    "sd": 0.3359081494333968,
+    "positive": 341,
+    "zero": 3755,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.094970703125,
+    "sd": 0.3359081494333968,
+    "positive": 341,
+    "zero": 3755,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.09521484375,
+    "sd": 0.33620238211972747,
+    "positive": 342,
+    "zero": 3754,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "all-visual": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "body-off": {
+    "mean": 0.000244140625,
+    "sd": 0.015625,
+    "positive": 1,
+    "zero": 4095,
+    "negative": 0
+   },
+   "visual-off": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "positive": 0,
+    "zero": 4096,
+    "negative": 0
+   },
+   "interaction": {
+    "mean": -0.000244140625,
+    "sd": 0.015625,
+    "positive": 0,
+    "zero": 4095,
+    "negative": 1
+   }
+  },
+  "probe_mse": {
+   "off": {
+    "mean": 0.3038028522532502,
+    "sd": 0.06320761648726085,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.3037084804476079,
+    "sd": 0.06311724284766414,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.3037681334042071,
+    "sd": 0.06309873525220594,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.30368488235169566,
+    "sd": 0.06316594110522217,
+    "positive": 4096,
+    "zero": 0,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": -9.437180564224917e-05,
+    "sd": 0.006021449888677291,
+    "positive": 31,
+    "zero": 4036,
+    "negative": 29
+   },
+   "all-visual": {
+    "mean": -5.965295659915703e-05,
+    "sd": 0.0045706884140644475,
+    "positive": 11,
+    "zero": 4072,
+    "negative": 13
+   },
+   "body-off": {
+    "mean": -0.00011796990155455789,
+    "sd": 0.005255450883323604,
+    "positive": 16,
+    "zero": 4064,
+    "negative": 16
+   },
+   "visual-off": {
+    "mean": -3.471884904309214e-05,
+    "sd": 0.005704703416677112,
+    "positive": 27,
+    "zero": 4046,
+    "negative": 23
+   },
+   "interaction": {
+    "mean": 5.831694495540089e-05,
+    "sd": 0.005648737284203342,
+    "positive": 20,
+    "zero": 4054,
+    "negative": 22
+   }
+  },
+  "both": {
+   "off": {
+    "mean": 0.154296875,
+    "sd": 0.36127719952443016,
+    "positive": 632,
+    "zero": 3464,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.15380859375,
+    "sd": 0.36080922004465293,
+    "positive": 630,
+    "zero": 3466,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.153076171875,
+    "sd": 0.36010486881011605,
+    "positive": 627,
+    "zero": 3469,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.154541015625,
+    "sd": 0.36151071471272633,
+    "positive": 633,
+    "zero": 3463,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": -0.00048828125,
+    "sd": 0.0584684952944955,
+    "positive": 6,
+    "zero": 4082,
+    "negative": 8
+   },
+   "all-visual": {
+    "mean": 0.000732421875,
+    "sd": 0.027056684198152124,
+    "positive": 3,
+    "zero": 4093,
+    "negative": 0
+   },
+   "body-off": {
+    "mean": 0.000244140625,
+    "sd": 0.041344190525410766,
+    "positive": 4,
+    "zero": 4089,
+    "negative": 3
+   },
+   "visual-off": {
+    "mean": -0.001220703125,
+    "sd": 0.06051043862836856,
+    "positive": 5,
+    "zero": 4081,
+    "negative": 10
+   },
+   "interaction": {
+    "mean": 0.00048828125,
+    "sd": 0.049414208130875326,
+    "positive": 6,
+    "zero": 4086,
+    "negative": 4
+   }
+  },
+  "four": {
+   "off": {
+    "mean": 0.0986328125,
+    "sd": 0.29820478076288665,
+    "positive": 404,
+    "zero": 3692,
+    "negative": 0
+   },
+   "all": {
+    "mean": 0.097900390625,
+    "sd": 0.29721620229360024,
+    "positive": 401,
+    "zero": 3695,
+    "negative": 0
+   },
+   "visual": {
+    "mean": 0.09716796875,
+    "sd": 0.2962225133176324,
+    "positive": 398,
+    "zero": 3698,
+    "negative": 0
+   },
+   "body": {
+    "mean": 0.098876953125,
+    "sd": 0.2985331800337174,
+    "positive": 405,
+    "zero": 3691,
+    "negative": 0
+   },
+   "all-off": {
+    "mean": -0.000732421875,
+    "sd": 0.05182341279190795,
+    "positive": 4,
+    "zero": 4085,
+    "negative": 7
+   },
+   "all-visual": {
+    "mean": 0.000732421875,
+    "sd": 0.027056684198152124,
+    "positive": 3,
+    "zero": 4093,
+    "negative": 0
+   },
+   "body-off": {
+    "mean": 0.000244140625,
+    "sd": 0.041344190525410766,
+    "positive": 4,
+    "zero": 4089,
+    "negative": 3
+   },
+   "visual-off": {
+    "mean": -0.00146484375,
+    "sd": 0.05411336839630425,
+    "positive": 3,
+    "zero": 4084,
+    "negative": 9
+   },
+   "interaction": {
+    "mean": 0.00048828125,
+    "sd": 0.049414208130875326,
+    "positive": 6,
+    "zero": 4086,
+    "negative": 4
+   }
+  }
+ },
+ "rates": {
+  "off": {
+   "pooled": 0.18643418279363863,
+   "missing": 1165,
+   "per_world": {
+    "mean": 0.12487368198729508,
+    "sd": 0.22362302303125386,
+    "positive": 786,
+    "zero": 2145,
+    "negative": 0
+   }
+  },
+  "all": {
+   "pooled": 0.18547614485533628,
+   "missing": 1163,
+   "per_world": {
+    "mean": 0.12395889143246797,
+    "sd": 0.22256883968493077,
+    "positive": 783,
+    "zero": 2150,
+    "negative": 0
+   }
+  },
+  "visual": {
+   "pooled": 0.18563218390804598,
+   "missing": 1165,
+   "per_world": {
+    "mean": 0.12410033955581548,
+    "sd": 0.22271725104517828,
+    "positive": 783,
+    "zero": 2148,
+    "negative": 0
+   }
+  },
+  "body": {
+   "pooled": 0.18636276575368704,
+   "missing": 1163,
+   "per_world": {
+    "mean": 0.1246748818859286,
+    "sd": 0.22354918816938604,
+    "positive": 785,
+    "zero": 2148,
+    "negative": 0
+   }
+  }
+ },
+ "first_action_difference": [
+  3729,
+  0,
+  0,
+  1,
+  1,
+  2,
+  4,
+  6,
+  3,
+  9,
+  11,
+  3,
+  11,
+  11,
+  13,
+  18,
+  11,
+  7,
+  6,
+  6,
+  10,
+  8,
+  7,
+  7,
+  10,
+  6,
+  4,
+  4,
+  7,
+  12,
+  8,
+  8,
+  7,
+  7,
+  8,
+  6,
+  4,
+  3,
+  3,
+  4,
+  8,
+  5,
+  6,
+  3,
+  2,
+  9,
+  1,
+  3,
+  4,
+  4,
+  7,
+  2,
+  3,
+  4,
+  1,
+  4,
+  0,
+  2,
+  3,
+  2,
+  1,
+  3,
+  3,
+  1,
+  1,
+  4,
+  2,
+  1,
+  4,
+  1,
+  2,
+  1,
+  1,
+  1,
+  0,
+  1,
+  1,
+  0,
+  1,
+  1,
+  1,
+  0,
+  2,
+  0,
+  2,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "difference_histogram": {
+  "-3": 1,
+  "-1": 5,
+  "0": 4087,
+  "1": 3
+ },
+ "first_reward_by13": 3934,
+ "first_by14": 75,
+ "ever_different": 367,
+ "same_count_changed_path": 66,
+ "examples": {
+  "typical": {
+   "index": 0,
+   "seed": 312000000,
+   "R": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "first": 0
+  },
+  "extreme": {
+   "index": 3276,
+   "seed": 312003276,
+   "R": [
+    3,
+    0,
+    0,
+    3
+   ],
+   "first": 10
+  }
+ },
+ "replay_max": {
+  "x": 0.0,
+  "y": 0.0,
+  "body": 0.0,
+  "reserve": 0.0,
+  "eaten": 0.0,
+  "alive": 0.0,
+  "spent": 0.0,
+  "progress": 3.3260329350068285e-08,
+  "delivered": 3.3260329350068285e-08,
+  "exchange": 2.9397719092383312e-08,
+  "food_gain": 3.166570982163219e-08,
+  "wall_gain": 5.561632095835156e-09,
+  "body_gain": 7.628326002123709e-09,
+  "reward": 1.0728836064011205e-07,
+  "baseline": 1.586177533589861e-08
+ }
+}
