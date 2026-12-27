@@ -17,7 +17,8 @@
 - **結果**　[4項目とも支持](docs/RESULTS.md#settlement)。25DのLで精算分だけを練習対休みの選択から外したL′は、練習が増え、白紙時間と一生の外れが減った。消しては覚え直す巡数と消費は増えた。直後の消去確率をそろえても以後の履歴は変わる。査読前はL′の本線採用を保留した。本人の意図は未判定。全6条件の保存行動で自己検算し、先頭32組では選択から別実装で再現。[再現手順・選例](docs/REPRODUCE.md#settlement)と[保存値](docs/results/settlement/)を参照。
 - **26の査読後**　[PR #33の統合版](https://github.com/johukku/fluctlight-lab/commit/e7194fdf47b1c69b9559cf47ec12d3152b498d88)を基準に `codex/exp26-review-notes` で[査読後の点検](docs/experiments/phase1-settlement-review.md)を記録。切り詰めの順序を修正した（`2e8fe56`）。確認では発火せず、判定を維持。保存行動と精算から再集計し、再消去回数と機会あたりの割合を区別した。Astraの案は現行L′を4.2の自己破壊対策に不採用、診断用に保持。研究責任者宛の返答と再集計一式は `Fluctlight-Exp26-Astra-on-Carbon.zip`。査読原文・私信は公開資料に含めない。統合後はこの変更を含む最新mainを使う。
 - **5.1へ復帰**　基準は[PR #34](https://github.com/johukku/fluctlight-lab/pull/34)の統合版 `5003847c6b12d11a9de6cf6004b6e6b2217d3798`。研究責任者の指示でGemini Neonも活用。Astraが `codex/phase1-return-audit` で[08の再集計](docs/RESULTS.md#returns)と[理論32](docs/THEORY.md#return-score)を記録した。保存行動・更新行列を固定し、GeminiのNumPy計算でも冒頭14手を自己検算した。[再現手順](docs/REPRODUCE.md#return-audit)。確認集合の再実行はしていない。統合後は本記録を含む最新mainを使う。
-- **次の一手**　[実験27案](docs/experiments/phase1-return.md)の判断を研究責任者に返す。点を行動の学習に使うと二マスの往復が増えるか。27は未承認・実行前。承認後に計画の確定と受領、実装、開発、確認版の受領、確認を順に進める。消去課題は再開しない。5.1の低・高残量比較、自己変更、直接結合、Phase移行は未承認。4.10とP8は研究責任者に残る。
+- **27は準備のみ**　研究責任者の指示により、[実験27案](docs/experiments/phase1-return.md)は実行未承認。Windowsの `codex/prepare-exp27`（基準 `5f1fa84a1bb27e7833da6ecccd3f3a22f2191813`）に作業を分離した。WSLとGitHubのmainは基準版のまま。実験08の既存経路に、27専用の呼び出しで有効になる[4条件](src/fluctlight/models/forager.py)と[上達の点](src/fluctlight/models/return_score.py)を準備。[集計・照合](src/fluctlight/return_stats.py)、[6件のテスト](tests/test_return_score.py)、[2手の動作確認用の入口](scripts/exp27.py)を作成。Gemini Neonは計算順序・分母・14手境界の設計を点検した。構文と静的検査まで。テストも動作確認も実行せず、実験データを生成していない。
+- **承認後の作業**　計画を確定してGitHub受領を記録し、WSLネイティブで旧08との一致、上のテストと動作確認を検査する。開発・確認の実行入口、シード重複検査、台帳、保存と再現、外部4問と時期別の集計、図・リプレイはまだ用意していない。開発後に確認数を確定し、確認実行版の受領を別に記録する。消去課題は再開しない。5.1の低・高残量比較、自己変更、直接結合、Phase移行は未承認。4.10とP8は研究責任者に残る。
 
 ---
 
