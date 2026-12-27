@@ -1343,6 +1343,44 @@ export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/feedback /tmp/feedback-40000.gif --feedback --seed 40000
 ```
 
+<a id="exp27"></a>
+## 実験27　保存した行動から往復と予測の点を検算する
+
+[計画](experiments/phase1-return.md) · [開発と変更](experiments/phase1-return-execution.md) · [結果](RESULTS.md#exp27) · [台帳](../runs/registry.csv) · [公開データ](results/return/)
+
+WSLのホーム下にあるリポジトリのルートで実行する。確認の種を使い直さない。[再集計用スクリプト](../scripts/report_return.py)は保存済みの行動を使い、選択を新たに抽選しない。引数なしなら保存値の集計、`--audit` で行動に沿った再計算、`--draw` で比較図と2本のGIFを生成する。描画にはWSLから読める `/mnt/c/Windows/Fonts/meiryo.ttc` と `meiryob.ttc` が要る。描画を省いても数値を照合できる。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python scripts/report_return.py --dry-run
+d=$(mktemp -d)
+./scripts/run_jax.sh python scripts/report_return.py --audit "$d/audit.json" --draw "$d/figures"
+cmp docs/results/return/audit.json "$d/audit.json"
+diff -qr docs/results/return/figures "$d/figures"
+```
+
+同じ環境で[再集計](results/return/audit.json)と[3ファイル](results/return/figures/)がバイト単位で一致した。別の浮動小数点環境・フォント版では丸めや画像が異なる可能性がある。記録の軸は世界・条件（なし、全体、外界、身体）・手。各 `records/*.npz` は餌、評価割当、行動と各手の保存値、`units.npz` は世界別の集計。`summary.json` は主判定と実行情報。`prediction.md` は実行前の計画の写し。図は確認の最初の14手を使用し、開始時を含む15枚。主差が平均に最も近い組と絶対差最大の組を選び、同点なら小さい種を優先した。
+
+| 用途 | 実行ID | 実行版 | 世界数 | 秒 | VRAM / ホスト最大RSS（MiB） |
+|---|---|---|---:|---:|---:|
+| [動作確認](results/return/smoke/summary.json) | exp27_smoke_20261227_222446 | `8ece479` | 8 | 3.7885 | 256.002 / 1,101.64 |
+| [開発](results/return/dev/summary.json) | exp27_dev_20261227_222458 | `ade32a3` | 512 | 10.2006 | 330.307 / 1,332.38 |
+| [確認](results/return/confirm/summary.json) | exp27_confirm_20261227_222656 | `8f4b90d` | 4,096 | 48.1789 | 330.307 / 1,320.81 |
+
+2026年12月27日、WSLのJAX環境、RTX 3060 Ti、float32、TF32無効。計画版 `55f4a00c9b253f77a2c8dba572cc3530a445559d` は13:21:52 UTC（56955671859）、確認版 `8f4b90de857edde5ad043def8a32c1bbefcd57a4` は13:26:37 UTC（56956272013）に[GitHubが受領](results/return/confirm/receipt.json)。対象ref、完全SHA、祖先関係、計画と910ファイルを照合し、13:26:56 UTCに確認を開始。リポジトリに追加した図・集計用コードは確認後のもの。
+
+**[確認済み・自己検算]** [NumPyでの再生](../src/fluctlight/return_audit.py)では、位置・身体・貯蔵・摂取・生死の差はゼロ。点の最大絶対差は3.33×10⁻⁸未満、方策重みは4.54×10⁻⁷未満。各手の方策の更新は直前の保存重みを使う。初期値から別精度の方策で自由行動を生成し直す検査は含まない。[Gemini Neonの別計算](../src/fluctlight/return_check.py)をAstraが点検・実行し、全4,096世界×4条件の位置と往復数が一致。基準値の最大差は9.57×10⁻⁹未満。Carbonによる外部査読は未受領。
+
+[実験27の単体テスト](../tests/test_return_score.py)7件、採餌10件、観測7件、好奇心の循環2件を通した。指定行動での検査は介入ありの実装検査。台帳の3実行はすべて自由行動。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+for pattern in 'test_return_score.py' 'test_forager*.py' 'test_observer*.py' 'test_curiosity_cycle.py'
+do
+  ./scripts/run_jax.sh python -m unittest discover -s tests -p "$pattern" -v || exit 1
+done
+```
+
 <a id="return-audit"></a>
 ## 実験08の事後点検　往復と初見の餌
 
