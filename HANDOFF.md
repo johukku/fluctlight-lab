@@ -1,6 +1,6 @@
 # Fluctlight Lab　次のセッションへ
 
-**2026年12月27日（日本時間）｜Phase 1｜実験25〜25Hと26は確認・自己検算・外部査読受領済み。消去課題を区切り、5.1に復帰。08の保存値を再集計し、27を提案。27は未承認。**
+**2026年12月27日（日本時間）｜Phase 1｜25〜25Hと26は外部査読受領済み。消去課題は区切った。5.1に戻り、実験27の確認・自己検算まで実施。27の外部査読は未受領。**
 
 ### 現在の担当と境界
 
@@ -13,11 +13,13 @@
 - 各8,192組。43項目のうちB1、B6、F1は逆方向で不支持。D7だけ反転のない25組を除く。Astraは保存値、保存した行動、16/352区画の復元、別実装の先頭4組、開発時の丸めを点検。長い経路全体が倍精度と一致したわけではない。確認後は判定とモデルを変更していない。
 - [判断](docs/ROADMAP.md#phase1-status)　次の練習で損失を伝えるDは、自由選択の192枠で巡数を減らしたが、誤差は増えた。長い条件では向きが変わり、規則反転と見本だけの例外でも優劣が変わる。Dも即時に伝えるIも4.2の本線への正式採用は保留。
 - **査読後の現在地**　[PR #32](https://github.com/johukku/fluctlight-lab/pull/32) の統合版 `305328b8274f21bba94ab146b767ec9cec211a23` を基準に、Astraが25B・25Dの保存行動と各部の保存値を事後に自己検算。43項目の判定は維持。25Hの初練習でDの点が練習の重みを押す向きは25Dと逆。25Bの終端の白紙だけでは外れの差を説明できない。25Eの偽操作では、本人の予測と同じ日程で消した場合の予測を分ける。25E・25G・25Hの全経路を再生成していない。研究責任者の手元に返答書と再集計一式（`Fluctlight-Exp25-Astra-on-Carbon.zip`）。査読原文と個人宛の返答は公開資料に含めない。
-- **最新の確認**　2026年12月26日、研究責任者が[実験26](docs/experiments/phase1-settlement.md)を承認。Astraが `codex/phase1-settlement`（[PR #33](https://github.com/johukku/fluctlight-lab/pull/33)）で実施。計画版 `76ec1ba9f40ed65ef0fef47e24efcdda82389478`、確認実行版 `b8194acbc94029cc509e84779b69de4b8702daa5`。[受領](docs/results/settlement/confirm/receipt.json)を確認してから `exp26_confirm_20261226_231203` で302,000,000から8,192組を一度だけ使用した。統合後の基準はPR #33を含む最新main。実行版に巻き戻したり同じ確認を再実行したりしない。
+- **実験26の確認**　2026年12月26日、研究責任者が[実験26](docs/experiments/phase1-settlement.md)を承認。Astraが `codex/phase1-settlement`（[PR #33](https://github.com/johukku/fluctlight-lab/pull/33)）で実施。計画版 `76ec1ba9f40ed65ef0fef47e24efcdda82389478`、確認実行版 `b8194acbc94029cc509e84779b69de4b8702daa5`。[受領](docs/results/settlement/confirm/receipt.json)を確認してから `exp26_confirm_20261226_231203` で302,000,000から8,192組を一度だけ使用した。統合後の基準はPR #33を含む最新main。実行版に巻き戻したり同じ確認を再実行したりしない。
 - **結果**　[4項目とも支持](docs/RESULTS.md#settlement)。25DのLで精算分だけを練習対休みの選択から外したL′は、練習が増え、白紙時間と一生の外れが減った。消しては覚え直す巡数と消費は増えた。直後の消去確率をそろえても以後の履歴は変わる。査読前はL′の本線採用を保留した。本人の意図は未判定。全6条件の保存行動で自己検算し、先頭32組では選択から別実装で再現。[再現手順・選例](docs/REPRODUCE.md#settlement)と[保存値](docs/results/settlement/)を参照。
 - **26の査読後**　[PR #33の統合版](https://github.com/johukku/fluctlight-lab/commit/e7194fdf47b1c69b9559cf47ec12d3152b498d88)を基準に `codex/exp26-review-notes` で[査読後の点検](docs/experiments/phase1-settlement-review.md)を記録。切り詰めの順序を修正した（`2e8fe56`）。確認では発火せず、判定を維持。保存行動と精算から再集計し、再消去回数と機会あたりの割合を区別した。Astraの案は現行L′を4.2の自己破壊対策に不採用、診断用に保持。研究責任者宛の返答と再集計一式は `Fluctlight-Exp26-Astra-on-Carbon.zip`。査読原文・私信は公開資料に含めない。統合後はこの変更を含む最新mainを使う。
 - **5.1へ復帰**　基準は[PR #34](https://github.com/johukku/fluctlight-lab/pull/34)の統合版 `5003847c6b12d11a9de6cf6004b6e6b2217d3798`。研究責任者の指示でGemini Neonも活用。Astraが `codex/phase1-return-audit` で[08の再集計](docs/RESULTS.md#returns)と[理論32](docs/THEORY.md#return-score)を記録した。保存行動・更新行列を固定し、GeminiのNumPy計算でも冒頭14手を自己検算した。[再現手順](docs/REPRODUCE.md#return-audit)。確認集合の再実行はしていない。統合後は本記録を含む最新mainを使う。
-- **次の一手**　[実験27案](docs/experiments/phase1-return.md)の判断を研究責任者に返す。点を行動の学習に使うと二マスの往復が増えるか。27は未承認・実行前。承認後に計画の確定と受領、実装、開発、確認版の受領、確認を順に進める。消去課題は再開しない。5.1の低・高残量比較、自己変更、直接結合、Phase移行は未承認。4.10とP8は研究責任者に残る。
+- **実験27の承認と実行**　[PR #35](https://github.com/johukku/fluctlight-lab/pull/35)の統合版 `5f1fa84a1bb27e7833da6ecccd3f3a22f2191813` を基準に準備（`db6a963`）。12月27日に研究責任者が実施を承認。Astraが `codex/phase1-return`（[PR #36](https://github.com/johukku/fluctlight-lab/pull/36)）で[計画](docs/experiments/phase1-return.md) `55f4a00c9b253f77a2c8dba572cc3530a445559d` と確認版 `8f4b90de857edde5ad043def8a32c1bbefcd57a4` の[受領](docs/results/return/confirm/receipt.json)を照合した。`exp27_confirm_20261227_222656` で312,000,000〜312,004,095を一度だけ使用。以降は[再集計と再生](docs/REPRODUCE.md#exp27)に限る。統合後はPR #36を含む最新mainを使う。
+- **27の判定**　[開発前に4条件の演算順を修正](docs/experiments/phase1-return-execution.md)。遮断時に旧08と全経路が一致。4,096世界で14手の往復数の全体−遮断は−0.001221回。事前の小差の予想を支持。行動は75組、往復数は9組で変化した。[結果と限界](docs/RESULTS.md#exp27)と[保存値](docs/results/return/)を参照。Gemini Neonの別集計を含めて自己検算。外部査読用の資料名は `Fluctlight-Exp27-Carbon.md` と同名ZIP。査読原文や私信は公開しない。
+- **次の判断**　Carbonの査読を受けたら、Astraが保存記録と照合して採否の案を返す。5.1の次の候補は[同じ地図・記憶で身体の残量だけを変える比較](docs/ROADMAP.md#phase1-exit)。まず[方策が方向を区別できるか](docs/THEORY.md#return-choice)が問題。後続実験、自己変更、直接結合、Phase移行は未承認。消去課題を再開せず、27の係数・期間の追加探索もしない。4.10とP8は研究責任者に残る。
 
 ---
 

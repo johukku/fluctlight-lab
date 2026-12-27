@@ -8,7 +8,7 @@ import jax.numpy as jnp
 from jax import Array
 
 from fluctlight.dynamics import phase1 as p
-from fluctlight.models import observer
+from fluctlight.models import observer, return_score
 
 ARMS = ("random", "blind", "reflex", "learn", "instant", "no_body", "blank")
 _ZERO_INIT_ARMS = ("random", "blank")
@@ -145,10 +145,13 @@ def _run_policy(
     w0: p.World, weights0: Array, noise_arr: Array, arm: str, *,
     clip_lim: Array | None, cut_empty: bool = False,
     forced_modulator: Array | None = None, observer_holdout: Array | None = None,
-    log_grid: bool = False, log_raw_weights: bool = False,
+    log_grid: bool = False, log_raw_weights: bool = False, progress_mask: Array | None = None,
 ) -> dict[str, Array]:
     """Use one physical and policy update for legacy and gain experiments."""
     watching = observer_holdout is not None
+    connecting = progress_mask is not None
+    if connecting and (not watching or arm != "learn" or forced_modulator is not None):
+        raise ValueError("Progress requires a learning actor with an observer and no forced modulator")
     baseline0 = jnp.float32(0.0)
     trace0 = jnp.zeros((6,), dtype=jnp.float32)
 
@@ -157,11 +160,11 @@ def _run_policy(
     zero = jnp.float32(0.0)
 
     def step_fn(
-        carry: tuple[p.World, Array, Array, Array, Array | None],
+        carry: tuple[p.World, Array, Array, Array, Array | None, return_score.Held | None],
         inputs: tuple[Array, Array | None, Array | None],
     ) -> tuple[tuple[p.World, Array, Array, Array, Array | None], dict[str, Array]]:
         noise_t, supplied, holdout = inputs
-        w, weights, baseline, trace, model = carry
+        w, weights, baseline, trace, model, held = carry
         alive_before = w.alive[0]
 
         food3, wall3 = p.observe(w)
@@ -193,9 +196,15 @@ def _run_policy(
         w_step, eaten_live, spent_live = p.step(w, act_live, brain_cost=BRAIN_COST)
         if watching:
             target = observer.observation(*p.observe(w_step), w_step.body[0], w_step.reserve[0])
+            before = model
             model = observer.update(model, act_live, u, prediction, target, alive_before & ~holdout)
         reward_live = _drive(old_body) - _drive(w_step.body[0])
-        own_mod = reward_live - baseline
+        combined = reward_live
+        if connecting:
+            held, scores = return_score.score(
+                held, before, model, obs, act_live, target, prediction, alive_before, holdout, progress_mask)
+            combined = reward_live + scores["delivered"]
+        own_mod = combined - baseline
         baseline_live = baseline + jnp.float32(BASELINE_LR) * own_mod
         # The diagnostic intervention replaces only the third factor, never physiology.
         mod_live = own_mod if supplied is None else supplied
@@ -275,11 +284,35 @@ def _run_policy(
             out["grid"] = w_step.food
         if watching:
             out.update(obs=obs, target=target, prediction=prediction, model=model)
-        return (w_step, next_weights, next_baseline, next_trace, model), out
+        if connecting:
+            out.update(scores, combined=jnp.where(alive_before, combined, zero))
+            out["finite"] &= (jnp.isfinite(held.loss) & jnp.isfinite(scores["exchange"])
+                              & jnp.all(jnp.isfinite(scores["components"])) & jnp.all(jnp.isfinite(model)))
+        return (w_step, next_weights, next_baseline, next_trace, model, held), out
 
-    carry = (w0, weights0, baseline0, trace0, observer.initial() if watching else None)
+    carry = (w0, weights0, baseline0, trace0, observer.initial() if watching else None,
+             return_score.empty(noise_arr.shape[0]) if connecting else None)
     _, history = jax.lax.scan(step_fn, carry, (noise_arr, forced_modulator, observer_holdout))
     return history
+
+
+def return_arms(food: Array, noise: Array, split: Array) -> dict[str, Array]:
+    """Exp 27 only. One world, four conditions sharing a tape. No seed generation."""
+    food = jnp.asarray(food, jnp.float32)
+    noise = jnp.asarray(noise, jnp.float32)
+    split = jnp.asarray(split)
+    if food.shape != (16, 16) or noise.ndim != 2 or noise.shape[1] != 5:
+        raise ValueError("Expected food[16,16] and noise[T,5]")
+    if split.shape != noise.shape[:1] or split.dtype != jnp.bool_ or not 1 <= noise.shape[0] <= 96:
+        raise ValueError("Expected one boolean per step, 1 to 96 steps")
+    world = p.initial(food, jnp.array([8, 8], dtype=jnp.int32))
+
+    def one(mask):
+        return _run_policy(world, initial_weights("learn"), noise, "learn",
+                           clip_lim=jnp.float32(WEIGHT_CLIP), observer_holdout=split, progress_mask=mask)
+
+    # Keep the same within-world reduction order as the passive observer.
+    return jax.lax.map(one, jnp.asarray(return_score.MASKS, jnp.float32))
 
 
 def _is_bool_like(value: object) -> bool:
