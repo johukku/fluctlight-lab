@@ -1359,7 +1359,7 @@ cmp docs/results/return/audit.json "$d/audit.json"
 diff -qr docs/results/return/figures "$d/figures"
 ```
 
-同じ環境で[再集計](results/return/audit.json)と[3ファイル](results/return/figures/)がバイト単位で一致した。別の浮動小数点環境・フォント版では丸めや画像が異なる可能性がある。記録の軸は世界・条件（なし、全体、外界、身体）・手。各 `records/*.npz` は餌、評価割当、行動と各手の保存値、`units.npz` は世界別の集計。`summary.json` は主判定と実行情報。`prediction.md` は実行前の計画の写し。図は確認の最初の14手を使用し、開始時を含む15枚。主差が平均に最も近い組と絶対差最大の組を選び、同点なら小さい種を優先した。
+同じ環境で[再集計](results/return/audit.json)と[3ファイル](results/return/figures/)がバイト単位で一致した。別の浮動小数点環境・フォント版では丸めや画像が異なる可能性がある。記録の軸は世界・条件（なし、全体、外界、身体）・手。各 `records/*.npz` は餌、評価割当、行動と各手の保存値、`units.npz` は世界別の集計。`summary.json` は主判定と実行情報。`runs` の `prediction.md` は[事前計画](experiments/phase1-return.md)に実行設定を添えた原本。公開用の写しには `.txt` を付け、相対リンクを別の場所で解釈させず本文を保った。図は確認の最初の14手を使用し、開始時を含む15枚。主差が平均に最も近い組と絶対差最大の組を選び、同点なら小さい種を優先した。
 
 | 用途 | 実行ID | 実行版 | 世界数 | 秒 | VRAM / ホスト最大RSS（MiB） |
 |---|---|---|---:|---:|---:|
