@@ -58,6 +58,20 @@ class TestSettlement(unittest.TestCase):
         unchanged, _ = m.settlement_update(raw, b, False, True)
         np.testing.assert_array_equal(unchanged, a)
 
+    def test_life_passes_raw_proposal_on_saturation(self):
+        # Artificial scale to hit the guard in two slots. Force X then P.
+        z = dict(rule=jnp.int32(1), early=jnp.ones(8), exam=jnp.ones(1),
+                 v=jnp.ones((2, 1)), z=jnp.ones(2), turn=jnp.ones(2),
+                 coin=jnp.zeros((1, 2)), hint=jnp.ones(1),
+                 noise=jnp.array([[0., 10., 0.], [10., 0., 0.]]))
+        cfg = m.way(task=m.FREE, points=m.LATER, beta=512.)
+        end, r = m.life(z, {key: jnp.asarray(value) for key, value in cfg.items()}, True)
+        np.testing.assert_array_equal(r["g"], [m.ERASE, m.LESSON])
+        self.assertGreater(int(r["clipped"][1]), 0)
+        np.testing.assert_allclose(r["direct"][1], 1.5*cfg["beta"]*r["q"][1]*r["trace"][1],
+                                   rtol=1e-5, atol=1e-5)
+        np.testing.assert_allclose(r["adjusted"][1], jax.nn.softmax(end["w"][0]), atol=1e-6)
+
     def test_mid_and_terminal(self):
         g = np.array([[1, 1, 2, 0, 1], [0, 2, 0, 2, 2], [1, 2, 1, 2, 1]])
         b, t = st.blanks(g)
