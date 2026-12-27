@@ -1343,6 +1343,24 @@ export LAB_JP_FONT=/mnt/c/Windows/Fonts/YuGothB.ttc
 ./scripts/run_jax.sh python scripts/replay_forager.py docs/results/feedback /tmp/feedback-40000.gif --feedback --seed 40000
 ```
 
+<a id="return-audit"></a>
+## 実験08の事後点検　往復と初見の餌
+
+[再集計の結果](RESULTS.md#returns) · [同じ正解と独立な正解の差](THEORY.md#return-score)
+
+WSLのネイティブ領域で、現在のリポジトリのルートから次を実行する。保存済みの08の行動と予測器を使う。確認実行のコマンドは使わない。
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+./scripts/run_jax.sh python scripts/audit_observer_returns.py --dry-run
+./scripts/run_jax.sh python scripts/audit_observer_returns.py
+./scripts/run_jax.sh python -m unittest discover -s tests -p 'test_observer*.py' -v
+```
+
+- 入力は [08の確認記録](results/observer/confirm/) の `traces.npz`、`snapshots.npz`、`audit.npz`、`probes.npz`。保存した行動別の行列から、各学習手の直前と直後の評価損失を再計算する。CPU・NumPy、乱数の生成なし。最初の14手と最大96手を分ける。
+- `ABAB` は評価保存手を含む全窓、`return` は三手目が更新用、`held return` はさらに一手目が評価用、`held first-edge return` はさらに一手目に初見の餌マスがある場合。`pair` と `pair_fresh` は対応する一手目の初見部分だけ。全世界の累積への寄与と、機会があった世界だけの集計を区別する。
+- `C` は全成分、`first` は評価時に初見だった通常の餌マス、`fresh` はその正解だけを独立とした期待値。`adjusted` は `C−first+fresh`。本人にこの値を与えていない。別のテストで保存行列を使わず14手を再計算する。
+
 <a id="observer"></a>
 ## 実験08　14手後の予測と左右の対応
 

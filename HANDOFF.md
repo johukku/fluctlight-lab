@@ -1,6 +1,6 @@
 # Fluctlight Lab　次のセッションへ
 
-**2026年12月27日（日本時間）｜Phase 1｜実験25〜25Hと26は確認・自己検算・外部査読受領済み。消去課題を区切り、5.1の点検へ戻る。**
+**2026年12月27日（日本時間）｜Phase 1｜実験25〜25Hと26は確認・自己検算・外部査読受領済み。消去課題を区切り、5.1に復帰。08の保存値を再集計し、27を提案。27は未承認。**
 
 ### 現在の担当と境界
 
@@ -16,7 +16,8 @@
 - **最新の確認**　2026年12月26日、研究責任者が[実験26](docs/experiments/phase1-settlement.md)を承認。Astraが `codex/phase1-settlement`（[PR #33](https://github.com/johukku/fluctlight-lab/pull/33)）で実施。計画版 `76ec1ba9f40ed65ef0fef47e24efcdda82389478`、確認実行版 `b8194acbc94029cc509e84779b69de4b8702daa5`。[受領](docs/results/settlement/confirm/receipt.json)を確認してから `exp26_confirm_20261226_231203` で302,000,000から8,192組を一度だけ使用した。統合後の基準はPR #33を含む最新main。実行版に巻き戻したり同じ確認を再実行したりしない。
 - **結果**　[4項目とも支持](docs/RESULTS.md#settlement)。25DのLで精算分だけを練習対休みの選択から外したL′は、練習が増え、白紙時間と一生の外れが減った。消しては覚え直す巡数と消費は増えた。直後の消去確率をそろえても以後の履歴は変わる。査読前はL′の本線採用を保留した。本人の意図は未判定。全6条件の保存行動で自己検算し、先頭32組では選択から別実装で再現。[再現手順・選例](docs/REPRODUCE.md#settlement)と[保存値](docs/results/settlement/)を参照。
 - **26の査読後**　[PR #33の統合版](https://github.com/johukku/fluctlight-lab/commit/e7194fdf47b1c69b9559cf47ec12d3152b498d88)を基準に `codex/exp26-review-notes` で[査読後の点検](docs/experiments/phase1-settlement-review.md)を記録。切り詰めの順序を修正した（`2e8fe56`）。確認では発火せず、判定を維持。保存行動と精算から再集計し、再消去回数と機会あたりの割合を区別した。Astraの案は現行L′を4.2の自己破壊対策に不採用、診断用に保持。研究責任者宛の返答と再集計一式は `Fluctlight-Exp26-Astra-on-Carbon.zip`。査読原文・私信は公開資料に含めない。統合後はこの変更を含む最新mainを使う。
-- **次の一手**　承認された消去課題はここで区切る。[Phase 1の残る検査](docs/ROADMAP.md#phase1-exit)に戻る。まず08の左右への転移と、往復・忘却・雑音での見かけの上達を点検し、同じ地図・記憶で身体残量だけを変えた採餌と探索の比較を設計できるか判断する。固定経路での誤採点と、点によって自由な往復が増えるかを分ける。追加実験、価値・動機・学習則の自己変更、直接結合、Phase移行は未承認。研究方針4.10とP8は研究責任者に残る。
+- **5.1へ復帰**　基準は[PR #34](https://github.com/johukku/fluctlight-lab/pull/34)の統合版 `5003847c6b12d11a9de6cf6004b6e6b2217d3798`。研究責任者の指示でGemini Neonも活用。Astraが `codex/phase1-return-audit` で[08の再集計](docs/RESULTS.md#returns)と[理論32](docs/THEORY.md#return-score)を記録した。保存行動・更新行列を固定し、GeminiのNumPy計算でも冒頭14手を自己検算した。[再現手順](docs/REPRODUCE.md#return-audit)。確認集合の再実行はしていない。統合後は本記録を含む最新mainを使う。
+- **次の一手**　[実験27案](docs/experiments/phase1-return.md)の判断を研究責任者に返す。点を行動の学習に使うと二マスの往復が増えるか。27は未承認・実行前。承認後に計画の確定と受領、実装、開発、確認版の受領、確認を順に進める。消去課題は再開しない。5.1の低・高残量比較、自己変更、直接結合、Phase移行は未承認。4.10とP8は研究責任者に残る。
 
 ---
 
