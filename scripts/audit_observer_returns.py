@@ -50,9 +50,10 @@ def audit(tr, aux, snapshots, probes, dry):
     np.testing.assert_array_equal(times, snapshots["times"])
     index = np.full_like(train, -1, dtype=int)
     index[rows, times] = np.arange(len(rows))
-    names = ("C", "first", "fresh", "gap", "adjusted", "overlap", "body_reserve", "pair", "pair_fresh")
+    names = ("C", "first", "fresh", "gap", "adjusted", "overlap", "walls", "body_reserve", "pair", "pair_fresh")
     out = {name: np.zeros((n, steps)) for name in names}
     loops = np.zeros((n, steps), bool)
+    crossings = loops.copy()
     saved_first = loops.copy()
     attended = loops.copy()
     first_pair = loops.copy()
@@ -68,11 +69,12 @@ def audit(tr, aux, snapshots, probes, dry):
             if not active[i, t]:
                 assert not active[i, t:].any()
                 break
+            crossings[i, t] = returns(path, t)
             if tr["split"][i, t]:
                 hold.append(t)
                 continue
             # A->B->A->B, including the same directed edge at t-2 and t.
-            if returns(path, t):
+            if crossings[i, t]:
                 assert a[t] == a[t - 2] and a[t] < 4
                 loops[i, t] = True
                 saved_first[i, t] = tr["split"][i, t - 2]
@@ -89,6 +91,10 @@ def audit(tr, aux, snapshots, probes, dry):
                     q = PRIOR + u[attend] @ new
                     y = labels[attend]
                     change = (p - y) ** 2 - (q - y) ** 2
+                    # Same-action error alignment minus a nonnegative quadratic cost.
+                    movement = 0.4 * (u[attend] @ u[t])[:, None] * (labels[t] - PRIOR - u[t] @ w[act])
+                    aligned = 2 * (y - p) * movement - movement**2
+                    np.testing.assert_allclose(change, aligned, atol=5e-6, rtol=0)
                     first = aux["kinds"][i, attend] == 3
                     overlap = aux["kinds"][i, attend] == 1
                     actual = change[:, :9]
@@ -101,6 +107,7 @@ def audit(tr, aux, snapshots, probes, dry):
                     out["first"][i, t] = actual[first].sum() / den
                     out["fresh"][i, t] = fresh[first].sum() / den
                     out["overlap"][i, t] = actual[overlap].sum() / den
+                    out["walls"][i, t] = change[:, 9:18].sum() / den
                     out["body_reserve"][i, t] = change[:, 18:].sum() / den
                     if saved_first[i, t]:
                         j = attend.index(t - 2)
@@ -153,6 +160,9 @@ def audit(tr, aux, snapshots, probes, dry):
             describe(key, totals(key))
         visual = totals("C") - totals("body_reserve")
         describe("food and walls only", visual)
+        describe("food only", visual - totals("walls"))
+        describe("ABAB including held steps", crossings[:, :limit].sum(1))
+        print("ABAB count", crossings[:, :limit].sum())
         print(
             "body fraction of mean signed progress",
             totals("body_reserve").mean() / totals("C").mean(),
