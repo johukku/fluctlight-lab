@@ -38,6 +38,39 @@ class TestSettlement(unittest.TestCase):
         r, d = m.settlement_update(a, b, True, True)
         self.assertTrue(bool(d["proposal_clip"]))
         self.assertEqual(float(r[0]), 16.)
+        self.assertGreater(float(d["odds_gap"]), .69)
+        np.testing.assert_array_equal(d["adjusted"], jax.nn.softmax(r))
+
+    def test_project_before_clipping_and_measure_after(self):
+        b = jnp.array([0., 15., 0.])
+        a, _, clips, ok, raw = m.learn_with_raw(b, jnp.array([10.8, 0., 0.]), 0., 1., 0.)
+        self.assertTrue(bool(ok))
+        self.assertEqual(int(clips), 1)
+        self.assertEqual(float(a[0]), 16.)
+        r, d = m.settlement_update(raw, b, True, True)
+        expected = np.logaddexp(16.2, 0.)-np.log(2.)
+        np.testing.assert_allclose(r, [expected, 15., expected], atol=2e-6)
+        self.assertFalse(bool(d["proposal_clip"]))
+        self.assertGreater(float(d["direct"][0]), 16.)
+        self.assertGreater(float(d["px_gap"]), .03)
+        np.testing.assert_array_equal(d["ordinary"], jax.nn.softmax(a))
+        np.testing.assert_array_equal(d["adjusted"], jax.nn.softmax(r))
+        unchanged, _ = m.settlement_update(raw, b, False, True)
+        np.testing.assert_array_equal(unchanged, a)
+
+    def test_life_passes_raw_proposal_on_saturation(self):
+        # Artificial scale to hit the guard in two slots. Force X then P.
+        z = dict(rule=jnp.int32(1), early=jnp.ones(8), exam=jnp.ones(1),
+                 v=jnp.ones((2, 1)), z=jnp.ones(2), turn=jnp.ones(2),
+                 coin=jnp.zeros((1, 2)), hint=jnp.ones(1),
+                 noise=jnp.array([[0., 10., 0.], [10., 0., 0.]]))
+        cfg = m.way(task=m.FREE, points=m.LATER, beta=512.)
+        end, r = m.life(z, {key: jnp.asarray(value) for key, value in cfg.items()}, True)
+        np.testing.assert_array_equal(r["g"], [m.ERASE, m.LESSON])
+        self.assertGreater(int(r["clipped"][1]), 0)
+        np.testing.assert_allclose(r["direct"][1], 1.5*cfg["beta"]*r["q"][1]*r["trace"][1],
+                                   rtol=1e-5, atol=1e-5)
+        np.testing.assert_allclose(r["adjusted"][1], jax.nn.softmax(end["w"][0]), atol=1e-6)
 
     def test_mid_and_terminal(self):
         g = np.array([[1, 1, 2, 0, 1], [0, 2, 0, 2, 2], [1, 2, 1, 2, 1]])

@@ -88,10 +88,15 @@ def lessons(w_, z, system):
 
 
 def learn(w, e, base, signal, alpha):
+    return learn_with_raw(w, e, base, signal, alpha)[:4]
+
+
+def learn_with_raw(w, e, base, signal, alpha):
+    """Also expose the unbounded proposal for the paired comparison in 26."""
     mod = signal-base
     raw = (1-alpha)*w + f.WEIGHT_LR*mod*e
     new = jnp.clip(raw, -fs.CLIP, fs.CLIP)
-    return new, base+f.BASELINE_LR*mod, (raw != new).sum(), jnp.isfinite(raw).all() & jnp.isfinite(mod)
+    return new, base+f.BASELINE_LR*mod, (raw != new).sum(), jnp.isfinite(raw).all() & jnp.isfinite(mod), raw
 
 
 def better(v, old, new):
