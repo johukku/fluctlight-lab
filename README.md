@@ -10,9 +10,15 @@ Fluctlight Lab は、この問いを小さな人工生命の進化と生涯学�
 
 [研究の原点と方針](RESEARCH_DIRECTIVE.md) · [これからの実験](docs/ROADMAP.md) · [これまでの結果](docs/RESULTS.md) · [再現手順](docs/REPRODUCE.md)
 
-**Phase 1 · 2026年12月26日**　[実験26までの記録](docs/RESULTS.md#phase1-index)をまとめました。[実験13](docs/RESULTS.md#season)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を、[21・21B・21C](docs/RESULTS.md#anomaly)で異変の受け止め方を、[22・22B](docs/RESULTS.md#when-to-check)で確かめる習慣の学び方を、[23・23B・23C](docs/RESULTS.md#checking-habit)で生まれつきの確かめ癖を、[24・24B〜24E](docs/RESULTS.md#knowing)で上達への好奇心がどこへ向かい、いつ偏りが弱まるかを検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
+**Phase 1 · 2026年12月27日**　[実験26までの記録](docs/RESULTS.md#phase1-index)をまとめました。[実験13](docs/RESULTS.md#season)・[14](https://github.com/johukku/fluctlight-lab/pull/18)・[15](https://github.com/johukku/fluctlight-lab/pull/19)・[16](docs/RESULTS.md#new-rule)・[17](docs/RESULTS.md#adaptation)・[18](docs/RESULTS.md#scoring)を経て、[実験19](docs/RESULTS.md#foresight)で点を一度だけ使う判断を、[19B・19C](docs/RESULTS.md#foresight-depth)でその持ち主と寿命を、[20・20B・20C](docs/RESULTS.md#durable-change)で世界の変わり方と学びの薄れ方を、[21・21B・21C](docs/RESULTS.md#anomaly)で異変の受け止め方を、[22・22B](docs/RESULTS.md#when-to-check)で確かめる習慣の学び方を、[23・23B・23C](docs/RESULTS.md#checking-habit)で生まれつきの確かめ癖を、[24・24B〜24E](docs/RESULTS.md#knowing)で上達への好奇心がどこへ向かい、いつ偏りが弱まるかを検査しました。[今後の計画](docs/ROADMAP.md#phase1-status)
 
-## 現在地　実験26　消した損を練習で知らせると、その後の練習が減るか
+## 現在地　歩きながら何を覚えたか
+
+**[確認済み]** 実験08の記録を調べ直すと、最初の14手で上達の点がプラスになった191体のうち53体は、餌と壁だけを採点するとゼロ以下でした。自分の身体と貯蔵の変化を当てられるようになっても、点が入る仕組みです。
+
+このとき、点はまだ行動に使っていません。次は、点を行動の学習に使うと同じ二マスの往復が増えるかを調べる案です。[保存記録の再集計](docs/RESULTS.md#returns) · [実験27案・未承認](docs/experiments/phase1-return.md)
+
+## 実験26　消した損を練習で知らせると、その後の練習が減るか
 
 **消した損を次の練習で伝えると、練習を休む方にまで行動の癖が傾くことがあります。** 研究者がその働きだけを外すと、192回の選択で、練習が平均21回増えました。
 
