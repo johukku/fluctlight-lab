@@ -311,7 +311,8 @@ def return_arms(food: Array, noise: Array, split: Array) -> dict[str, Array]:
         return _run_policy(world, initial_weights("learn"), noise, "learn",
                            clip_lim=jnp.float32(WEIGHT_CLIP), observer_holdout=split, progress_mask=mask)
 
-    return jax.vmap(one)(jnp.asarray(return_score.MASKS, jnp.float32))
+    # Keep the same within-world reduction order as the passive observer.
+    return jax.lax.map(one, jnp.asarray(return_score.MASKS, jnp.float32))
 
 
 def _is_bool_like(value: object) -> bool:
